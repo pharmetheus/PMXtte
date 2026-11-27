@@ -339,8 +339,7 @@ ggKAP <- function(data,
 
   # Facetting
   if(!is.null(facet_var)){
-    all_facetting_args <- formals(facet_wrap)
-    all_facetting_args[names(facetting_args)] <- facetting_args
+    all_facetting_args <- facetting_args
     all_facetting_args[["facets"]] <- ~ eval(expr(.data[[facet_var]]))
 
     facet_fun <- do.call(what = facet_wrap, args = all_facetting_args)
