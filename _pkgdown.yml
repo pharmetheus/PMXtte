@@ -1,0 +1,5 @@
+url: https://rpkgs-docs.pmx.one/PMXtte/
+
+# Inherit global Pharmetheus branding from central theme
+template:
+  package: PMXpkgtheme

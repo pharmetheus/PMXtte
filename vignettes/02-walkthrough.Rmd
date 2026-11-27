@@ -1,0 +1,121 @@
+---
+title: "2. Walkthroughs: [Insert Walkthrough Topic]"
+output: 
+  rmarkdown::html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: default
+vignette: >
+  %\VignetteIndexEntry{2. Walkthroughs: [Insert Walkthrough Topic]}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+# Introduction
+
+Analyzing *[Insert core problem, e.g., "Actual Time vs. Nominal Time"]* is a recurring challenge in *[Insert domain]*. When generating *[Insert desired output]*, it can be useful to *[Explain the overarching strategy]*. 
+
+This walkthrough covers an end-to-end workflow, demonstrating how multiple functions in `PMXtte` work together to solve this problem across different scenarios.
+
+```{r libraries, include = FALSE}
+# library(tidyverse)
+# library(PMXtte)
+```
+
+## Setup & Data Generation
+First, we load the necessary libraries and define the datasets we will use to test the workflow.
+
+```{r data-generation, warning = FALSE, message = FALSE}
+# df_standard <- generate_test_data(type = "standard")
+# df_complex <- generate_test_data(type = "complex")
+```
+
+Let's take a look at the raw data before we begin processing it.
+
+```{r data-viz, warning = FALSE, message = FALSE, fig.height=6, fig.width=9}
+# ggplot(df_standard, aes(x = X, y = Y)) + geom_point()
+```
+
+---
+
+# 1. Method Comparison & Baseline Analysis
+
+Before settling on a final strategy, it is helpful to see how different algorithms/methods interpret the data. Standard methods might struggle with *[Insert common issue]*. 
+
+Let's see how the baseline functionality handles our datasets:
+
+```{r baseline-method, warning = FALSE, message = FALSE}
+# result_base <- core_function(df_standard, method = "baseline")
+# plot_results(result_base)
+```
+
+---
+
+# 2. Advanced Customization
+
+Often, the default settings need to be adjusted for specific edge cases or complex data. 
+
+### Adjusting Parameter X
+If you want the algorithm to *[Insert specific behavior]*, you can use the `[argument_name]` argument:
+
+```{r advanced-params, warning = FALSE, message = FALSE}
+# custom_settings <- list(param1 = 10, param2 = 20)
+
+# result_custom <- core_function(
+#   df_complex, 
+#   method = "advanced",
+#   options = custom_settings
+# )
+# plot_results(result_custom)
+```
+
+:::{.callout-note}
+**Note:** `core_function()` automatically protects against *[Insert common pitfall]* by doing *[Insert behavior]*. This ensures robust calculations while preserving your original data.
+:::
+
+---
+
+# 3. Handling Difficult Scenarios
+
+What should you do when the automated methods struggle? The package provides flexible overrides. A robust way to obtain clean results is to use a combination of *[Insert manual override technique]*.
+
+```{r manual-overrides, warning = FALSE, message = FALSE}
+# manual_seeds <- c(0, 24, 48, 72)
+# result_manual <- core_function(df_complex, seeds = manual_seeds)
+# plot_results(result_manual)
+```
+
+---
+
+# 4. Why use PMXtte?
+
+Let's see what happens if we use a standard alternative approach (e.g., *[Insert alternative like LOESS, base R, etc.]*) instead of this package:
+
+```{r alternative-comparison, warning = FALSE, message = FALSE}
+# ggplot(df_complex, aes(x = X, y = Y)) + 
+#   geom_point() + 
+#   geom_smooth(method = "loess")
+```
+
+*[Explain why the standard alternative falls short (e.g., "LOESS performs well for dense data, but struggles with large gaps. An additional benefit of using PMXtte is...")]*
+
+---
+
+# 5. Experimental Features (Optional)
+
+*[Use this section to introduce beta features, complex underlying models, or alternative engines].*
+
+```{r experimental, warning = FALSE, message = FALSE}
+# result_exp <- core_function(df_complex, method = "experimental_engine")
+# plot_results(result_exp)
+```
