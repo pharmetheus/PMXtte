@@ -3,5 +3,4 @@
 #' @import rlang
 #' @import stringr
 #' @importFrom survival Surv
-#' @importFrom survminer ggsurvplot surv_fit ggsurvplot_facet
 NULL

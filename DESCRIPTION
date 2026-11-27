@@ -17,12 +17,10 @@ Imports:
     cowplot,
     dplyr,
     ggplot2,
-    ggpubr,
     purrr,
     rlang,
     stringr,
     survival,
-    survminer,
     tidyr
 Suggests: 
     devtools,
