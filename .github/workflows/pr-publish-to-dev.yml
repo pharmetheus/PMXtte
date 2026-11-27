@@ -153,7 +153,7 @@ jobs:
         run: |
           cd "$DOWNLOAD_PATH"
           echo "🚚 Publishing $PKG . . ."
-          rspm add --source="$PACKAGEMANAGER_SOURCE" --path="$PKG"
+          rspm add --source="$PACKAGEMANAGER_SOURCE" --path="$PKG" --replace
           echo "✅ Published $PKG"
 
       - name: Comment on PR
