@@ -3,3 +3,52 @@ url: https://rpkgs-docs.pmx.one/PMXtte/
 # Inherit global Pharmetheus branding from central theme
 template:
   package: PMXpkgtheme
+
+articles:
+- title: Get started
+  navbar: ~
+  contents:
+  - 01-quickstart
+  - 02-walkthrough
+- title: Deep dives
+  navbar: Deep dives
+  contents:
+  - 03a-deepdive-ggKAP
+  - 03b-deepdive-RTTE
+
+reference:
+- title: Prepare data
+  contents:
+  - filter_xth_event
+  - factor_rtte
+- title: Describe
+  contents:
+  - makeSummaryTableTTE
+  - summaryCountRTTE
+  - summaryFollowUpTime
+- title: Plot and VPC
+  contents:
+  - ggKAP
+  - ggKAParrange
+  - ggKMMC
+- title: Model
+  contents:
+  - createTTEStart
+  - createTTESim
+  - checkTTESim
+- title: Kaplan-Meier building blocks
+  desc: ggplot2 layers and helpers used by `ggKAP()`.
+  contents:
+  - starts_with("stat_kaplanmeier")
+  - StatKaplanMeierGGproto
+  - starts_with("kpm")
+- title: Data
+  contents:
+  - RTTEdata
+  - RTTEsimdata
+  - simplettedata
+  - simplettesimdata
+- title: Internal
+  contents:
+  - PhRame_makeSummaryTable
+  - update_sub_advan_tol

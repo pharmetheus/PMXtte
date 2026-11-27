@@ -1,0 +1,217 @@
+---
+title: "3b. Deep Dive: repeated time-to-event (RTTE)"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: default
+vignette: >
+  %\VignetteIndexEntry{3b. Deep Dive: repeated time-to-event (RTTE)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 6
+)
+```
+
+# Introduction
+
+In RTTE data, a subject can have several events. This deep dive covers what changes compared with TTE:
+
+1. **Data**: one record per event.
+2. **Summary tables**: counts of events and event rates.
+3. **Kaplan-Meier per event**: `filter_xth_event()` and `factor_rtte()`.
+4. **Model and simulations**: `rtte = TRUE`.
+5. **VPC per event**.
+
+Read the **Walkthrough** first: the TTE workflow is the basis.
+
+```{r library}
+library(PMXtte)
+```
+
+---
+
+# 1. Data
+
+```{r data}
+subset(RTTEdata, ID %in% c(6, 8))
+```
+
+- One record per event (`DV = 1`), then one censoring record (`DV = 0`) at the end of follow-up.
+- `RTTE`: record number within the subject.
+- `EVCOUNT`: cumulative number of events.
+- `TIME`: time since first dose, not since the last event.
+- `EVID = 0`: functions use it to detect RTTE data (several observations per `ID`).
+
+Subject 6 had no event: one censoring record. Subject 8 had 3 events: 4 records.
+
+---
+
+# 2. Summary tables
+
+## Subjects and events
+
+`makeSummaryTableTTE()` detects RTTE data. The proportion of events is dropped: a subject can have more than one.
+
+```{r summary}
+makeSummaryTableTTE(RTTEdata, innerLevel = "TRTF", innerLabel = "Treatment", asList = TRUE)
+```
+
+## Subjects per number of events
+
+```{r count}
+summaryCountRTTE(RTTEdata, innerLevel = "TRTF", innerLabel = "Treatment", asList = TRUE)
+```
+
+Lump the tail with `lumpCount`:
+
+```{r count-lump}
+summaryCountRTTE(
+  RTTEdata, innerLevel = "TRTF", innerLabel = "Treatment",
+  lumpCount = 3, asList = TRUE
+)
+```
+
+## Follow-up and event rate
+
+`summaryFollowUpTime()` sums the follow-up of all subjects and divides the events by it. `timeConversion` converts `myTIME` to years (weeks here).
+
+```{r followup}
+summaryFollowUpTime(
+  RTTEdata, innerLevel = "TRTF", innerLabel = "Treatment",
+  myTIME = "TIME", timeConversion = 7 / 365.25,
+  asList = TRUE
+)
+```
+
+---
+
+# 3. Kaplan-Meier per event
+
+`filter_xth_event()` keeps the records of the 1st, 2nd, ... events, and adds the time since the last event (`TSLE`).
+
+```{r filter}
+rtte3 <- filter_xth_event(RTTEdata, event = 1:3, time_col = "TIME")
+subset(rtte3, ID == 1)
+```
+
+`factor_rtte()` gives readable labels for facets:
+
+```{r factor}
+rtte3$RTTEF <- factor_rtte(rtte3$RTTE)
+levels(rtte3$RTTEF)
+```
+
+## Time since last event
+
+```{r km-tsle}
+ggKAP(
+  rtte3,
+  time_var = "TSLE", facet_var = "RTTEF", color_var = "TRTF",
+  label_x = "Time since previous event (weeks)", label_color = "Treatment",
+  show_se = FALSE, show_median = FALSE
+)
+```
+
+The panel for event *k* only contains subjects who had *k - 1* events. The risk set shrinks fast.
+
+## Time since first dose
+
+```{r km-time}
+ggKAP(
+  rtte3,
+  time_var = "TIME", facet_var = "RTTEF", color_var = "TRTF",
+  label_x = "Time since first dose (weeks)", label_color = "Treatment",
+  show_se = FALSE, show_median = FALSE, show_pval = FALSE
+)
+```
+
+Choose the time scale that matches the hazard in your model. The default RTTE model of `createTTEStart()` uses the time since the previous event.
+
+---
+
+# 4. Model and simulations
+
+## Starting model
+
+With `rtte = TRUE`, the clock restarts at each event: the hazard uses the time since the previous event (`T-TIMEP`), and the cumulative hazard is reset (`OCHZ`).
+
+```{r start}
+mod_tte <- createTTEStart(distribution = "weibull")
+mod_rtte <- createTTEStart(distribution = "weibull", rtte = TRUE)
+setdiff(mod_rtte, mod_tte)
+```
+
+## Simulation model
+
+`createTTESim(rtte = TRUE)` keeps simulating after an event, until the end of follow-up (`ENDTIME`). Covariates that change over time go in `timeVaryingCovs`.
+
+```{r sim}
+modFile <- system.file("extdata", "rtte_mod.mod", package = "PMXtte")
+sim <- createTTESim(
+  modFile, outFile = NULL, rtte = TRUE,
+  timeVaryingCovs = "DOSEN",
+  updateInits = FALSE # no .ext file for this example
+)
+```
+
+<details><summary>Show the simulation model</summary>
+
+```{r sim-print}
+cat(sim, sep = "\n")
+```
+
+</details>
+
+## Check the simulations
+
+With `rtte = TRUE`, `RTTE` restarts at 1 for each subject and replicate, and `ICOUNT` counts subjects across replicates:
+
+```{r check}
+head(RTTEsimdata[, c("ITER", "ID", "TIME", "DV", "RTTE", "ICOUNT")])
+
+checkTTESim(sdata = RTTEsimdata, odata = RTTEdata, rtte = TRUE)
+```
+
+Silent: all checks pass.
+
+---
+
+# 5. VPC per event
+
+Apply the same filter to the simulations. `filter_xth_event()` groups by `ITER` when the column exists.
+
+```{r vpc}
+rttesim3 <- filter_xth_event(RTTEsimdata, event = 1:3, time_col = "TIME")
+rttesim3$RTTEF <- factor_rtte(rttesim3$RTTE)
+
+ggKAP(
+  rtte3, rttesim3,
+  time_var = "TSLE", facet_var = "RTTEF",
+  label_x = "Time since previous event (weeks)"
+)
+```
+
+To stratify, look at one event at a time, e.g. the 2nd event by treatment:
+
+```{r vpc-trt}
+ggKAP(
+  subset(rtte3, RTTE == 2), subset(rttesim3, RTTE == 2),
+  time_var = "TSLE", facet_var = "TRTF",
+  label_x = "Time since 1st event (weeks)"
+)
+```
+
+::: {.callout-note}
+**Note:** Late events have few subjects at risk. Wide intervals are expected.
+:::

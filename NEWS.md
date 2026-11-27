@@ -1,3 +1,11 @@
+# PMXtte (development version)
+
+* `plotKaplanMeier()` and `ggKMvpc()` are removed, superseded by `ggKAP()`.
+* survminer and ggpubr are no longer dependencies.
+* `ggKAP(facet_var)` now works with ggplot2 >= 3.5.0.
+* New `RTTEdata` and `RTTEsimdata`, light simulated (R)TTE data sets.
+* New vignettes: Quick-Start, Walkthrough, and deep dives on `ggKAP()` and RTTE. The `ggKAP` vignette is merged into them.
+
 # PMXtte 1.0.0
 
 * Bump to version 1.0.0 to be compliant with the versioning of the packages used in production.
