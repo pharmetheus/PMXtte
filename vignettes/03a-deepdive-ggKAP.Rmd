@@ -1,0 +1,292 @@
+---
+title: "3a. Deep Dive: customizing ggKAP()"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: default
+vignette: >
+  %\VignetteIndexEntry{3a. Deep Dive: customizing ggKAP()}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 6,
+  dev = if (requireNamespace("ragg", quietly = TRUE)) "ragg_png" else "png"
+)
+```
+
+# Introduction
+
+`ggKAP()` draws Kaplan-Meier plots and VPCs. This deep dive covers:
+
+1. **Elements**: what is drawn, and how to hide it.
+2. **Math in labels**: subscripts, superscripts, Greek letters.
+3. **Colors and facets**.
+4. **Axes**.
+5. **Layout**: legends, risk table, and further customization.
+6. **Building blocks**: the `stat_kaplanmeier_*()` layers.
+
+```{r data}
+library(PMXtte)
+library(ggplot2)
+
+tte <- filter_xth_event(RTTEdata, event = 1, time_col = "TIME")
+ttesim <- filter_xth_event(RTTEsimdata, event = 1, time_col = "TIME")
+```
+
+---
+
+# 1. Elements
+
+The default elements depend on the data you give:
+
+| Element | Argument | `data` only | `data` + `sdata` |
+|---|---|:-:|:-:|
+| Kaplan-Meier curve | `show_kpm` | ✔ | ✔ |
+| Censoring marks | `show_censor` | ✔ | ✔ |
+| Risk table | `show_risktable` | ✔ | ✔ |
+| 95% CI (observed) | `show_se` | ✔ | |
+| Median survival | `show_median` | ✔ | |
+| Log-rank p-value | `show_pval` | ✔ (with `color_var`) | |
+| 90% interval (simulated) | `show_sim` | | ✔ |
+
+Turn any of them on or off:
+
+```{r elements}
+ggKAP(tte, show_se = FALSE, show_median = FALSE, show_risktable = FALSE)
+```
+
+Change their look:
+
+```{r elements-look}
+ggKAP(
+  tte,
+  ci_level = 0.90, ci_alpha = 0.2,
+  censor_shape = 4, censor_size = 2,
+  median_linetype = 3
+)
+```
+
+---
+
+# 2. Math in labels
+
+Labels follow R's [plotmath](https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/plotmath.html) syntax.
+
+## Cheat sheet
+
+| You want | Write |
+|---|---|
+| Subscript: C<sub>max</sub> | `C[max]` |
+| Subscript with symbols: AUC<sub>0-24h</sub> | `AUC['0-24h']` |
+| Superscript: m<sup>2</sup>, 1<sup>st</sup> | `m^2`, `1^st` |
+| Greek: α, β, μ, Δ | `alpha`, `beta`, `mu`, `Delta` |
+| Space | `~` |
+| No space (glue) | `*`, e.g. `mu*g` gives μg |
+| Multiplication dot: · | `%.%` |
+| ≥, ≤, ± | `>=`, `<=`, `%+-%` |
+| Text with spaces or symbols | quotes: `'(%)'`, `'at risk'` |
+
+## Where to use it
+
+| Text | Argument | How |
+|---|---|---|
+| Axis titles, legend title, risk table titles | `label_x`, `label_y_fig`, `label_color`, `label_y_risktab`, `title_risktable` | `expression(...)` |
+| Legend items and risk table rows (factor levels) | `scale_color_labels` | levels written in plotmath + `scales::label_parse()` |
+| Facet strips (factor levels) | `facetting_args` | `list(labeller = ggplot2::label_parsed)` |
+
+## Titles
+
+```{r math-titles}
+ggKAP(
+  tte,
+  label_x = expression(Time~since~1^st~dose~(weeks)),
+  label_y_fig = expression(hat(S)(t)~'(%)'),
+  title_risktable = expression(N[at~risk])
+)
+```
+
+## Factor levels
+
+Write the levels in plotmath, then parse them with `scales::label_parse()`:
+
+```{r math-levels}
+tte$EXPF <- factor(
+  tte$DOSE,
+  levels = c(0, 50, 100),
+  labels = c("Placebo", "AUC[ss] < 100~mu*g%.%h/mL", "AUC[ss] >= 100~mu*g%.%h/mL")
+)
+
+ggKAP(
+  tte,
+  color_var = "EXPF",
+  label_color = expression(AUC[ss]),
+  scale_color_labels = scales::label_parse()
+)
+```
+
+The legend and the risk table rows are both parsed.
+
+## Facet strips
+
+```{r math-facets, fig.height = 5}
+ggKAP(
+  tte,
+  facet_var = "EXPF",
+  facetting_args = list(labeller = ggplot2::label_parsed),
+  show_risktable = FALSE
+)
+```
+
+## Pitfalls
+
+**Spaces break parsing.** A level `"50 mg"` fails. Write `"50~mg"` or `"'50 mg'"`.
+
+```{r math-space, error = TRUE}
+tte$TRTF2 <- tte$TRTF # levels: "Placebo", "50 mg", "100 mg"
+ggKAP(tte, color_var = "TRTF2", scale_color_labels = scales::label_parse())
+```
+
+**Values from R objects.** Use `bquote()` and `.()`:
+
+```{r math-bquote}
+n <- length(unique(tte$ID))
+ggKAP(tte, label_x = bquote(Time~(weeks)*','~N==.(n)))
+```
+
+**Symbols shown as empty boxes (≥, ·)?** The graphics device lacks the glyphs, typically `png()` on Windows. Save with `ragg::agg_png()` or `png(type = "cairo")`.
+
+**`legend_label_*` take text only.** Use Unicode characters there:
+
+```{r math-unicode}
+ggKAP(tte, legend_label_kpm = "Observed Ŝ(t)", legend_label_se = "95% CI, α = 0.05")
+```
+
+---
+
+# 3. Colors and facets
+
+`color_var` and `facet_var` must be factors (or characters, logicals). Factor levels set the order.
+
+## Colors
+
+Give a named vector to `scale_color_values`:
+
+```{r colors}
+ggKAP(
+  tte,
+  color_var = "TRTF",
+  label_color = "Treatment",
+  scale_color_values = c("Placebo" = "grey40", "50 mg" = "#E69F00", "100 mg" = "#D55E00")
+)
+```
+
+- Many levels or long names? Use `guide_legend_nrow`.
+- Risk table rows in the same order as the legend? Use `scale_y_risktable_reverse = TRUE`.
+
+## Facets
+
+```{r facets, fig.height = 7}
+ggKAP(
+  tte,
+  color_var = "TRTF", facet_var = "SEXF",
+  label_color = "Treatment",
+  show_se = FALSE,
+  scale_y_risktable_reverse = TRUE
+)
+```
+
+`facetting_args` is passed to `facet_wrap()`, e.g. `list(nrow = 2)`.
+
+## VPC
+
+The same arguments apply with simulated data:
+
+```{r vpc, fig.height = 7}
+ggKAP(tte, ttesim, color_var = "SEXF", facet_var = "TRTF", label_color = "Sex")
+```
+
+---
+
+# 4. Axes
+
+```{r axes}
+ggKAP(
+  tte,
+  label_x = "Time (weeks)",
+  scale_x_break_by = 4, # breaks every 4 weeks, for the axis and the risk table
+  xlim = c(0, 24),      # zoom, the data are not dropped
+  ylim = c(0.4, 1)
+)
+```
+
+- `scale_x_breaks` sets the breaks explicitly, e.g. `c(0, 4, 12, 26, 52)`.
+- `xlim`/`ylim` zoom: curves, p-values and medians still use all data.
+
+Cumulative incidence instead of survival:
+
+```{r cuminc}
+ggKAP(tte, cuminc = TRUE, show_median = FALSE)
+```
+
+Proportions instead of percentages: `scale_y_labels = identity`.
+
+---
+
+# 5. Layout
+
+## Relative heights
+
+```{r heights}
+ggKAP(tte, rel_heights = list(legends = c(1, 1), figtable = c(4, 1), overall = c(1, 8)))
+```
+
+## Further customization
+
+`arrange = FALSE` returns the parts as a list of ggplot objects. Edit them, then put them back with `ggKAParrange()`.
+
+```{r arrange}
+parts <- ggKAP(tte, color_var = "TRTF", label_color = "Treatment", arrange = FALSE)
+names(parts)
+
+parts$fig <- parts$fig +
+  theme_bw() +
+  theme(legend.position = "none") +
+  geom_hline(yintercept = 0.5, linetype = 3)
+
+ggKAParrange(parts)
+```
+
+---
+
+# 6. Building blocks
+
+`ggKAP()` is built from ggplot2 layers. Use them for fully custom plots.
+
+| Layer | Draws |
+|---|---|
+| `stat_kaplanmeier()` | Kaplan-Meier curve |
+| `stat_kaplanmeier_censor()` | censoring marks |
+| `stat_kaplanmeier_se()` | CI from observed data |
+| `stat_kaplanmeier_median()` | median survival |
+| `stat_kaplanmeier_pval()` | log-rank p-value |
+| `stat_kaplanmeier_sim()` | interval from simulations (needs `iter`) |
+| `stat_kaplanmeier_risktable()` | numbers at risk |
+
+```{r layers}
+ggplot(tte, aes(x = TIME, y = DV, color = TRTF, fill = TRTF)) +
+  stat_kaplanmeier_sim(aes(iter = ITER), data = ttesim, alpha = 0.3, color = NA) +
+  stat_kaplanmeier() +
+  stat_kaplanmeier_censor(shape = 3) +
+  labs(x = "Time (weeks)", y = "Survival", color = "Treatment", fill = "Treatment") +
+  theme_bw()
+```
