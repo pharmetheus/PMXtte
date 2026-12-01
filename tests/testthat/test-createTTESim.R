@@ -237,7 +237,7 @@ test_that("createTTESim fixes OMEGA BLOCK", {
                        file = file.path(tmpdir, "test.mod"))
     ans <- createTTESim(file.path(tmpdir, "test.mod"), outFile = NULL)
     expect_equal(
-      PMXFrem::findrecord(ans),
+      PMXFrem:::findrecord(ans),
       c("$OMEGA BLOCK(1)  FIXED", "0.123 ",
         "$OMEGA BLOCK(1)  FIXED", "0.456 ",
         "$OMEGA BLOCK(1)  FIXED", "0.456 ",
