@@ -168,16 +168,16 @@ createTTESim <- function(modFile,
   line <- readLines(con)
   close(con)
 
-  if (length(PMXFrem::findrecord(line, "\\$PK")) == 0) {
+  if (length(PMXFrem:::findrecord(line, "\\$PK")) == 0) {
     stop("No \\$PK record identified")
   }
-  if (length(PMXFrem::findrecord(line, "\\$DES")) == 0) {
+  if (length(PMXFrem:::findrecord(line, "\\$DES")) == 0) {
     stop("No \\$DES record identified")
   }
 
   # Adding initial comments to the user
-   linesProblem <- PMXFrem::findrecord(line, "\\$PROBLEM")
-  line <- PMXFrem::findrecord(line, "\\$PROBLEM",
+   linesProblem <- PMXFrem:::findrecord(line, "\\$PROBLEM")
+  line <- PMXFrem:::findrecord(line, "\\$PROBLEM",
                               replace = c(
                                 linesProblem,
                                 "; THIS FILE MAY NEED SOME MANUAL EDITING, EG,",
@@ -186,7 +186,7 @@ createTTESim <- function(modFile,
   )
 
   # Get $ABBREVIATED
-  linesAbb <- PMXFrem::findrecord(line, "\\$ABB")
+  linesAbb <- PMXFrem:::findrecord(line, "\\$ABB")
   newLinesAbb <- c(paste0("$ABB COMRES=", 7 + length(timeVaryingCovs)))
   if (length(linesAbb) != 0) {
     warning("$ABBR is overwritten by simulation COMRES, please check the $ABB code manually")
@@ -195,10 +195,10 @@ createTTESim <- function(modFile,
 
   if (replaceSUB){
     # Get $SUBROUTINE
-    linesSub <- PMXFrem::findrecord(line, "\\$SUB")
+    linesSub <- PMXFrem:::findrecord(line, "\\$SUB")
     if (length(linesSub) > 0) {
       linesSub <- update_sub_advan_tol(linesSub)
-      line <- PMXFrem::findrecord(line, "\\$SUB", replace = linesSub)
+      line <- PMXFrem:::findrecord(line, "\\$SUB", replace = linesSub)
     }
   } else {
     warning(
@@ -210,7 +210,7 @@ createTTESim <- function(modFile,
   }
 
   # Get $PK
-  linesPk <- PMXFrem::findrecord(line, "\\$PK")
+  linesPk <- PMXFrem:::findrecord(line, "\\$PK")
 
   headerCovs <- c(
     idVar, dvVar, timeVar, rtteVar, "SUR", iCountVar, iterVar, "RAND",
@@ -285,7 +285,7 @@ createTTESim <- function(modFile,
     )
 
   # Update $PK with MTIME and Open file
-  line <- PMXFrem::findrecord(line, "\\$PK", replace = linesPk)
+  line <- PMXFrem:::findrecord(line, "\\$PK", replace = linesPk)
 
   # Create SIM Record
   if (addSimRecord) {
@@ -298,16 +298,16 @@ createTTESim <- function(modFile,
   }
 
   if (removeEstRecord) { # Remove $EST record and possible replace with $SIM record
-    if (length(PMXFrem::findrecord(line, "\\$EST")) == 0 && addSimRecord) {
+    if (length(PMXFrem:::findrecord(line, "\\$EST")) == 0 && addSimRecord) {
       line <- c(line, simRecord) # Add $SIMULATION record to bottom of code
     }
-    if (length(PMXFrem::findrecord(line, "\\$EST")) > 0 && addSimRecord) {
-      line <- PMXFrem::findrecord(line, "\\$EST", replace = simRecord)
+    if (length(PMXFrem:::findrecord(line, "\\$EST")) > 0 && addSimRecord) {
+      line <- PMXFrem:::findrecord(line, "\\$EST", replace = simRecord)
     }
-    if (length(PMXFrem::findrecord(line, "\\$EST")) > 0 && !addSimRecord) {
-      line <- PMXFrem::findrecord(line, "\\$EST", replace = "")
+    if (length(PMXFrem:::findrecord(line, "\\$EST")) > 0 && !addSimRecord) {
+      line <- PMXFrem:::findrecord(line, "\\$EST", replace = "")
     }
-    line <- PMXFrem::findrecord(line, "\\$COV", replace = "")
+    line <- PMXFrem:::findrecord(line, "\\$COV", replace = "")
   } else {
     if (addSimRecord) {
       # Add $SIMULATION record to bottom of code
@@ -318,7 +318,7 @@ createTTESim <- function(modFile,
   ### Update initial estimates if possible
 
   # Get $DES
-  linesDes <- PMXFrem::findrecord(line, "\\$DES")
+  linesDes <- PMXFrem:::findrecord(line, "\\$DES")
 
   # Create output line
   outputCovs <- baselineCovs
@@ -370,10 +370,10 @@ createTTESim <- function(modFile,
   }
 
   # Replace $DES
-  line <- PMXFrem::findrecord(line, "\\$DES", replace = c(linesDes, linesDESCode))
+  line <- PMXFrem:::findrecord(line, "\\$DES", replace = c(linesDes, linesDESCode))
 
   # Get $ERROR
-  linesError <- PMXFrem::findrecord(line, "\\$ERR")
+  linesError <- PMXFrem:::findrecord(line, "\\$ERR")
 
   if(commentERROR){
     linesError <- c(linesError[1], paste0("; ", linesError[-1]))
@@ -399,7 +399,7 @@ createTTESim <- function(modFile,
   ### Create $ERROR code
   if (rtte) {
     # Update $ERR with writing records
-    line <- PMXFrem::findrecord(
+    line <- PMXFrem:::findrecord(
       line, "\\$ERR",
       replace = c(
         linesError, paste0(surVarError, "2 = EXP(-(", hzdCompartment, "-COM(7))) ; Survival at last record"),
@@ -427,7 +427,7 @@ createTTESim <- function(modFile,
       "  ENDIF",
       "ENDIF"
     ) # Update $ERR with writing records
-    line <- PMXFrem::findrecord(line, "\\$ERR", replace = c(linesError, linesErrorSection, linesClose))
+    line <- PMXFrem:::findrecord(line, "\\$ERR", replace = c(linesError, linesErrorSection, linesClose))
   }
 
 
@@ -448,7 +448,7 @@ createTTESim <- function(modFile,
 
     if (includeThetaComments) {
       # Get THETA comments if possible
-      lineTh <- PMXFrem::findrecord(line, record = "\\$THETA")
+      lineTh <- PMXFrem:::findrecord(line, record = "\\$THETA")
       thComments <- sub("^.*?\\;(.*)", "\\1", lineTh)
       for (i in seq_along(thComments)) {
         if (thComments[i] == lineTh[i]) {
@@ -474,20 +474,20 @@ createTTESim <- function(modFile,
     }
 
     # Add new $THETA
-    line <- PMXFrem::findrecord(line, record = "\\$THETA", replace = inputTheta)
+    line <- PMXFrem:::findrecord(line, record = "\\$THETA", replace = inputTheta)
 
     # Build OM Matrix
-    newOmMatrix <- PMXFrem::buildmatrix(as.matrix(OM),assumesame = FALSE)
+    newOmMatrix <- PMXFrem:::buildmatrix(as.matrix(OM),assumesame = FALSE)
 
     # Fix the values (needed if OMEGA set to 0)
     newOmMatrix[str_detect(newOmMatrix, "BLOCK")] <- paste0(newOmMatrix[str_detect(newOmMatrix, "BLOCK")], " FIXED")
 
     # Replace $OMEGA
-    line <- PMXFrem::findrecord(line, record = "\\$OMEGA", replace = newOmMatrix)
+    line <- PMXFrem:::findrecord(line, record = "\\$OMEGA", replace = newOmMatrix)
   }
 
-  if (length(PMXFrem::findrecord(line, "\\$TAB")) > 0 && !includeTABLE) {
-    line <- PMXFrem::findrecord(line, "\\$TAB", replace = "")
+  if (length(PMXFrem:::findrecord(line, "\\$TAB")) > 0 && !includeTABLE) {
+    line <- PMXFrem:::findrecord(line, "\\$TAB", replace = "")
   }
   if (!is.null(outFile)) { # Print simulation file
     con <- file(outFile, open = "w")

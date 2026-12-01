@@ -3,6 +3,7 @@
 * `plotKaplanMeier()` and `ggKMvpc()` are removed, superseded by `ggKAP()`.
 * survminer and ggpubr are no longer dependencies.
 * `ggKAP(facet_var)` now works with ggplot2 >= 3.5.0.
+* `createTTESim()` now works with PMXFrem >= 2.0.0.
 * New `RTTEdata` and `RTTEsimdata`, light simulated (R)TTE data sets.
 * New vignettes: Quick-Start, Walkthrough, and deep dives on `ggKAP()` and RTTE. The `ggKAP` vignette is merged into them.
 
