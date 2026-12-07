@@ -77,13 +77,21 @@ For subject 8, the last record has `RTTE = 4` and `EVCOUNT = 3`: at risk of a 4t
 `makeSummaryTableTTE()` detects RTTE data. Compared with time-to-first-event data, the proportion of events is dropped: a subject can have more than one.
 
 ```{r summary}
-makeSummaryTableTTE(RTTEdata, innerLevel = "TRTF", innerLabel = "Treatment", asList = TRUE)
+makeSummaryTableTTE(
+  RTTEdata,
+  innerLevel = "TRTF", innerLabel = "Treatment",
+  asList = TRUE
+)
 ```
 
 ## Subjects per number of events
 
 ```{r count}
-summaryCountRTTE(RTTEdata, innerLevel = "TRTF", innerLabel = "Treatment", asList = TRUE)
+summaryCountRTTE(
+  RTTEdata,
+  innerLevel = "TRTF", innerLabel = "Treatment",
+  asList = TRUE
+)
 ```
 
 Lump the tail with `lumpCount`:

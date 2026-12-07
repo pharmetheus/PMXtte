@@ -10,7 +10,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
   %\VignetteIndexEntry{1. Quick-Start: Kaplan-Meier plot and VPC}
   %\VignetteEngine{knitr::rmarkdown}
-editor_options: 
+editor_options:
   chunk_output_type: console
 ---
 
@@ -54,7 +54,11 @@ One row per subject. `DV` is 1 for an event, 0 for censoring.
 # 2. Kaplan-Meier plot
 
 ```{r km}
-ggKAP(tte, color_var = "TRTF", label_color = "Treatment", label_x = "Time (weeks)")
+ggKAP(
+  tte,
+  color_var = "TRTF", label_color = "Treatment",
+  label_x = "Time (weeks)"
+)
 ```
 
 ---
@@ -76,7 +80,11 @@ The ribbon is the 90% prediction interval of the simulated Kaplan-Meier curves.
 # 4. Summary table
 
 ```{r table}
-makeSummaryTableTTE(tte, innerLevel = "TRTF", innerLabel = "Treatment", asList = TRUE)
+makeSummaryTableTTE(
+  tte,
+  innerLevel = "TRTF", innerLabel = "Treatment",
+  asList = TRUE
+)
 ```
 
 ::: {.callout-note}

@@ -3,10 +3,11 @@
 ## Repeated time-to-event data simulated from a Weibull hazard (time in weeks)
 ## with inter-individual variability, a dose effect (Emax), a sex effect and a
 ## body weight effect:
-##   h(t) = LAMBDA * SHAPE * t^(SHAPE-1) * exp(ETA) * (1 - EMAX*DOSE/(ED50+DOSE))
-##          * exp(BSEX*FEMALE) * exp(BWT*(WT-70))
-## Events are drawn as in NONMEM: a uniform random number RAND is drawn, and the
-## next event happens when the survival since the previous event drops below RAND.
+##   h(t) = LAMBDA * SHAPE * t^(SHAPE-1) * exp(ETA)
+##          * (1 - EMAX*DOSE/(ED50+DOSE)) * exp(BSEX*FEMALE) * exp(BWT*(WT-70))
+## Events are drawn as in NONMEM: a uniform random number RAND is drawn, and
+## the next event happens when the survival since the previous event drops
+## below RAND.
 
 set.seed(24)
 
@@ -37,18 +38,26 @@ inv_cumhaz <- function(H, scale) (H / (scale * par$LAMBDA))^(1 / par$SHAPE)
 
 # Simulate the event history of one subject
 sim_subject <- function(scale, endtime) {
-  time <- c(); dv <- c(); sur <- c(); rand <- c()
+  time <- c()
+  dv <- c()
+  sur <- c()
+  rand <- c()
   tprev <- 0
   repeat {
     r <- runif(1)
     tnext <- inv_cumhaz(cumhaz(tprev, scale) - log(r), scale)
     tnext <- max(round(tnext, 2), tprev + 0.01)
     if (tnext >= endtime) {
-      time <- c(time, endtime); dv <- c(dv, 0); rand <- c(rand, r)
+      time <- c(time, endtime)
+      dv <- c(dv, 0)
+      rand <- c(rand, r)
       sur <- c(sur, exp(-(cumhaz(endtime, scale) - cumhaz(tprev, scale))))
       break
     }
-    time <- c(time, tnext); dv <- c(dv, 1); sur <- c(sur, r); rand <- c(rand, r)
+    time <- c(time, tnext)
+    dv <- c(dv, 1)
+    sur <- c(sur, r)
+    rand <- c(rand, r)
     tprev <- tnext
   }
   data.frame(TIME = time, DV = dv, SUR = sur, RAND = rand)
@@ -71,7 +80,11 @@ sim_study <- function() {
 
 add_covariates <- function(x) {
   x <- merge(x, design, by = "ID", sort = FALSE)
-  x$TRTF <- factor(x$DOSE, levels = c(0, 50, 100), labels = c("Placebo", "50 mg", "100 mg"))
+  x$TRTF <- factor(
+    x$DOSE,
+    levels = c(0, 50, 100),
+    labels = c("Placebo", "50 mg", "100 mg")
+  )
   x$SEXF <- factor(x$SEX, levels = c(1, 2), labels = c("Male", "Female"))
   x
 }
@@ -81,19 +94,30 @@ RTTEdata <- add_covariates(sim_study())
 RTTEdata <- RTTEdata[order(RTTEdata$ID, RTTEdata$TIME), ]
 RTTEdata$EVID <- 0
 RTTEdata$EVCOUNT <- stats::ave(RTTEdata$DV, RTTEdata$ID, FUN = cumsum)
-RTTEdata <- RTTEdata[, c("ID", "TIME", "DV", "EVID", "RTTE", "EVCOUNT", "ENDTIME",
-                         "DOSE", "TRTF", "SEXF", "WT")]
+RTTEdata <- RTTEdata[, c(
+  "ID", "TIME", "DV", "EVID", "RTTE", "EVCOUNT", "ENDTIME",
+  "DOSE", "TRTF", "SEXF", "WT"
+)]
 rownames(RTTEdata) <- NULL
 
 # Simulated data ####
-RTTEsimdata <- lapply(seq_len(NITER), function(i) cbind(ITER = i, sim_study()))
+RTTEsimdata <- lapply(seq_len(NITER), function(i) {
+  cbind(ITER = i, sim_study())
+})
 RTTEsimdata <- add_covariates(do.call(rbind, RTTEsimdata))
-RTTEsimdata <- RTTEsimdata[order(RTTEsimdata$ITER, RTTEsimdata$ID, RTTEsimdata$TIME), ]
+RTTEsimdata <- RTTEsimdata[
+  order(RTTEsimdata$ITER, RTTEsimdata$ID, RTTEsimdata$TIME),
+]
 RTTEsimdata$ICOUNT <- cumsum(!duplicated(RTTEsimdata[, c("ITER", "ID")]))
 RTTEsimdata$SUR <- signif(RTTEsimdata$SUR, 4)
 RTTEsimdata$RAND <- signif(RTTEsimdata$RAND, 4)
-RTTEsimdata <- RTTEsimdata[, c("ITER", "ID", "TIME", "DV", "RTTE", "SUR", "ICOUNT", "RAND",
-                               "DOSE", "TRTF", "SEXF", "WT")]
+RTTEsimdata <- RTTEsimdata[, c(
+  "ITER", "ID", "TIME", "DV", "RTTE", "SUR", "ICOUNT", "RAND",
+  "DOSE", "TRTF", "SEXF", "WT"
+)]
 rownames(RTTEsimdata) <- NULL
 
-usethis::use_data(RTTEdata, RTTEsimdata, overwrite = TRUE, compress = "xz", version = 2)
+usethis::use_data(
+  RTTEdata, RTTEsimdata,
+  overwrite = TRUE, compress = "xz", version = 2
+)

@@ -10,7 +10,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
   %\VignetteIndexEntry{2. Walkthrough: from TTE data to model evaluation}
   %\VignetteEngine{knitr::rmarkdown}
-editor_options: 
+editor_options:
   chunk_output_type: console
 ---
 
@@ -72,7 +72,11 @@ makeSummaryTableTTE(tte, innerLevel = "TRTF", innerLabel = "Treatment")
 ## Kaplan-Meier plot
 
 ```{r km-trt}
-ggKAP(tte, color_var = "TRTF", label_color = "Treatment", label_x = "Time (weeks)")
+ggKAP(
+  tte,
+  color_var = "TRTF", label_color = "Treatment",
+  label_x = "Time (weeks)"
+)
 ```
 
 The p-value comes from a log-rank test between colors. With more than 2 groups, a significant p-value means "at least one group differs from the others". Post-hoc tests would identify which pairs differ, but they are not needed here: the parametric analysis in NONMEM is statistically more powerful.
@@ -95,7 +99,11 @@ ggKAP(
 `createTTEStart()` writes a NONMEM control stream for a TTE model. `$INPUT` is read from the header of the data file.
 
 ```{r start, eval = FALSE}
-createTTEStart(outFile = "run001.mod", dataFile = "path/to/my/file.csv", distribution = "weibull")
+createTTEStart(
+  outFile = "run001.mod",
+  dataFile = "path/to/my/file.csv",
+  distribution = "weibull"
+)
 ```
 
 Available hazard distributions are `"exponential"` (default), `"weibull"`, `"weibull_exp"`, `"gompertz"`, and `"no"` (for a user-defined hazard function, where `"PAR=THETA(1)*EXP(ETA(1))"` is used).

@@ -124,7 +124,11 @@ Write the levels in plotmath, then parse them with `scales::label_parse()`:
 tte$EXPF <- factor(
   tte$DOSE,
   levels = c(0, 50, 100),
-  labels = c("Placebo", "AUC[ss] < 100~mu*g%.%h/mL", "AUC[ss] >= 100~mu*g%.%h/mL")
+  labels = c(
+    "Placebo",
+    "AUC[ss] < 100~mu*g%.%h/mL",
+    "AUC[ss] >= 100~mu*g%.%h/mL"
+  )
 )
 
 ggKAP(
@@ -189,7 +193,11 @@ ggKAP(
   tte,
   color_var = "TRTF",
   label_color = "Treatment",
-  scale_color_values = c("Placebo" = "grey40", "50 mg" = "#E69F00", "100 mg" = "#D55E00")
+  scale_color_values = c(
+    "Placebo" = "grey40",
+    "50 mg" = "#E69F00",
+    "100 mg" = "#D55E00"
+  )
 )
 ```
 
@@ -263,7 +271,14 @@ The plot is a stack of 4 parts: the color legend, the legend of the elements (Ob
 With the defaults, the legends take 1/9 of the height, and the figure is twice as high as the risk table. Here the risk table is made smaller:
 
 ```{r heights}
-ggKAP(tte, rel_heights = list(legends = c(1, 1), figtable = c(4, 1), overall = c(1, 8)))
+ggKAP(
+  tte,
+  rel_heights = list(
+    legends = c(1, 1),
+    figtable = c(4, 1),
+    overall = c(1, 8)
+  )
+)
 ```
 
 ## Further customization
@@ -271,7 +286,11 @@ ggKAP(tte, rel_heights = list(legends = c(1, 1), figtable = c(4, 1), overall = c
 `arrange = FALSE` returns the parts as a list of ggplot objects. Edit them, then put them back with `ggKAParrange()`.
 
 ```{r arrange}
-parts <- ggKAP(tte, color_var = "TRTF", label_color = "Treatment", arrange = FALSE)
+parts <- ggKAP(
+  tte,
+  color_var = "TRTF", label_color = "Treatment",
+  arrange = FALSE
+)
 names(parts)
 
 parts$fig <- parts$fig +
@@ -307,8 +326,16 @@ All layers need the `x` (time) and `y` (`DV`) aesthetics, and accept the usual a
 
 ```{r layers}
 ggplot(tte, aes(x = TIME, y = DV, color = TRTF, fill = TRTF)) +
-  stat_kaplanmeier_sim(aes(iter = ITER), data = ttesim, alpha = 0.3, color = NA, level = 0.9, n = 101) +
+  stat_kaplanmeier_sim(
+    aes(iter = ITER),
+    data = ttesim,
+    level = 0.9, n = 101,
+    alpha = 0.3, color = NA
+  ) +
   stat_kaplanmeier() +
   stat_kaplanmeier_censor(shape = 3) +
-  labs(x = "Time (weeks)", y = "Survival", color = "Treatment", fill = "Treatment")
+  labs(
+    x = "Time (weeks)", y = "Survival",
+    color = "Treatment", fill = "Treatment"
+  )
 ```

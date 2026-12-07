@@ -176,13 +176,14 @@ createTTESim <- function(modFile,
   }
 
   # Adding initial comments to the user
-   linesProblem <- PMXFrem:::findrecord(line, "\\$PROBLEM")
-  line <- PMXFrem:::findrecord(line, "\\$PROBLEM",
-                              replace = c(
-                                linesProblem,
-                                "; THIS FILE MAY NEED SOME MANUAL EDITING, EG,",
-                                "; CONSIDER IF $DATA NEEDS UPDATE OF IGNORE STATEMENTS"
-                              )
+  linesProblem <- PMXFrem:::findrecord(line, "\\$PROBLEM")
+  line <- PMXFrem:::findrecord(
+    line, "\\$PROBLEM",
+    replace = c(
+      linesProblem,
+      "; THIS FILE MAY NEED SOME MANUAL EDITING, EG,",
+      "; CONSIDER IF $DATA NEEDS UPDATE OF IGNORE STATEMENTS"
+    )
   )
 
   # Get $ABBREVIATED
@@ -477,7 +478,7 @@ createTTESim <- function(modFile,
     line <- PMXFrem:::findrecord(line, record = "\\$THETA", replace = inputTheta)
 
     # Build OM Matrix
-    newOmMatrix <- PMXFrem:::buildmatrix(as.matrix(OM),assumesame = FALSE)
+    newOmMatrix <- PMXFrem:::buildmatrix(as.matrix(OM), assumesame = FALSE)
 
     # Fix the values (needed if OMEGA set to 0)
     newOmMatrix[str_detect(newOmMatrix, "BLOCK")] <- paste0(newOmMatrix[str_detect(newOmMatrix, "BLOCK")], " FIXED")
