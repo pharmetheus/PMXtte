@@ -6,9 +6,6 @@
 * `createTTESim()` now works with PMXFrem >= 2.0.0.
 * New `RTTEdata` and `RTTEsimdata`, light simulated (R)TTE data sets.
 * New vignettes: Quick-Start, Walkthrough, and deep dives on `ggKAP()` and RTTE. The `ggKAP` vignette is merged into them.
-  + Deep dive on `ggKAP()`: displayed elements, plotmath labels, colors and facets (`facet_var`, `facetting_args`), axes, relative heights of the parts, and the `stat_kaplanmeier_*()` building blocks with their arguments.
-  + Deep dive on RTTE: data structure (`RTTE` vs `EVCOUNT`), summary tables, Kaplan-Meier per event, differences between the TTE and RTTE starting models, and VPC per event.
-  + All vignettes use `ggplot2::theme_bw()`.
 
 # PMXtte 1.0.0
 
