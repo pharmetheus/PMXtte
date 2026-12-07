@@ -27,7 +27,7 @@ knitr::opts_chunk$set(
 
 In RTTE data, a subject can have several events. This deep dive covers what changes compared with TTE:
 
-1. **Data**: one record per event.
+1. **Data**: one record per event, one or multiple records per patient.
 2. **Summary tables**: counts of events and event rates.
 3. **Kaplan-Meier per event**: `filter_xth_event()` and `factor_rtte()`.
 4. **Model and simulations**: `rtte = TRUE`.
@@ -61,7 +61,7 @@ Subject 6 had no event: one censoring record. Subject 8 had 3 events: 4 records.
 
 ## Subjects and events
 
-`makeSummaryTableTTE()` detects RTTE data. The proportion of events is dropped: a subject can have more than one.
+`makeSummaryTableTTE()` detects RTTE data. Compared to the output with time to first event data, the proportion of events is dropped: a subject can have more than one.
 
 ```{r summary}
 makeSummaryTableTTE(RTTEdata, innerLevel = "TRTF", innerLabel = "Treatment", asList = TRUE)
@@ -123,7 +123,7 @@ ggKAP(
 )
 ```
 
-The panel for event *k* only contains subjects who had *k - 1* events. The risk set shrinks fast.
+The panel of subjects at risk for event *k* only contains subjects who had *k - 1* events. 
 
 ## Time since first dose
 
@@ -189,7 +189,7 @@ Silent: all checks pass.
 
 # 5. VPC per event
 
-Apply the same filter to the simulations. `filter_xth_event()` groups by `ITER` when the column exists.
+Apply the same filter to the simulations. `filter_xth_event()` groups by `ITER` when the column exists, and creates Time since last event column too.
 
 ```{r vpc}
 rttesim3 <- filter_xth_event(RTTEsimdata, event = 1:3, time_col = "TIME")

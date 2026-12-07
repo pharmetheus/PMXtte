@@ -7,9 +7,11 @@ output:
     toc_depth: 2
     theme: default
 vignette: >
+  %\VignetteEncoding{UTF-8}
   %\VignetteIndexEntry{1. Quick-Start: Kaplan-Meier plot and VPC}
   %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
+editor_options: 
+  chunk_output_type: console
 ---
 
 ```{r setup, include=FALSE}
@@ -56,7 +58,7 @@ ggKAP(tte, color_var = "TRTF", label_color = "Treatment", label_x = "Time (weeks
 
 ---
 
-# 3. Visual predictive check
+# 3. Visual predictive checks
 
 Add simulated data (`sdata`), here 100 replicates of the study.
 
@@ -66,7 +68,7 @@ ttesim <- filter_xth_event(RTTEsimdata, event = 1, time_col = "TIME")
 ggKAP(tte, ttesim, facet_var = "TRTF", label_x = "Time (weeks)")
 ```
 
-The ribbon is the 90% interval of the simulated Kaplan-Meier curves.
+The ribbon is the 90% prediction interval of the simulated Kaplan-Meier curves.
 
 ---
 

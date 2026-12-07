@@ -7,9 +7,11 @@ output:
     toc_depth: 2
     theme: default
 vignette: >
+  %\VignetteEncoding{UTF-8}
   %\VignetteIndexEntry{2. Walkthrough: from TTE data to model evaluation}
   %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
+editor_options: 
+  chunk_output_type: console
 ---
 
 ```{r setup, include = FALSE}
@@ -25,7 +27,7 @@ knitr::opts_chunk$set(
 
 # Introduction
 
-A time-to-event (TTE) analysis usually follows 4 steps: describe the data, build a model, simulate from it, and evaluate it. This walkthrough runs these steps on the time to **first** event.
+A time-to-event (TTE) parametric analysis can be summarized in 4 steps: describe the data, build a model in NONMEM, simulate from it, and evaluate it. This walkthrough runs these steps on the time to **first** event.
 
 ```{r libraries}
 library(PMXtte)
@@ -35,7 +37,7 @@ Repeated events are covered in the **RTTE deep dive**.
 
 ## Data
 
-`RTTEdata` comes from a 52-week study: 120 subjects on placebo, 50 mg or 100 mg. Keep the first record of each subject:
+`RTTEdata` comes from a 52-week study: 120 subjects on placebo, 50 mg or 100 mg. This data set only contains event records. The data set used in NONMEM may also contains drug administration records (`EVID = 1`), ODE solver re-initialisation (`EVID = 3`), or dummy records for time-covariates or end of integration (`EVID = 2`): make sure to filter these out before the exploratory analysis. The `RTTEdata` may also contains multiple event records per patient, we need to the first record of each subject:
 
 ```{r data}
 tte <- filter_xth_event(RTTEdata, event = 1, time_col = "TIME")
@@ -72,7 +74,7 @@ makeSummaryTableTTE(tte, innerLevel = "TRTF", innerLabel = "Treatment")
 ggKAP(tte, color_var = "TRTF", label_color = "Treatment", label_x = "Time (weeks)")
 ```
 
-The p-value comes from a log-rank test between colors. Fewer events at higher doses.
+The p-value comes from a log-rank test between colors. With n > 2 groups, a significant value should be interpreted as "at one of the groups is significantly different from the others". Post-hoc tests should be performed to identify which pairwise relationships are significant, but this is useless here: the parametric analysis of the data in NONMEM will be statistically more powerful.
 
 Split by sex with `facet_var`:
 
@@ -91,25 +93,19 @@ ggKAP(
 
 `createTTEStart()` writes a NONMEM control stream for a TTE model. `$INPUT` is read from the header of the data file.
 
-```{r start}
-nmdata <- tte[, c("ID", "TIME", "DV", "EVID", "DOSE", "WT")]
-write.csv(nmdata, "tte.csv", row.names = FALSE, quote = FALSE)
-
-mod <- createTTEStart(dataFile = "tte.csv", distribution = "weibull")
-cat(mod, sep = "\n")
+```{r start, eval = FALSE}
+createTTEStart(outFile = "run001.mod", dataFile = "path/to/my/file.csv", distribution = "weibull")
 ```
 
-```{r start-clean, include = FALSE}
-unlink("tte.csv")
-```
+Available hazard distributions are `"exponential"` (default), `"weibull"`, `"weibull_exp"`, `"gompertz"`, and `"no"` (for a user-defined hazard function, where `"PAR=THETA(1)*EXP(ETA(1))"` is used).
 
-Set `outFile` to write the model to a file. Then estimate it in NONMEM.
+This can be used as the starting point of your model development in NONMEM.
 
 ---
 
 # 3. Simulate
 
-`createTTESim()` turns an estimated model into a simulation model. Here we use an example Weibull model shipped with the package.
+`createTTESim()` turns an estimated model into a simulation model, notably VPCs. Here we use an example Weibull model shipped with the package.
 
 ```{r sim}
 modFile <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
@@ -136,7 +132,7 @@ head(ttesim)
 
 ## Check the simulations
 
-`checkTTESim()` is silent if the simulated table looks right.
+`checkTTESim()` is silent if the simulated table looks right. Sanity checks about the data format are performed (e.g. correct number of rows, of replicates), not about the content of simulations itself.
 
 ```{r check}
 checkTTESim(sdata = ttesim, odata = tte)
@@ -160,7 +156,7 @@ Give `ggKAP()` both the observed and the simulated data.
 ggKAP(tte, ttesim, facet_var = "TRTF", label_x = "Time (weeks)")
 ```
 
-The observed curve stays inside the 90% interval of the simulations in every arm.
+The model performs well if the observed curve stays inside the 90% prediction interval of the simulations in every arm.
 
 ## Covariate check (KMMC)
 
