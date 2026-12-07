@@ -27,7 +27,7 @@ knitr::opts_chunk$set(
 
 In RTTE data, a subject can have several events. This deep dive covers what changes compared with TTE:
 
-1. **Data**: one record per event, one or multiple records per patient.
+1. **Data**: one record per event, one or more records per subject.
 2. **Summary tables**: counts of events and event rates.
 3. **Kaplan-Meier per event**: `filter_xth_event()` and `factor_rtte()`.
 4. **Model and simulations**: `rtte = TRUE`.
@@ -37,6 +37,7 @@ Read the **Walkthrough** first: the TTE workflow is the basis.
 
 ```{r library}
 library(PMXtte)
+ggplot2::theme_set(ggplot2::theme_bw())
 ```
 
 ---
@@ -55,13 +56,25 @@ subset(RTTEdata, ID %in% c(6, 8))
 
 Subject 6 had no event: one censoring record. Subject 8 had 3 events: 4 records.
 
+## `RTTE` vs `EVCOUNT`
+
+`RTTE` tells which event the subject is at risk of on that record. `EVCOUNT` tells how many events the subject has had at the end of that record.
+
+| Record                      | `RTTE` | `EVCOUNT`                              |
+|-----------------------------|:------:|:--------------------------------------:|
+| At risk of the 1st event    | 1      | 0 (censored) or 1 (1st event occurred) |
+| At risk of the 2nd event    | 2      | 1 (censored) or 2 (2nd event occurred) |
+| At risk of the *k*-th event | *k*    | *k* - 1 (censored) or *k*              |
+
+For subject 8, the last record has `RTTE = 4` and `EVCOUNT = 3`: at risk of a 4th event, censored at the end of follow-up. Use `RTTE` to select the subjects at risk of a given event (as `filter_xth_event()` does), and `EVCOUNT` to count events per subject (as `summaryCountRTTE()` does).
+
 ---
 
 # 2. Summary tables
 
 ## Subjects and events
 
-`makeSummaryTableTTE()` detects RTTE data. Compared to the output with time to first event data, the proportion of events is dropped: a subject can have more than one.
+`makeSummaryTableTTE()` detects RTTE data. Compared with time-to-first-event data, the proportion of events is dropped: a subject can have more than one.
 
 ```{r summary}
 makeSummaryTableTTE(RTTEdata, innerLevel = "TRTF", innerLabel = "Treatment", asList = TRUE)
@@ -123,7 +136,7 @@ ggKAP(
 )
 ```
 
-The panel of subjects at risk for event *k* only contains subjects who had *k - 1* events. 
+The panel for event *k* only contains the subjects at risk of event *k*, i.e. those who had *k* - 1 events.
 
 ## Time since first dose
 
@@ -146,10 +159,17 @@ Choose the time scale that matches the hazard in your model. The default RTTE mo
 
 With `rtte = TRUE`, the clock restarts at each event: the hazard uses the time since the previous event (`T-TIMEP`), and the cumulative hazard is reset (`OCHZ`).
 
-```{r start}
+Lines only in the TTE model start with `-`, lines only in the RTTE model with `+`:
+
+```{r start, comment = "", class.output = "diff"}
 mod_tte <- createTTEStart(distribution = "weibull")
 mod_rtte <- createTTEStart(distribution = "weibull", rtte = TRUE)
-setdiff(mod_rtte, mod_tte)
+
+cat(
+  paste("-", setdiff(mod_tte, mod_rtte)),
+  paste("+", setdiff(mod_rtte, mod_tte)),
+  sep = "\n"
+)
 ```
 
 ## Simulation model
@@ -189,7 +209,7 @@ Silent: all checks pass.
 
 # 5. VPC per event
 
-Apply the same filter to the simulations. `filter_xth_event()` groups by `ITER` when the column exists, and creates Time since last event column too.
+Apply the same filter to the simulations. `filter_xth_event()` groups by `ITER` when the column exists, and also adds the time since the last event (`TSLE`).
 
 ```{r vpc}
 rttesim3 <- filter_xth_event(RTTEsimdata, event = 1:3, time_col = "TIME")

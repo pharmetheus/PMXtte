@@ -31,13 +31,14 @@ A time-to-event (TTE) parametric analysis can be summarized in 4 steps: describe
 
 ```{r libraries}
 library(PMXtte)
+ggplot2::theme_set(ggplot2::theme_bw())
 ```
 
 Repeated events are covered in the **RTTE deep dive**.
 
 ## Data
 
-`RTTEdata` comes from a 52-week study: 120 subjects on placebo, 50 mg or 100 mg. This data set only contains event records. The data set used in NONMEM may also contains drug administration records (`EVID = 1`), ODE solver re-initialisation (`EVID = 3`), or dummy records for time-covariates or end of integration (`EVID = 2`): make sure to filter these out before the exploratory analysis. The `RTTEdata` may also contains multiple event records per patient, we need to the first record of each subject:
+`RTTEdata` comes from a 52-week study: 120 subjects on placebo, 50 mg or 100 mg. This data set only contains event records. A NONMEM data set may also contain dosing records (`EVID = 1`), ODE solver re-initialisation records (`EVID = 3`), or dummy records for time-varying covariates or the end of integration (`EVID = 2`): filter them out before the exploratory analysis. `RTTEdata` also contains several event records per subject; keep the first record of each subject:
 
 ```{r data}
 tte <- filter_xth_event(RTTEdata, event = 1, time_col = "TIME")
@@ -74,7 +75,7 @@ makeSummaryTableTTE(tte, innerLevel = "TRTF", innerLabel = "Treatment")
 ggKAP(tte, color_var = "TRTF", label_color = "Treatment", label_x = "Time (weeks)")
 ```
 
-The p-value comes from a log-rank test between colors. With n > 2 groups, a significant value should be interpreted as "at one of the groups is significantly different from the others". Post-hoc tests should be performed to identify which pairwise relationships are significant, but this is useless here: the parametric analysis of the data in NONMEM will be statistically more powerful.
+The p-value comes from a log-rank test between colors. With more than 2 groups, a significant p-value means "at least one group differs from the others". Post-hoc tests would identify which pairs differ, but they are not needed here: the parametric analysis in NONMEM is statistically more powerful.
 
 Split by sex with `facet_var`:
 
@@ -105,7 +106,7 @@ This can be used as the starting point of your model development in NONMEM.
 
 # 3. Simulate
 
-`createTTESim()` turns an estimated model into a simulation model, notably VPCs. Here we use an example Weibull model shipped with the package.
+`createTTESim()` turns an estimated model into a simulation model, e.g. for VPCs. Here we use an example Weibull model shipped with the package.
 
 ```{r sim}
 modFile <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
@@ -132,7 +133,7 @@ head(ttesim)
 
 ## Check the simulations
 
-`checkTTESim()` is silent if the simulated table looks right. Sanity checks about the data format are performed (e.g. correct number of rows, of replicates), not about the content of simulations itself.
+`checkTTESim()` is silent if the simulated table looks right. It checks the format of the table (e.g. number of rows, number of replicates), not the simulated values themselves.
 
 ```{r check}
 checkTTESim(sdata = ttesim, odata = tte)

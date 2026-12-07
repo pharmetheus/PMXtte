@@ -11,3 +11,4 @@ draftstuff.R
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
+^TODO\.md$

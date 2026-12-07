@@ -38,6 +38,7 @@ knitr::opts_chunk$set(
 ```{r data}
 library(PMXtte)
 library(ggplot2)
+theme_set(theme_bw())
 
 tte <- filter_xth_event(RTTEdata, event = 1, time_col = "TIME")
 ttesim <- filter_xth_event(RTTEsimdata, event = 1, time_col = "TIME")
@@ -49,15 +50,15 @@ ttesim <- filter_xth_event(RTTEsimdata, event = 1, time_col = "TIME")
 
 The default elements depend on the data you give:
 
-| Element | Argument | `data` only | `data` + `sdata` |
-|---|---|:-:|:-:|
-| Kaplan-Meier curve | `show_kpm` | ✔ | ✔ |
-| Censoring marks | `show_censor` | ✔ | ✔ |
-| Risk table | `show_risktable` | ✔ | ✔ |
-| 95% CI (observed) | `show_se` | ✔ | |
-| Median survival | `show_median` | ✔ | |
-| Log-rank p-value | `show_pval` | ✔ (with `color_var`) | |
-| 90% interval (simulated) | `show_sim` | | ✔ |
+| Element                             | Argument         | `data` only          | `data` + `sdata` |
+|-------------------------------------|------------------|:--------------------:|:----------------:|
+| Kaplan-Meier curve                  | `show_kpm`       | ✔                    | ✔                |
+| Censoring marks                     | `show_censor`    | ✔                    | ✔                |
+| Risk table                          | `show_risktable` | ✔                    | ✔                |
+| 95% CI (observed)                   | `show_se`        | ✔                    |                  |
+| Median survival                     | `show_median`    | ✔                    |                  |
+| Log-rank p-value                    | `show_pval`      | ✔ (with `color_var`) |                  |
+| 90% prediction interval (simulated) | `show_sim`       |                      | ✔                |
 
 Turn any of them on or off:
 
@@ -84,25 +85,25 @@ Labels follow R's [plotmath](https://stat.ethz.ch/R-manual/R-devel/library/grDev
 
 ## Cheat sheet
 
-| You want | Write |
-|---|---|
-| Subscript: C<sub>max</sub> | `C[max]` |
-| Subscript with symbols: AUC<sub>0-24h</sub> | `AUC['0-24h']` |
-| Superscript: m<sup>2</sup>, 1<sup>st</sup> | `m^2`, `1^st` |
-| Greek: α, β, μ, Δ | `alpha`, `beta`, `mu`, `Delta` |
-| Space | `~` |
-| No space (glue) | `*`, e.g. `mu*g` gives μg |
-| Multiplication dot: · | `%.%` |
-| ≥, ≤, ± | `>=`, `<=`, `%+-%` |
-| Text with spaces or symbols | quotes: `'(%)'`, `'at risk'` |
+| You want                                    | Write                          |
+|---------------------------------------------|--------------------------------|
+| Subscript: C<sub>max</sub>                  | `C[max]`                       |
+| Subscript with symbols: AUC<sub>0-24h</sub> | `AUC['0-24h']`                 |
+| Superscript: m<sup>2</sup>, 1<sup>st</sup>  | `m^2`, `1^st`                  |
+| Greek: α, β, μ, Δ                           | `alpha`, `beta`, `mu`, `Delta` |
+| Space                                       | `~`                            |
+| No space (glue)                             | `*`, e.g. `mu*g` gives μg      |
+| Multiplication dot: ·                       | `%.%`                          |
+| ≥, ≤, ±                                     | `>=`, `<=`, `%+-%`             |
+| Text with spaces or symbols                 | quotes: `'(%)'`, `'at risk'`   |
 
 ## Where to use it
 
-| Text | Argument | How |
-|---|---|---|
-| Axis titles, legend title, risk table titles | `label_x`, `label_y_fig`, `label_color`, `label_y_risktab`, `title_risktable` | `expression(...)` |
-| Legend items and risk table rows (factor levels) | `scale_color_labels` | levels written in plotmath + `scales::label_parse()` |
-| Facet strips (factor levels) | `facetting_args` | `list(labeller = ggplot2::label_parsed)` |
+| Text                                             | Argument                                                                      | How                                                  |
+|--------------------------------------------------|-------------------------------------------------------------------------------|------------------------------------------------------|
+| Axis titles, legend title, risk table titles     | `label_x`, `label_y_fig`, `label_color`, `label_y_risktab`, `title_risktable` | `expression(...)`                                    |
+| Legend items and risk table rows (factor levels) | `scale_color_labels`                                                          | levels written in plotmath + `scales::label_parse()` |
+| Facet strips (factor levels)                     | `facetting_args`                                                              | `list(labeller = ggplot2::label_parsed)`             |
 
 ## Titles
 
@@ -163,12 +164,14 @@ n <- length(unique(tte$ID))
 ggKAP(tte, label_x = bquote(Time~(weeks)*','~N==.(n)))
 ```
 
-**Symbols shown as empty boxes (≥, ·)?** The graphics device lacks the glyphs, typically `png()` on Windows. Save with `ragg::agg_png()` or `png(type = "cairo")`.
-
-**`legend_label_*` take text only.** Use Unicode characters there:
+**`legend_label_*` take text only.** Use Unicode characters there. Write them as `\u` escapes (`"\u03b1"` for α), so that the code does not depend on the encoding of the script, on Windows, macOS or Linux:
 
 ```{r math-unicode}
-ggKAP(tte, legend_label_kpm = "Observed Ŝ(t)", legend_label_se = "95% CI, α = 0.05")
+ggKAP(
+  tte,
+  legend_label_kpm = "Observed \u015c(t)",   # Ŝ(t)
+  legend_label_se = "95% CI, \u03b1 = 0.05"  # α
+)
 ```
 
 ---
@@ -195,17 +198,20 @@ ggKAP(
 
 ## Facets
 
-```{r facets, fig.height = 7}
+Define the variable to facet by with `facet_var`, e.g. `facet_var = "SEXF"`. Any argument you would usually pass to `facet_wrap()` (`nrow`, `ncol`, `scales`, `labeller`, ...) must be passed as a list to `facetting_args`:
+
+```{r facets, fig.height = 9}
 ggKAP(
   tte,
   color_var = "TRTF", facet_var = "SEXF",
+  facetting_args = list(ncol = 1),
   label_color = "Treatment",
   show_se = FALSE,
   scale_y_risktable_reverse = TRUE
 )
 ```
 
-`facetting_args` is passed to `facet_wrap()`, e.g. `list(nrow = 2)`.
+The same facets apply to the figure and to the risk table.
 
 ## VPC
 
@@ -246,6 +252,16 @@ Proportions instead of percentages: `scale_y_labels = identity`.
 
 ## Relative heights
 
+The plot is a stack of 4 parts: the color legend, the legend of the elements (Observed, Censored, ...), the Kaplan-Meier figure, and the risk table. `rel_heights` is a list of 3 pairs of relative heights:
+
+| Name       | Compares                                       | Default   |
+|------------|------------------------------------------------|-----------|
+| `legends`  | color legend vs elements legend                | `c(1, 1)` |
+| `figtable` | Kaplan-Meier figure vs risk table              | `c(2, 1)` |
+| `overall`  | both legends vs figure and risk table together | `c(1, 8)` |
+
+With the defaults, the legends take 1/9 of the height, and the figure is twice as high as the risk table. Here the risk table is made smaller:
+
 ```{r heights}
 ggKAP(tte, rel_heights = list(legends = c(1, 1), figtable = c(4, 1), overall = c(1, 8)))
 ```
@@ -259,8 +275,7 @@ parts <- ggKAP(tte, color_var = "TRTF", label_color = "Treatment", arrange = FAL
 names(parts)
 
 parts$fig <- parts$fig +
-  theme_bw() +
-  theme(legend.position = "none") +
+  theme(panel.grid.minor = element_blank()) +
   geom_hline(yintercept = 0.5, linetype = 3)
 
 ggKAParrange(parts)
@@ -272,21 +287,28 @@ ggKAParrange(parts)
 
 `ggKAP()` is built from ggplot2 layers. Use them for fully custom plots.
 
-| Layer | Draws |
-|---|---|
-| `stat_kaplanmeier()` | Kaplan-Meier curve |
-| `stat_kaplanmeier_censor()` | censoring marks |
-| `stat_kaplanmeier_se()` | CI from observed data |
-| `stat_kaplanmeier_median()` | median survival |
-| `stat_kaplanmeier_pval()` | log-rank p-value |
-| `stat_kaplanmeier_sim()` | interval from simulations (needs `iter`) |
-| `stat_kaplanmeier_risktable()` | numbers at risk |
+All layers need the `x` (time) and `y` (`DV`) aesthetics, and accept the usual arguments of ggplot2 layers (`data`, `geom`, `alpha`, ...). Their specific aesthetics and arguments are, with defaults:
+
+| Layer                          | Draws                     | Extra aesthetic | Specific arguments                                        |
+|--------------------------------|---------------------------|-----------------|-----------------------------------------------------------|
+| `stat_kaplanmeier()`           | Kaplan-Meier curve        |                 | `cuminc = FALSE`                                          |
+| `stat_kaplanmeier_censor()`    | censoring marks           |                 | `cuminc = FALSE`                                          |
+| `stat_kaplanmeier_se()`        | CI from observed data     |                 | `level = 0.95`, `cuminc = FALSE`                          |
+| `stat_kaplanmeier_median()`    | median survival           |                 |                                                           |
+| `stat_kaplanmeier_pval()`      | log-rank p-value          | `strata`        | `xpos = NULL`, `ypos = NULL`                              |
+| `stat_kaplanmeier_sim()`       | interval from simulations | `iter`          | `level = 0.9`, `n = 101`, `xlim = NULL`, `cuminc = FALSE` |
+| `stat_kaplanmeier_risktable()` | numbers at risk           |                 | `times = NULL`                                            |
+
+- `cuminc = TRUE`: cumulative incidence instead of survival.
+- `level`: width of the interval.
+- `xpos`, `ypos`: position of the p-value; `NULL` places it automatically.
+- `n`, `xlim`: the simulated curves are evaluated at `n` time points over `xlim` (`NULL`: from 0 to the last time).
+- `times`: times at which subjects at risk are counted; `NULL` uses the breaks of the x-axis. In `stat_kaplanmeier_risktable()`, `y` is the row of the table (e.g. the treatment), not `DV`.
 
 ```{r layers}
 ggplot(tte, aes(x = TIME, y = DV, color = TRTF, fill = TRTF)) +
-  stat_kaplanmeier_sim(aes(iter = ITER), data = ttesim, alpha = 0.3, color = NA) +
+  stat_kaplanmeier_sim(aes(iter = ITER), data = ttesim, alpha = 0.3, color = NA, level = 0.9, n = 101) +
   stat_kaplanmeier() +
   stat_kaplanmeier_censor(shape = 3) +
-  labs(x = "Time (weeks)", y = "Survival", color = "Treatment", fill = "Treatment") +
-  theme_bw()
+  labs(x = "Time (weeks)", y = "Survival", color = "Treatment", fill = "Treatment")
 ```

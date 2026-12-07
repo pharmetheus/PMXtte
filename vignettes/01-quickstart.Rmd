@@ -33,6 +33,7 @@ This vignette goes from data to VPC in 4 steps. The **Walkthrough** and **Deep-D
 
 ```{r library}
 library(PMXtte)
+ggplot2::theme_set(ggplot2::theme_bw())
 ```
 
 ---
