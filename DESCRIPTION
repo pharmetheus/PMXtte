@@ -12,7 +12,6 @@ Description: Support functions for (Repeated) Time-To-Event data analysis. Gener
 License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.2.1
 Imports: 
     cowplot,
     dplyr,
@@ -41,3 +40,4 @@ VignetteBuilder: knitr
 Depends: 
     R (>= 2.10)
 LazyData: true
+Config/roxygen2/version: 8.1.1

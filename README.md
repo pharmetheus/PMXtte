@@ -25,6 +25,7 @@ install.packages("path/to/PMXtte_x.y.z.tar.gz")
 
 ``` r
 library(PMXtte)
+ggplot2::theme_set(ggplot2::theme_bw())
 
 tte    <- filter_xth_event(RTTEdata, event = 1, time_col = "TIME")
 ttesim <- filter_xth_event(RTTEsimdata, event = 1, time_col = "TIME")

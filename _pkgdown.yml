@@ -8,13 +8,13 @@ articles:
 - title: Get started
   navbar: ~
   contents:
-  - 01-quickstart
-  - 02-walkthrough
+  - v01-quickstart
+  - v02-walkthrough
 - title: Deep dives
   navbar: Deep dives
   contents:
-  - 03a-deepdive-ggKAP
-  - 03b-deepdive-RTTE
+  - v03a-deepdive-ggKAP
+  - v03b-deepdive-RTTE
 
 reference:
 - title: Prepare data
