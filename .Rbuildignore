@@ -12,3 +12,6 @@ draftstuff.R
 ^docs$
 ^pkgdown$
 ^TODO\.md$
+^dev$
+^CLAUDE\.md$
+^\.rcheck$
