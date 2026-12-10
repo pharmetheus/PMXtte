@@ -16,6 +16,8 @@ draftstuff.R
 /*.tar.gz
 # Output files from R CMD check
 /*.Rcheck/
+# Output of dev/check-local.ps1
+/.rcheck/
 # RStudio files
 .Rproj.user/
 # produced vignettes
