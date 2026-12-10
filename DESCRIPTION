@@ -36,6 +36,7 @@ Suggests:
     testthat (>= 3.0.0),
     vdiffr
 Config/testthat/edition: 3
+Config/Needs/website: PMXpkgtheme
 VignetteBuilder: knitr
 Depends: 
     R (>= 2.10)

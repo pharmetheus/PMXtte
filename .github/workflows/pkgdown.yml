@@ -33,6 +33,7 @@ jobs:
       LIB_Q: /opt/R/packages/4.2/qualified
       REPO_UNQ: https://rpkgs.pmx.one/r4.2-unqualified/latest
       REPO_Q: https://rpkgs.pmx.one/r4.2-qualified/latest
+      REPO_WEBSITE: https://rpkgs.pmx.one/development/latest
 
     steps:
       - name: Add path for R and TexLive
@@ -86,6 +87,20 @@ jobs:
             lib = lib,
             upgrade = "never"
           )
+
+          standard_repos <- getOption("repos")
+          options(repos = c(
+            website = Sys.getenv("REPO_WEBSITE"),
+            standard_repos
+          ))
+
+          remotes::install_deps(
+            dependencies = "Config/Needs/website",
+            lib = lib,
+            upgrade = "never"
+          )
+
+          options(repos = standard_repos)
 
           if (!requireNamespace("pkgdown", quietly = TRUE)) {
             install.packages("pkgdown", lib = lib)
