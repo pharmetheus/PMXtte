@@ -20,8 +20,8 @@ test_that("makeSummaryTableTTE works with RTTE", {
                              innerLevel   = "DOSEN",
                              innerLabel   = "Dose"
   ) %>%
-    capture.output()
-  expect_false(stringr::str_detect(ans[27], "\\{c\\}Proportion of "))
+    capture_latex()
+  expect_false(stringr::str_detect(ans[26], "\\{c\\}Proportion of "))
 
   # Can force avn
   ans <-  makeSummaryTableTTE(rttedata,
@@ -40,8 +40,8 @@ test_that("makeSummaryTableTTE works with RTTE", {
                              innerLabel   = "Dose",
                              showAvnObs = TRUE
   ) %>%
-    capture.output()
-  expect_true(stringr::str_detect(ans[27], "\\{c\\}Proportion of "))
+    capture_latex()
+  expect_true(stringr::str_detect(ans[26], "\\{c\\}Proportion of "))
 
 })
 
@@ -82,8 +82,8 @@ test_that("makeSummaryTableTTE works with TTE", {
                              innerLevel   = "DOSEN",
                              innerLabel   = "Dose"
   ) %>%
-    capture.output()
-  expect_true(stringr::str_detect(ans[27], "\\{c\\}Proportion of "))
+    capture_latex()
+  expect_true(stringr::str_detect(ans[26], "\\{c\\}Proportion of "))
 })
 
 test_that("myID, myDV work", {
@@ -101,7 +101,7 @@ test_that("No superfluous 'All'-row when grouping by two variables results in a 
   ans <- rttedata %>%
     filter(!(STUDYIDN==1&DOSEN!=200)) %>% # 200mg is the only category in study 1
     makeSummaryTableTTE(outerLevel = "STUDYIDN", innerLevel = "DOSEN") %>%
-    capture.output()
+    capture_latex()
   row_to_check <- str_which(ans, "200&200&109")+1
   expect_false(str_detect(ans[row_to_check], "All")) # No "All line" after
   expect_true(str_detect(ans[row_to_check], "hline")) # But new line (hline) instead

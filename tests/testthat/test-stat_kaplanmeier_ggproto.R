@@ -111,6 +111,14 @@ test_that("StatKaplanMeierSE works", {
   expect_equal(ans3$ymin, 1-ans$ymin)
   expect_equal(ans3$ymax, 1-ans$ymax)
 
+  # The undefined (NA) end of the CI, once the survival reaches 0 (as in
+  # ggda), is dropped before the geom: no "Removed rows" warning
+  p <- ggplot2::ggplot(ggda, ggplot2::aes(x = x, y = y)) +
+    stat_kaplanmeier_se()
+  expect_no_warning(ggplot2::ggplotGrob(p))
+  ribbon <- ggplot2::layer_data(p)
+  expect_false(anyNA(ribbon$ymin))
+  expect_equal(nrow(ribbon), sum(!is.na(ans$ymin)))
 })
 
 test_that("StatKaplanMeierPval works", {

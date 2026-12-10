@@ -17,6 +17,16 @@ NULL
 #' Kaplan-Meier estimator of the survival function
 #'
 #' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of events. If `FALSE` (the default), the survival function.
+#' @param geom The geometric object to use to display the data for this
+#'   layer: either a string naming the geom, without the `geom_` prefix (for
+#'   example `"point"` for [ggplot2::geom_point()]), or a `Geom` ggproto
+#'   object (for example `ggplot2::GeomPoint`).
+#' @param position A position adjustment to use on the data for this layer:
+#'   either a string naming the adjustment, without the `position_` prefix
+#'   (for example `"jitter"` for [ggplot2::position_jitter()]), or the result
+#'   of calling a position function.
+#' @param inherit.aes If `FALSE`, overrides the default aesthetics, rather
+#'   than combining with them.
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_step
 #'
@@ -83,6 +93,7 @@ StatKaplanMeier <- ggplot2::ggproto(
 #'
 #' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of events. If `FALSE` (the default), the survival function.
 #'
+#' @inheritParams stat_kaplanmeier
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_point
 #'
@@ -155,6 +166,7 @@ StatKaplanMeierCensor <- ggplot2::ggproto(
 
 
 #' Median survival on the survival function
+#' @inheritParams stat_kaplanmeier
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_point
 #'
@@ -236,6 +248,7 @@ StatKaplanMeierMedian <- ggplot2::ggproto(
 #' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of events. If `FALSE` (the default), the survival function.
 #' @param level Level of confidence interval to use (0.95 by default)
 #'
+#' @inheritParams stat_kaplanmeier
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_smooth
 #' @inheritParams ggplot2::geom_ribbon
@@ -307,7 +320,23 @@ StatKaplanMeierSE <- ggplot2::ggproto(
     dat
   },
 
-  required_aes = c("x", "y")
+  # The confidence interval is undefined (NA, as in survival::survfit()) once
+  # the survival reaches 0, i.e. after the last event. compute_group() keeps
+  # those rows; they are dropped here, before the geom, so that the ribbon
+  # ends there without a "Removed rows containing missing values" warning
+  # from ggplot2 >= 3.4.0. The NA rows are always last, so the drawing is
+  # unchanged.
+  compute_layer = function(self, data, params, layout) {
+    ans <- ggplot2::ggproto_parent(ggplot2::Stat, self)$compute_layer(
+      data, params, layout
+    )
+    ans[!is.na(ans$ymin) & !is.na(ans$ymax), , drop = FALSE]
+  },
+
+  required_aes = c("x", "y"),
+  # y is replaced by ymin/ymax. Declared so that ggplot2 >= 3.4.0 does not
+  # warn about it; older ggplot2 versions ignore this field.
+  dropped_aes = "y"
 )
 
 
@@ -318,6 +347,7 @@ StatKaplanMeierSE <- ggplot2::ggproto(
 
 #' P-value of the likelihood ratio test between several Kaplan-Meier functions
 #'
+#' @inheritParams stat_kaplanmeier
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_text
 #' @param xpos,ypos numeric values, the coordinates of the text. By default (NULL),
@@ -402,8 +432,11 @@ StatKaplanMeierPval <- ggplot2::ggproto(
   },
 
   compute_panel = function(data, scales, xpos = NULL, ypos = NULL) {
+    # `strata` is the grouping variable to compare. Not wrapped in
+    # survival::strata(), which marks a stratification variable: since
+    # survival 3.8 that leaves no groups to test ("No groups to test").
     fit <- survival::survdiff(
-      formula = (survival::Surv(x,y) ~ survival::strata(strata)),
+      formula = survival::Surv(x, y) ~ strata,
       data = data
     )
 
@@ -424,7 +457,10 @@ StatKaplanMeierPval <- ggplot2::ggproto(
     )
   },
 
-  required_aes = c("x", "y", "strata")
+  required_aes = c("x", "y", "strata"),
+  # strata is only used for the test. Declared so that ggplot2 >= 3.4.0 does
+  # not warn about it; older versions ignore this field.
+  dropped_aes = "strata"
 )
 
 
@@ -439,6 +475,7 @@ StatKaplanMeierPval <- ggplot2::ggproto(
 #' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of events. If `FALSE` (the default), the survival function.
 #' @param level Level of confidence interval to use (0.90 by default)
 #'
+#' @inheritParams stat_kaplanmeier
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_smooth
 #' @inheritParams ggplot2::geom_ribbon
@@ -561,7 +598,10 @@ StatKaplanMeierSim <- ggplot2::ggproto(
       )
   },
 
-  required_aes = c("x", "y", "iter")
+  required_aes = c("x", "y", "iter"),
+  # iter and y are summarised into ymin/ymax. Declared so that
+  # ggplot2 >= 3.4.0 does not warn about it; older versions ignore this field.
+  dropped_aes = c("iter", "y")
 )
 
 
@@ -576,6 +616,7 @@ StatKaplanMeierSim <- ggplot2::ggproto(
 
 
 #' Number of subjects at risk
+#' @inheritParams stat_kaplanmeier
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_text
 #' @param times time values when the number at risk is computed. The default (NULL)
