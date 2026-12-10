@@ -3,6 +3,11 @@
 * `plotKaplanMeier()` and `ggKMvpc()` are removed, superseded by `ggKAP()`.
 * survminer and ggpubr are no longer dependencies.
 * `ggKAP(facet_var)` now works with ggplot2 >= 3.5.0.
+* `ggKAP()`, `stat_kaplanmeier_se()`, `stat_kaplanmeier_sim()` and `stat_kaplanmeier_pval()` no longer warn that aesthetics were dropped during statistical transformation with ggplot2 >= 3.4.0.
+* `stat_kaplanmeier_pval()`, and so the p-value of `ggKAP()`, now works with survival >= 3.8 (it failed with "No groups to test"). P-values are unchanged.
+* `stat_kaplanmeier_se()`, and so `ggKAP()`, no longer warns about removed rows with ggplot2 >= 3.4.0 when the survival reaches 0: the undefined end of the confidence interval is dropped before the ribbon is drawn. The plot is unchanged.
+* `ggKMMC()` no longer warns about a many-to-many relationship in a join with dplyr >= 1.1.0, and now works when `id_col` is not `"ID"`.
+* The documentation of the `stat_kaplanmeier*()` functions no longer links to ggplot2 help pages missing from older ggplot2 versions (R CMD check warning on R 4.2).
 * `createTTESim()` now works with PMXFrem >= 2.0.0.
 * New `RTTEdata` and `RTTEsimdata`, light simulated (R)TTE data sets.
 * New vignettes: Quick-Start, Walkthrough, and deep dives on `ggKAP()` and RTTE. The `ggKAP` vignette is merged into them.

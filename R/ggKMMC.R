@@ -116,10 +116,14 @@ ggKMMC <- function(
   names(survival_data)[names(survival_data)==time_col] <- "TIMESURV"
 
   # Merging (time-varying) COVARIATE data and SURVIVAL data
+  # Many-to-many by design: several time bins per ID on the left, one record
+  # per ID and per data set/replicate on the right. Declared so that
+  # dplyr >= 1.1.0 does not warn; older dplyr versions ignore the argument.
   merged_data <- left_join(
     x = expanded_cov_data,
     y = survival_data,
-    by = "ID"
+    by = id_col,
+    relationship = "many-to-many"
   )
 
   # Filtering: removing covariate data that happen after the observed/simulated survival time

@@ -24,8 +24,8 @@ test_that("digits works", {
                              innerLabel   = "Dose",
                              digits       = 0,
                              digits_rate  = 2
-  ) %>% capture.output()
-  expect_match(ans[12], "189&0.72\\\\tabular")
+  ) %>% capture_latex()
+  expect_match(ans[11], "189&0.72\\\\tabular")
 
   ans <- summaryFollowUpTime(rttedata,
                              outerLevel   ="STUDYIDN" ,
@@ -34,9 +34,9 @@ test_that("digits works", {
                              innerLabel   = "Dose",
                              digits       = 1,
                              digits_rate  = 2
-  ) %>% capture.output()
+  ) %>% capture_latex()
 
-  expect_match(ans[12], "189.1&0.72\\\\tabular")
+  expect_match(ans[11], "189.1&0.72\\\\tabular")
 
   ans <- summaryFollowUpTime(rttedata,
                              outerLevel   ="STUDYIDN" ,
@@ -45,9 +45,9 @@ test_that("digits works", {
                              innerLabel   = "Dose",
                              digits       = 1,
                              digits_rate  = 3
-  ) %>% capture.output()
+  ) %>% capture_latex()
 
-  expect_match(ans[12], "189.1&0.725\\\\tabular")
+  expect_match(ans[11], "189.1&0.725\\\\tabular")
 
 
 
@@ -63,12 +63,12 @@ test_that("summaryFollowUpTime() works with short durations", {
   ) %>%
     mutate(EVCOUNT = DV)
 
-  ans <- summaryFollowUpTime(dat, outerLevel="STUDYIDN",myTIME = "TSFDD", timeConversion = (1/365)) %>% capture.output()
-  expect_equal(ans[10], "All&2&0&12\\tabularnewline")
+  ans <- summaryFollowUpTime(dat, outerLevel="STUDYIDN",myTIME = "TSFDD", timeConversion = (1/365)) %>% capture_latex()
+  expect_equal(ans[9], "All&2&0&12\\tabularnewline")
 
   ans <- summaryFollowUpTime(dat, outerLevel="STUDYIDN",myTIME = "TSFDD", timeConversion = (1/365),
-                             digits = 3, digits_rate = 4) %>% capture.output()
-  expect_equal(ans[10], "All&2&0.164&12.17\\tabularnewline"  )
+                             digits = 3, digits_rate = 4) %>% capture_latex()
+  expect_equal(ans[9], "All&2&0.164&12.17\\tabularnewline"  )
 
 
 })
