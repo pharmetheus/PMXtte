@@ -1,108 +1,120 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>/404.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/404.html</loc>
   </url>
   <url>
-    <loc>/LICENSE.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/LICENSE.html</loc>
   </url>
   <url>
-    <loc>/articles/ggKAP.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/TODO.html</loc>
   </url>
   <url>
-    <loc>/articles/index.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/articles/index.html</loc>
   </url>
   <url>
-    <loc>/authors.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/articles/v01-quickstart.html</loc>
   </url>
   <url>
-    <loc>/index.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/articles/v02-walkthrough.html</loc>
   </url>
   <url>
-    <loc>/news/index.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/articles/v03a-deepdive-ggKAP.html</loc>
   </url>
   <url>
-    <loc>/reference/PhRame_makeSummaryTable.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/articles/v03b-deepdive-RTTE.html</loc>
   </url>
   <url>
-    <loc>/reference/StatKaplanMeierGGproto.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/authors.html</loc>
   </url>
   <url>
-    <loc>/reference/checkTTESim.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/index.html</loc>
   </url>
   <url>
-    <loc>/reference/createTTESim.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/news/index.html</loc>
   </url>
   <url>
-    <loc>/reference/createTTEStart.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/PhRame_makeSummaryTable.html</loc>
   </url>
   <url>
-    <loc>/reference/factor_rtte.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/RTTEdata.html</loc>
   </url>
   <url>
-    <loc>/reference/filter_xth_event.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/RTTEsimdata.html</loc>
   </url>
   <url>
-    <loc>/reference/ggKAP.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/StatKaplanMeierGGproto.html</loc>
   </url>
   <url>
-    <loc>/reference/ggKAParrange.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/checkTTESim.html</loc>
   </url>
   <url>
-    <loc>/reference/ggKMMC.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/createTTESim.html</loc>
   </url>
   <url>
-    <loc>/reference/ggKMvpc.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/createTTEStart.html</loc>
   </url>
   <url>
-    <loc>/reference/index.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/factor_rtte.html</loc>
   </url>
   <url>
-    <loc>/reference/kpm.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/filter_xth_event.html</loc>
   </url>
   <url>
-    <loc>/reference/kpm_stepfun.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/ggKAP.html</loc>
   </url>
   <url>
-    <loc>/reference/makeSummaryTableTTE.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/ggKAParrange.html</loc>
   </url>
   <url>
-    <loc>/reference/plotKaplanMeier.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/ggKMMC.html</loc>
   </url>
   <url>
-    <loc>/reference/simplettedata.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/index.html</loc>
   </url>
   <url>
-    <loc>/reference/simplettesimdata.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/kpm.html</loc>
   </url>
   <url>
-    <loc>/reference/stat_kaplanmeier.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/kpm_stepfun.html</loc>
   </url>
   <url>
-    <loc>/reference/stat_kaplanmeier_censor.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/makeSummaryTableTTE.html</loc>
   </url>
   <url>
-    <loc>/reference/stat_kaplanmeier_median.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/simplettedata.html</loc>
   </url>
   <url>
-    <loc>/reference/stat_kaplanmeier_pval.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/simplettesimdata.html</loc>
   </url>
   <url>
-    <loc>/reference/stat_kaplanmeier_risktable.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/stat_kaplanmeier.html</loc>
   </url>
   <url>
-    <loc>/reference/stat_kaplanmeier_se.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/stat_kaplanmeier_censor.html</loc>
   </url>
   <url>
-    <loc>/reference/stat_kaplanmeier_sim.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/stat_kaplanmeier_median.html</loc>
   </url>
   <url>
-    <loc>/reference/summaryCountRTTE.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/stat_kaplanmeier_pval.html</loc>
   </url>
   <url>
-    <loc>/reference/summaryFollowUpTime.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/stat_kaplanmeier_risktable.html</loc>
   </url>
   <url>
-    <loc>/reference/update_sub_advan_tol.html</loc>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/stat_kaplanmeier_se.html</loc>
+  </url>
+  <url>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/stat_kaplanmeier_sim.html</loc>
+  </url>
+  <url>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/summaryCountRTTE.html</loc>
+  </url>
+  <url>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/summaryFollowUpTime.html</loc>
+  </url>
+  <url>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/update_sub_advan_tol.html</loc>
   </url>
 </urlset>
