@@ -29,6 +29,11 @@
 #' Thus, it is of importance to use the argument `cov_data` with a data set that is rich enough to adequately describe the variation of the covariate in time.
 #' Otherwise, only the covariate value in `odata` will be read, which will lead to a biased figure.
 #'
+#' @references
+#' Hooker AC, Karlsson MO. The Kaplan-Meier Mean Covariate plot (KMMC): a new
+#' diagnostic for covariates in time-to-event models. PAGE 21 (2012) Abstr 2564
+#' \url{https://www.page-meeting.org/?abstract=2564}
+#'
 #' @examples
 #' library(magrittr)
 #' derData <- readr::read_csv(

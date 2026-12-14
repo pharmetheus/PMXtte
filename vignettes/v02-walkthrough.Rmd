@@ -168,7 +168,7 @@ The model performs well if the observed curve stays inside the 90% prediction in
 
 ## Covariate check (KMMC)
 
-`ggKMMC()` compares the mean covariate value among subjects still at risk, in observed vs simulated data. A trend outside the interval suggests a missing covariate effect.
+`ggKMMC()` compares the mean covariate value among subjects still at risk, in observed vs simulated data. A trend outside the interval suggests a missing covariate effect. The KMMC plot was introduced by Hooker and Karlsson ([PAGE 21 (2012) Abstr 2564](https://www.page-meeting.org/?abstract=2564)).
 
 ```{r kmmc}
 ggKMMC(odata = tte, sdata = ttesim, cov_col = "DOSE") +

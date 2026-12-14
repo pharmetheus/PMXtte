@@ -72,6 +72,11 @@ Thus, it is of importance to use the argument \code{cov_data} with a data set th
 Otherwise, only the covariate value in \code{odata} will be read, which will lead to a biased figure.
 }
 }
+\references{
+Hooker AC, Karlsson MO. The Kaplan-Meier Mean Covariate plot (KMMC): a new
+diagnostic for covariates in time-to-event models. PAGE 21 (2012) Abstr 2564
+\url{https://www.page-meeting.org/?abstract=2564}
+}
 \examples{
 library(magrittr)
 derData <- readr::read_csv(
