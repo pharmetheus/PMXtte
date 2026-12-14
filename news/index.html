@@ -10,7 +10,7 @@
     
     <a class="navbar-brand me-2" href="../index.html">PMXtte</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9001</small>
 
     
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,18 @@
 <li>
 <code>ggKAP(facet_var)</code> now works with ggplot2 &gt;= 3.5.0.</li>
 <li>
+<code><a href="../reference/ggKAP.html">ggKAP()</a></code>, <code><a href="../reference/stat_kaplanmeier_se.html">stat_kaplanmeier_se()</a></code>, <code><a href="../reference/stat_kaplanmeier_sim.html">stat_kaplanmeier_sim()</a></code> and <code><a href="../reference/stat_kaplanmeier_pval.html">stat_kaplanmeier_pval()</a></code> no longer warn that aesthetics were dropped during statistical transformation with ggplot2 &gt;= 3.4.0.</li>
+<li>
+<code><a href="../reference/stat_kaplanmeier_pval.html">stat_kaplanmeier_pval()</a></code>, and so the p-value of <code><a href="../reference/ggKAP.html">ggKAP()</a></code>, now works with survival &gt;= 3.8 (it failed with “No groups to test”). P-values are unchanged.</li>
+<li>
+<code><a href="../reference/stat_kaplanmeier_se.html">stat_kaplanmeier_se()</a></code>, and so <code><a href="../reference/ggKAP.html">ggKAP()</a></code>, no longer warns about removed rows with ggplot2 &gt;= 3.4.0 when the survival reaches 0: the undefined end of the confidence interval is dropped before the ribbon is drawn. The plot is unchanged.</li>
+<li>
+<code><a href="../reference/ggKMMC.html">ggKMMC()</a></code> no longer warns about a many-to-many relationship in a join with dplyr &gt;= 1.1.0, and now works when <code>id_col</code> is not <code>"ID"</code>.</li>
+<li>The documentation of the <code>stat_kaplanmeier*()</code> functions no longer links to ggplot2 help pages missing from older ggplot2 versions (R CMD check warning on R 4.2).</li>
+<li>
 <code><a href="../reference/createTTESim.html">createTTESim()</a></code> now works with PMXFrem &gt;= 2.0.0.</li>
+<li>
+<code>summaryCountRTTE(lumpCount, dropCount0)</code> now also apply with <code>asList = TRUE</code> (they were ignored).</li>
 <li>New <code>RTTEdata</code> and <code>RTTEsimdata</code>, light simulated (R)TTE data sets.</li>
 <li>New vignettes: Quick-Start, Walkthrough, and deep dives on <code><a href="../reference/ggKAP.html">ggKAP()</a></code> and RTTE. The <code>ggKAP</code> vignette is merged into them.</li>
 </ul></div>

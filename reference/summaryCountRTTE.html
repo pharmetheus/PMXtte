@@ -16,7 +16,7 @@ counts if there are no events with dropCount0 = TRUE.'><!-- mathjax --><script s
     
     <a class="navbar-brand me-2" href="../index.html">PMXtte</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9001</small>
 
     
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -166,13 +166,15 @@ stratification variable, eg. "Treatment"</p></dd>
 
 <dt>lumpCount</dt>
 <dd><p>is the maximum number of event to display, e.g. if <code>lumpcount=3</code>,
-the category "3 or more" will be display. Only works for Latex code.
+the category "3 or more" will be display. Applies to the Latex table and,
+with <code>asList = TRUE</code>, to each table of the list.
 Default is <strong>Inf</strong> (no lumping)</p></dd>
 
 
 <dt>dropCount0</dt>
 <dd><p>is a logical, should categories with zero event be dropped.
-Only works for Latex code. Default is <strong>FALSE</strong> (don't drop)</p></dd>
+Applies to the Latex table and, with <code>asList = TRUE</code>, to each table of the list.
+Default is <strong>FALSE</strong> (don't drop)</p></dd>
 
 
 <dt>nIdColNm</dt>
