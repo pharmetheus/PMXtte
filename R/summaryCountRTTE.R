@@ -27,10 +27,12 @@
 #'   stratification variable, eg. "Treatment"
 #' @param digits is the number of significant digits
 #' @param lumpCount is the maximum number of event to display, e.g. if `lumpcount=3`,
-#'   the category "3 or more" will be display. Only works for Latex code.
+#'   the category "3 or more" will be display. Applies to the Latex table and,
+#'   with `asList = TRUE`, to each table of the list.
 #'   Default is \strong{Inf} (no lumping)
 #' @param dropCount0 is a logical, should categories with zero event be dropped.
-#'   Only works for Latex code. Default is \strong{FALSE} (don't drop)
+#'   Applies to the Latex table and, with `asList = TRUE`, to each table of the list.
+#'   Default is \strong{FALSE} (don't drop)
 #' @param nIdColNm is the character string to be printed as the column name
 #'   with the number of subjects
 #' @param nEventTotColNm is the character string to be printed as the column name
@@ -246,10 +248,13 @@ summaryCountRTTE <- function(
     if (asList) {
       res_tab <- PhRame_dataSummaryBy_all(df, fn = myFun,
                                           grp_var = c(outerLevel, innerLevel))
+      res_tab <- lapply(res_tab, lump_drop_columns,
+                        lump = lumpCount, dropCount0 = dropCount0)
     }
   }
   else {
     tab_comb <- PhRame_dataSummaryBy_comb(df, fn = myFun)
+    tab_comb <- lump_drop_columns(tab_comb, lump = lumpCount, dropCount0 = dropCount0)
     res_tab <- as.list(tab_comb)
   }
   if (asList | (is.null(outerLevel) & is.null(innerLevel))) {
@@ -365,25 +370,31 @@ summaryCountRTTE <- function(
 }
 
 
-lump_drop_columns <- function(x, lump = Inf, dropCount0 = FALSE){
-
-  ans <- x
-
-  counts <- as.double(names(x)[grepl("^\\d+$", names(x))])
-
-  if(lump <= 0){
+# Lump and/or drop the count columns (named "0", "1", ...) of a summary table.
+# Other columns (subjects, nEventTot, stratification...) are kept as they are.
+# The lumped column "<lump> or more" takes the place of the columns it replaces.
+lump_drop_columns <- function(x, lump = Inf, dropCount0 = FALSE) {
+  if (lump <= 0) {
     stop("Cannot lump counts <= 0")
   }
-  if(max(counts) > lump){
+
+  ans <- x
+  count_cols <- names(ans)[grepl("^\\d+$", names(ans))]
+  counts <- as.double(count_cols)
+
+  if (length(counts) > 0 && max(counts) > lump) {
     lumpname <- paste(lump, "or more")
-    ans[[lumpname]] <- rowSums(ans %>% select(any_of(as.character(lump:max(counts)))))
-    ans[as.character(lump:max(counts))] <- NULL
+    to_lump <- count_cols[counts >= lump]
+    ans[[lumpname]] <- rowSums(as.data.frame(ans)[to_lump])
+    ans <- dplyr::relocate(ans, dplyr::all_of(lumpname), .before = dplyr::all_of(to_lump[1]))
+    ans[to_lump] <- NULL
   }
 
-  if(dropCount0){
-    ans[sapply(ans, function(.x) all(.x == 0))] <- NULL
+  if (dropCount0) {
+    count_cols <- names(ans)[grepl("^\\d+( or more)?$", names(ans))]
+    is_zero <- vapply(count_cols, function(col) all(ans[[col]] == 0), logical(1))
+    ans[count_cols[is_zero]] <- NULL
   }
 
   ans
-
 }

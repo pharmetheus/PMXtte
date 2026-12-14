@@ -73,11 +73,13 @@ stratification variable, eg. "Treatment"}
 \item{digits}{is the number of significant digits}
 
 \item{lumpCount}{is the maximum number of event to display, e.g. if \code{lumpcount=3},
-the category "3 or more" will be display. Only works for Latex code.
+the category "3 or more" will be display. Applies to the Latex table and,
+with \code{asList = TRUE}, to each table of the list.
 Default is \strong{Inf} (no lumping)}
 
 \item{dropCount0}{is a logical, should categories with zero event be dropped.
-Only works for Latex code. Default is \strong{FALSE} (don't drop)}
+Applies to the Latex table and, with \code{asList = TRUE}, to each table of the list.
+Default is \strong{FALSE} (don't drop)}
 
 \item{nIdColNm}{is the character string to be printed as the column name
 with the number of subjects}

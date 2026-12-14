@@ -9,6 +9,7 @@
 * `ggKMMC()` no longer warns about a many-to-many relationship in a join with dplyr >= 1.1.0, and now works when `id_col` is not `"ID"`.
 * The documentation of the `stat_kaplanmeier*()` functions no longer links to ggplot2 help pages missing from older ggplot2 versions (R CMD check warning on R 4.2).
 * `createTTESim()` now works with PMXFrem >= 2.0.0.
+* `summaryCountRTTE(lumpCount, dropCount0)` now also apply with `asList = TRUE` (they were ignored).
 * New `RTTEdata` and `RTTEsimdata`, light simulated (R)TTE data sets.
 * New vignettes: Quick-Start, Walkthrough, and deep dives on `ggKAP()` and RTTE. The `ggKAP` vignette is merged into them.
 

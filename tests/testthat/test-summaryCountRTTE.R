@@ -59,6 +59,47 @@ test_that("inner/outer levels work", {
   expect_named(ans, c(as.character(0:6), "subjects", "nEventTot", "stratlvl"))
 })
 
+test_that("lumpCount and dropCount0 work with asList = TRUE", {
+  ans <- summaryCountRTTE(rttedata,
+                          outerLevel = "DOSEN",
+                          innerLevel = "STUDYIDN",
+                          lumpCount = 3,
+                          asList = TRUE)
+  ref <- summaryCountRTTE(rttedata,
+                          outerLevel = "DOSEN",
+                          innerLevel = "STUDYIDN",
+                          asList = TRUE)
+
+  expect_length(ans, 3)
+  expect_named(ans[[1]], c("0", "1", "2", "3 or more", "subjects", "nEventTot", "stratlvl", "DOSEN", "STUDYIDN"))
+  expect_named(ans[[3]], c("DOSEN", "STUDYIDN", "0", "1", "2", "3 or more", "subjects", "nEventTot", "stratlvl"))
+  for (i in seq_along(ans)) {
+    expect_equal(ans[[i]][["3 or more"]], rowSums(ref[[i]][as.character(3:6)]))
+    expect_equal(ans[[i]][c("0", "1", "2", "subjects", "nEventTot")],
+                 ref[[i]][c("0", "1", "2", "subjects", "nEventTot")])
+  }
+
+  # No stratification: a list of columns
+  ans <- summaryCountRTTE(rttedata, lumpCount = 3, asList = TRUE)
+  expect_named(ans, c("0", "1", "2", "3 or more", "subjects", "nEventTot", "stratlvl"))
+})
+
+test_that("lump_drop_columns() keeps non-count columns", {
+  df <- data.frame(DOSEN = c(0, 50), `0` = 1:2, `1` = 3:4, `2` = 5:6, `3` = c(0, 0),
+                   subjects = 9:10, stratlvl = 1, check.names = FALSE)
+
+  ans <- lump_drop_columns(df, lump = 2)
+  expect_named(ans, c("DOSEN", "0", "1", "2 or more", "subjects", "stratlvl"))
+  expect_equal(ans[["2 or more"]], c(5, 6))
+
+  ans <- lump_drop_columns(df, dropCount0 = TRUE)
+  expect_named(ans, c("DOSEN", "0", "1", "2", "subjects", "stratlvl"))
+
+  df$`2` <- 0
+  ans <- lump_drop_columns(df, lump = 2, dropCount0 = TRUE)
+  expect_named(ans, c("DOSEN", "0", "1", "subjects", "stratlvl"))
+})
+
 test_that("lump_drop_columns() works", {
 
   df <- structure(list(subjects = c(200L, 150L, 200L, 150L, 350L, 200L, 150L, 350L, 200L, 1250L),
