@@ -60,10 +60,14 @@ test_that("createTTEStart generates weibull_exp distribution model", {
   expect_match(
     des_section,
     paste0(
-      "DADT\\(1\\)=LAM\\*EXP\\*\\(BETA\\*LOG\\(T\\+DEL\\)\\) ; ",
+      "DADT\\(1\\)=LAM\\*EXP\\(BETA\\*LOG\\(T\\+DEL\\)\\) ; ",
       "Weibull distribution, alt parameterization"
     )
   )
+  expect_true(any(grepl(
+    "HAZNOW = LAM*EXP(BETA*LOG(TIME+DELX))", model_code,
+    fixed = TRUE
+  )))
   theta_sections <- model_code[grepl("\\$THETA", model_code)]
   expect_match(theta_sections[1], "\\$THETA \\(0,1\\) ; Scale parameter")
   expect_match(theta_sections[2], "\\$THETA 0\\.01    ; Shape parameter")
@@ -185,4 +189,160 @@ test_that("createTTEStart returns NULL invisibly when outFile is specified", {
 test_that("createTTEStart returns character vector when outFile is NULL", {
   result <- createTTEStart(outFile = NULL)
   expect_type(result, "character")
+})
+
+test_that("createTTEStart generates loglogistic distribution model", {
+  model_code <- createTTEStart(outFile = NULL, distribution = "loglogistic")
+  expect_true(any(
+    model_code == "    LAM=THETA(1)*EXP(ETA(1)) ; Scale parameter"
+  ))
+  expect_true(any(model_code == "    GAM=THETA(2) ; Shape parameter"))
+  expect_true(any(model_code == "    DEL=1E-12 ;Protect against events as T=0"))
+  expect_true(any(grepl(
+    paste0(
+      "DADT(1)=LAM*GAM*(LAM*T+DEL)**(GAM-1)/(1+(LAM*T+DEL)**GAM) ; ",
+      "Log-logistic distribution"
+    ),
+    model_code,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl(
+    "HAZNOW = LAM*GAM*(LAM*TIME+DELX)**(GAM-1)/(1+(LAM*TIME+DELX)**GAM)",
+    model_code,
+    fixed = TRUE
+  )))
+  theta_sections <- model_code[grepl("\\$THETA", model_code)]
+  expect_length(theta_sections, 2)
+
+  # RTTE: time since previous event
+  model_code <- createTTEStart(
+    outFile = NULL, distribution = "loglogistic", rtte = TRUE
+  )
+  expect_true(any(grepl(
+    paste0(
+      "DADT(1)=LAM*GAM*(LAM*(ABS(T-TIMEP))+DEL)**(GAM-1)/",
+      "(1+(LAM*(ABS(T-TIMEP))+DEL)**GAM)"
+    ),
+    model_code,
+    fixed = TRUE
+  )))
+})
+
+test_that("createTTEStart generates lognormal distribution model", {
+  model_code <- createTTEStart(outFile = NULL, distribution = "lognormal")
+  expect_true(any(
+    model_code == "    MU=THETA(1)*EXP(ETA(1)) ; Mean of the log event time"
+  ))
+  expect_true(any(
+    model_code ==
+      "    SIG=THETA(2) ; Standard deviation of the log event time"
+  ))
+  expect_true(any(model_code == "    CONST=SQRT(2*3.14159265)"))
+  expect_true(any(model_code == "    Z=(LOG(T+DEL)-MU)/SIG"))
+  expect_true(any(grepl(
+    paste0(
+      "DADT(1)=(1/((T+DEL)*SIG*CONST)*EXP(-1/2*Z*Z))/(1-PHI(Z)) ; ",
+      "Log-normal distribution"
+    ),
+    model_code,
+    fixed = TRUE
+  )))
+  # ZX is computed before HAZNOW
+  i_zx <- which(model_code == "    ZX=(LOG(TIME+DELX)-MU)/SIG")
+  i_haz <- grep(
+    "HAZNOW = (1/((TIME+DELX)*SIG*CONST)*EXP(-1/2*ZX*ZX))/(1-PHI(ZX))",
+    model_code,
+    fixed = TRUE
+  )
+  expect_length(i_zx, 1)
+  expect_length(i_haz, 1)
+  expect_lt(i_zx, i_haz)
+  expect_lt(
+    which(model_code == "    DELX=1E-12 ;Protect against events as T=0"),
+    i_zx
+  )
+  theta_sections <- model_code[grepl("\\$THETA", model_code)]
+  expect_equal(
+    theta_sections,
+    c(
+      "$THETA 1 ; Mean of the log event time (MU)",
+      "$THETA (0.00001,3) ; Standard deviation of the log event time (SIG)"
+    )
+  )
+
+  # RTTE: time since previous event
+  model_code <- createTTEStart(
+    outFile = NULL, distribution = "lognormal", rtte = TRUE
+  )
+  expect_true(any(model_code == "    Z=(LOG((ABS(T-TIMEP))+DEL)-MU)/SIG"))
+  expect_true(any(model_code == "    ZX=(LOG((ABS(TIME-TIMEP))+DELX)-MU)/SIG"))
+  expect_true(any(model_code == "$OMEGA 0.1 ; IIV of MU"))
+})
+
+test_that("createTTEStart stops on unknown distribution", {
+  expect_error(
+    createTTEStart(distribution = "foo"),
+    "`distribution` must be one of"
+  )
+})
+
+test_that("createTTEStart generates interval censoring model", {
+  model_code <- createTTEStart(
+    outFile = NULL, distribution = "weibull", intervalCensoring = "VISIT"
+  )
+  expect_true(any(model_code == "$INPUT ID TIME DV EVID VISIT"))
+  expect_true(any(grepl(
+    "IF (NEWIND.NE.2) PCHZ = 0", model_code,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl("PSURX = EXP(-PCHZ)", model_code, fixed = TRUE)))
+  expect_true(any(grepl(
+    "IF (DV.EQ.1) Y = PSURX-SURX", model_code,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl(
+    "IF (VISIT.EQ.1) PCHZ = A(1)", model_code,
+    fixed = TRUE
+  )))
+  # no hazard at event time needed
+  expect_false(any(grepl("HAZNOW", model_code)))
+  expect_true(any(grepl("and interval censoring", model_code)))
+  # Y = PSURX-SURX is computed before PCHZ is updated
+  expect_lt(
+    grep("Y = PSURX-SURX", model_code, fixed = TRUE),
+    grep("PCHZ = A(1)", model_code, fixed = TRUE)
+  )
+
+  # Another name for the visit column
+  model_code <- createTTEStart(
+    outFile = NULL, distribution = "lognormal", intervalCensoring = "ASSESS"
+  )
+  expect_true(any(grepl(
+    "IF (ASSESS.EQ.1) PCHZ = A(1)", model_code,
+    fixed = TRUE
+  )))
+  expect_true(any(model_code == "    Z=(LOG(T+DEL)-MU)/SIG"))
+
+  # No interval censoring by default
+  model_code <- createTTEStart(outFile = NULL)
+  expect_false(any(grepl("PCHZ", model_code)))
+})
+
+test_that("createTTEStart checks intervalCensoring", {
+  expect_error(
+    createTTEStart(rtte = TRUE, intervalCensoring = "VISIT"),
+    "not supported for RTTE"
+  )
+  expect_error(
+    createTTEStart(intervalCensoring = 1),
+    "must be NULL or the name"
+  )
+  expect_error(
+    createTTEStart(intervalCensoring = c("A", "B")),
+    "must be NULL or the name"
+  )
+  expect_error(
+    createTTEStart(dataFile = nm_csv, intervalCensoring = "VISIT"),
+    "is not in the data file"
+  )
 })

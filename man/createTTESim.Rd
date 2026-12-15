@@ -39,7 +39,8 @@ createTTESim(
   includeTABLE = FALSE,
   replaceSUB = TRUE,
   commentERROR = TRUE,
-  printPsn = TRUE
+  printPsn = TRUE,
+  intervalCensoring = NULL
 )
 }
 \arguments{
@@ -174,6 +175,17 @@ original \verb{$ERROR} block. Default \code{TRUE}.}
 simulation, e.g. \verb{execute run1vpc.mod -extra_output=vpctabrun1.csv}, so
 that the \code{simTabFile} is copied from the NONMEM run directory. Only when
 \code{outFile} is not \code{NULL}. Default \code{TRUE}.}
+
+\item{intervalCensoring}{Character string, the name of the data column that
+flags the visits (assessment times), e.g. \code{"VISIT"}, to simulate
+interval-censored events as in \code{\link[=createTTEStart]{createTTEStart()}}. \code{NULL} (default): the
+exact simulated event times are output. Otherwise, an event is output at
+the time of the first visit (record with the visit column equal to 1) at
+which it has happened, and a subject without event by the last visit up to
+\code{endTimeVar} is censored at that last visit. The simulation data set must
+therefore contain all the visit records (e.g., \code{EVID=2}), including those
+after the observed event. The time-varying covariates are output at the
+visit where the event is observed. Only for TTE (\code{rtte = FALSE}).}
 }
 \value{
 If \code{outFile} is specified, the function writes the NONMEM control

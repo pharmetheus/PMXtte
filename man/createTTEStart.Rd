@@ -11,7 +11,8 @@ createTTEStart(
   replaceAsId = NULL,
   replaceAsTime = NULL,
   distribution = "exponential",
-  includeTable = TRUE
+  includeTable = TRUE,
+  intervalCensoring = NULL
 )
 }
 \arguments{
@@ -41,12 +42,35 @@ Default is \code{NULL} (no replacement).}
 
 \item{distribution}{Character string specifying the survival distribution
 to be used. Options are: \code{"exponential"} (default), \code{"weibull"},
-\code{"weibull_exp"}, \code{"gompertz"}, and \code{"no"} (for a user-defined hazard
-function, where "PAR=THETA(1)*EXP(ETA(1))" is used).}
+\code{"weibull_exp"}, \code{"gompertz"}, \code{"loglogistic"}, \code{"lognormal"}, and \code{"no"}
+(for a user-defined hazard function, where "PAR=THETA(1)*EXP(ETA(1))" is
+used). The hazards, with \code{t} the time (since the previous event if \code{rtte = TRUE}), are:
+\itemize{
+\item \code{"exponential"}: \code{LAM}.
+\item \code{"weibull"}: \code{LAM*GAM*(LAM*t)**(GAM-1)}.
+\item \code{"weibull_exp"}: \code{LAM*EXP(BETA*LOG(t))}.
+\item \code{"gompertz"}: \code{LAM*EXP(GAM*t)}.
+\item \code{"loglogistic"}: \code{LAM*GAM*(LAM*t)**(GAM-1)/(1+(LAM*t)**GAM)}; the median
+event time is \code{1/LAM}.
+\item \code{"lognormal"}: \code{f(t)/S(t)} with \code{Z=(LOG(t)-MU)/SIG},
+\code{f(t)=EXP(-Z*Z/2)/(t*SIG*SQRT(2*PI))} and \code{S(t)=1-PHI(Z)}; \code{MU} and \code{SIG}
+are the mean and standard deviation of the log event time.
+}}
 
 \item{includeTable}{Logical, indicating whether to include a \verb{$TABLE}
 section in the NONMEM control stream. Only relevant if \code{dataFile} is not
 \code{NULL}. Default is \code{TRUE}.}
+
+\item{intervalCensoring}{Character string, the name of the data column that
+flags the visits (assessment times), e.g. \code{"VISIT"}, for interval-censored
+events: the event is only known to have happened between the previous
+visit and the visit where it is observed. \code{NULL} (default): exact event
+times. Only for TTE (\code{rtte = FALSE}). The data must have one record per
+visit, with the visit column set to 1: \verb{EVID=2, DV=0} for a visit without
+event (including the visits after the event), \verb{EVID=0, DV=1} for the visit
+where the event is observed, and \verb{EVID=0, DV=0} for the censoring record.
+The likelihood is \verb{S(previous visit) - S(visit)} for an event and \code{S(t)}
+for a censored record.}
 }
 \value{
 If \code{outFile} is specified, the function writes the NONMEM control
@@ -96,4 +120,8 @@ createTTEStart(
   rtte = TRUE,
   replaceAsTime = "TSFDW"
 )
+
+# Example TTE model with log-normal distribution and interval-censored
+# events, the visits being flagged by the VISIT data column
+createTTEStart(distribution = "lognormal", intervalCensoring = "VISIT")
 }

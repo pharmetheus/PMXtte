@@ -397,6 +397,114 @@ test_that("createTTESim fixes OMEGA BLOCK", {
 })
 
 
+test_that("createTTESim works with the loglogistic and lognormal models of createTTEStart", { # nolint: line_length_linter.
+  tmp <- tempfile(fileext = ".mod")
+  on.exit(unlink(tmp))
+  for (distribution in c("loglogistic", "lognormal")) {
+    # TTE
+    writeLines(createTTEStart(distribution = distribution), tmp)
+    newcode <- createTTESim(modFile = tmp, outFile = NULL, updateInits = FALSE)
+    expect_true(any(grepl("TTE Simulation specific", newcode)))
+    expect_true(any(grepl("^ *DADT\\(1\\)=", newcode)))
+    expect_true(any(newcode == "$SUBROUTINE ADVAN=6 TOL=6"))
+    # the original $ERROR, including HAZNOW, is commented out
+    expect_true(all(grepl("^; ", newcode[grepl("HAZNOW", newcode)])))
+
+    # RTTE: time since previous event in COM(1)
+    writeLines(createTTEStart(distribution = distribution, rtte = TRUE), tmp)
+    newcode <- createTTESim(
+      modFile = tmp, outFile = NULL, rtte = TRUE, updateInits = FALSE
+    )
+    des <- PMXFrem:::findrecord(newcode, "\\$DES")
+    expect_true(any(grepl("ABS(T-COM(1))", des, fixed = TRUE)))
+    expect_false(any(grepl("TIMEP", des)))
+  }
+})
+
+test_that("createTTESim simulates interval-censored events", {
+  tmp <- tempfile(fileext = ".mod")
+  on.exit(unlink(tmp))
+  writeLines(
+    createTTEStart(distribution = "weibull", intervalCensoring = "VISIT"),
+    tmp
+  )
+
+  newcode <- createTTESim(
+    modFile = tmp, outFile = NULL, updateInits = FALSE,
+    intervalCensoring = "VISIT", timeVaryingCovs = "DOSE"
+  )
+  err <- PMXFrem:::findrecord(newcode, "\\$ERR")
+  expect_true(any(grepl(
+    "IF (VISIT.EQ.1.AND.TIME.LE.COM(4)) THEN", err,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl(
+    "IF (COM(6).EQ.0.AND.COM(2).GT.SURX2) THEN", err,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl(
+    "IF (LIREC.EQ.NDREC.AND.COM(6).EQ.0) THEN", err,
+    fixed = TRUE
+  )))
+  # event written at the visit time, censoring at the last visit without event
+  writes <- err[grepl("WRITE \\(99", err)]
+  expect_length(writes, 2)
+  # comma-separated, as the other WRITE statements (9 columns)
+  expect_true(all(grepl(
+    "WRITE (99,'(E13.7,8(\",\",E13.7))') ", writes,
+    fixed = TRUE
+  )))
+  expect_match(
+    writes[1], "ID,TDVX,TIME,RTTE,COM(3),COM(5),ITER,COM(2),COM(8)",
+    fixed = TRUE
+  )
+  expect_match(
+    writes[2], "ID,TDVX,LVTIME,RTTE,COM(3),COM(5),ITER,COM(2),COM(8)",
+    fixed = TRUE
+  )
+  # time-varying covariates frozen at the visit where the event is observed
+  expect_true(any(
+    newcode == "IF (COM(6).EQ.0) THEN ; IF NO EVENT OBSERVED YET"
+  ))
+  expect_false(any(grepl("IF NO EVENT SIMULATED YET", newcode)))
+  # exact event time logic not used
+  expect_false(any(grepl("Integrated too far", newcode)))
+
+  # Default: exact event times
+  newcode <- createTTESim(modFile = tmp, outFile = NULL, updateInits = FALSE)
+  expect_true(any(grepl("Integrated too far", newcode)))
+  expect_false(any(grepl("LVTIME", newcode)))
+})
+
+test_that("createTTESim checks intervalCensoring", {
+  mypath <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
+  expect_error(
+    createTTESim(
+      modFile = mypath, outFile = NULL, updateInits = FALSE,
+      intervalCensoring = "VISIT"
+    ),
+    "is not in \\$INPUT"
+  )
+  expect_error(
+    createTTESim(
+      modFile = mypath, outFile = NULL, rtte = TRUE, updateInits = FALSE,
+      intervalCensoring = "VISIT"
+    ),
+    "not supported for RTTE"
+  )
+  # a column name containing the visit name is not enough
+  tmp <- tempfile(fileext = ".mod")
+  on.exit(unlink(tmp))
+  writeLines(createTTEStart(intervalCensoring = "NVISIT"), tmp)
+  expect_error(
+    createTTESim(
+      modFile = tmp, outFile = NULL, updateInits = FALSE,
+      intervalCensoring = "VISIT"
+    ),
+    "is not in \\$INPUT"
+  )
+})
+
 test_that("update_sub_advan_tol correctly enforces ADVAN=6 and TOL=6", {
   # Test Case 1: Simple replacement
   expect_equal(update_sub_advan_tol("$SUB ADVAN2"), "$SUB ADVAN=6 TOL=6")

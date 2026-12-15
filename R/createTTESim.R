@@ -117,6 +117,16 @@
 #'   simulation, e.g. `execute run1vpc.mod -extra_output=vpctabrun1.csv`, so
 #'   that the `simTabFile` is copied from the NONMEM run directory. Only when
 #'   `outFile` is not `NULL`. Default `TRUE`.
+#' @param intervalCensoring Character string, the name of the data column that
+#'   flags the visits (assessment times), e.g. `"VISIT"`, to simulate
+#'   interval-censored events as in [createTTEStart()]. `NULL` (default): the
+#'   exact simulated event times are output. Otherwise, an event is output at
+#'   the time of the first visit (record with the visit column equal to 1) at
+#'   which it has happened, and a subject without event by the last visit up to
+#'   `endTimeVar` is censored at that last visit. The simulation data set must
+#'   therefore contain all the visit records (e.g., `EVID=2`), including those
+#'   after the observed event. The time-varying covariates are output at the
+#'   visit where the event is observed. Only for TTE (`rtte = FALSE`).
 #'
 #' @return If `outFile` is specified, the function writes the NONMEM control
 #'   stream to the specified file and returns `NULL` invisibly. If `outFile` is
@@ -176,7 +186,10 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
                          includeTABLE = FALSE,
                          replaceSUB = TRUE,
                          commentERROR = TRUE,
-                         printPsn = TRUE) {
+                         printPsn = TRUE,
+                         intervalCensoring = NULL) {
+  ic <- check_interval_censoring(intervalCensoring, rtte)
+
   if (!requireNamespace("PMXFrem", quietly = TRUE)) {
     stop(
       "Package \"PMXFrem\" must be installed to use ",
@@ -203,6 +216,20 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
   }
   if (length(PMXFrem:::findrecord(line, "\\$DES")) == 0) {
     stop("No \\$DES record identified")
+  }
+  if (ic) {
+    linesInput <- PMXFrem:::findrecord(line, "\\$INPUT")
+    linesInput <- sub(";.*$", "", linesInput) # drop comments
+    inputPattern <- paste0(
+      "(^|[[:space:]])", intervalCensoring, "([[:space:]]|$)"
+    )
+    if (!any(grepl(inputPattern, linesInput))) {
+      stop(
+        "The interval censoring column \"", intervalCensoring,
+        "\" is not in $INPUT of ", modFile,
+        call. = FALSE
+      )
+    }
   }
 
   # Adding initial comments to the user
@@ -330,9 +357,15 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
     }
 
     # For TTE (not RTTE), a wrapper is needed
-    if (!rtte) {
+    if (!rtte && !ic) {
       lineTVCovs <- c(
         "IF (COM(1).EQ.-1) THEN ; IF NO EVENT SIMULATED YET",
+        paste0(" ", lineTVCovs), "ENDIF"
+      )
+    }
+    if (ic) { # Values at the visit where the event is observed
+      lineTVCovs <- c(
+        "IF (COM(6).EQ.0) THEN ; IF NO EVENT OBSERVED YET",
         paste0(" ", lineTVCovs), "ENDIF"
       )
     }
@@ -497,6 +530,58 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
         ),
         paste0(tmpDvVar, "X=-1"), linesRightCensoring, linesClose
       )
+    )
+  } else if (ic) { # TTE, interval censoring
+    writeLine <- function(timeOut) {
+      paste0(
+        "\"   WRITE (", filePointer, ",", writeFormatData, ") ", idVar,
+        ",", tmpDvVar, "X,", timeOut, ",", rtteVar,
+        ",COM(3),COM(5),", iterVar, ",COM(2)", addOnCovs
+      )
+    }
+    linesErrorSection <- c(
+      paste0(
+        surVarError, "2 = EXP(-(", hzdCompartment,
+        "-COM(7))) ; Survival at this record"
+      ),
+      "IF (NEWIND.NE.2) LVTIME = 0 ; Time of the last visit without event",
+      paste0(
+        ";---------- Interval censoring: ",
+        "event observed at the first visit after it"
+      ),
+      paste0(
+        "IF (", intervalCensoring, ".EQ.1.AND.", timeVar,
+        ".LE.COM(4)) THEN ; Visit up to the end time"
+      ),
+      paste0(
+        " IF (COM(6).EQ.0.AND.COM(2).GT.", surVarError,
+        "2) THEN ; Event happened by this visit"
+      ),
+      "  COM(6)=1 ; Event observed (counter)",
+      paste0("  COM(3)=", surVarError, "2 ; Survival at the visit"),
+      paste0("  ", tmpDvVar, "X=1"),
+      paste0("  ", rtteVar, "=1"),
+      writeLine(timeVar),
+      " ENDIF",
+      paste0(" IF (COM(6).EQ.0) LVTIME = ", timeVar),
+      "ENDIF",
+      paste0(
+        "IF (LIREC.EQ.NDREC.AND.COM(6).EQ.0) THEN",
+        " ; No event observed: censored at the last visit"
+      ),
+      paste0(" ", tmpDvVar, "X=0"),
+      paste0(
+        " COM(3)=", surVarError,
+        "2 ; Survival at last record, not neccesarily censoring time"
+      ),
+      " COM(6)=COM(6)+1 ; Event counter",
+      paste0(" ", rtteVar, "=COM(6)"),
+      writeLine("LVTIME"),
+      "ENDIF"
+    )
+    line <- PMXFrem:::findrecord(
+      line, "\\$ERR",
+      replace = c(linesError, linesErrorSection, linesClose)
     )
   } else { # TTE
     linesErrorSection <- c(

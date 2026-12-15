@@ -1,0 +1,678 @@
+---
+title: "3c. Deep Dive: Hazard distribution"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    theme: default
+vignette: >
+  %\VignetteIndexEntry{3c. Deep Dive: Hazard distribution}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  fig.width = 10,
+  fig.height = 5,
+  dev = "png",
+  # cairo draws Unicode labels (e.g. alpha, S-hat) that the default Windows
+  # png() device shows as empty boxes
+  dev.args = if (capabilities("cairo")) list(type = "cairo")
+)
+```
+
+```{r library}
+library(PMXtte)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(survival)
+theme_set(theme_bw())
+
+# Pharmetheus colors
+pmx_cols <- if (requireNamespace("PMXColors", quietly = TRUE)) {
+  unname(PMXColors::pmx_palettes(name = "default"))
+} else {
+  c(
+    "#1774A8", "#F8A16A", "#00918B", "#AD3492", "#76ACF9",
+    "#EB7070", "#75C16D", "#997BD9", "#5CD0E6", "#FFC333"
+  )
+}
+scale_pmx <- scale_colour_manual(values = pmx_cols)
+```
+
+# Introduction
+
+A time-to-event model is a model of the hazard. This deep dive explains:
+
+1. What the hazard, cumulative hazard, survival, cumulative distribution and
+   density functions are.
+2. How they relate to each other.
+3. Their shapes for the exponential, Weibull, Gompertz, log-normal and
+   log-logistic distributions.
+4. How each parameter changes these shapes, and how each distribution is
+   written in NONMEM by `createTTEStart()`.
+5. What changes with repeated time-to-event (RTTE) data.
+6. What changes with interval-censored events.
+
+The parameters are those of the NONMEM code written by `createTTEStart()`
+(`LAM`, `GAM`, `MU`, `SIG`).
+
+# 1. Definitions
+
+With $T$ the time to the event:
+
+* **Hazard** $h(t)$: the instantaneous rate of the event at time $t$, given
+  that it has not happened before $t$:
+  $h(t) = \lim_{dt \to 0} P(t \le T < t + dt \mid T \ge t) / dt$.
+* **Cumulative hazard** $H(t)$: the hazard accumulated from 0 to $t$,
+  $H(t) = \int_0^t h(u)\,du$.
+* **Survival** $S(t)$: the probability that the event has not happened by
+  time $t$, $S(t) = P(T > t)$.
+* **Cumulative distribution** $F(t)$: the probability that the event has
+  happened by time $t$, $F(t) = P(T \le t) = 1 - S(t)$.
+* **Density** $f(t)$: the probability per unit time that the event happens at
+  time $t$, $f(t) = dF(t)/dt$.
+
+# 2. Relationships
+
+Any one of the five functions gives the four others:
+
+| From | Relationship |
+|------|--------------|
+| $h \to H$ | $H(t) = \int_0^t h(u)\,du$ |
+| $H \to S$ | $S(t) = \exp(-H(t))$ |
+| $S \to F$ | $F(t) = 1 - S(t)$ |
+| $F \to f$ | $f(t) = dF(t)/dt = -dS(t)/dt$ |
+| $f, S \to h$ | $h(t) = f(t) / S(t) = -d \log S(t)/dt$ |
+
+The last line reads: the density is the hazard times the probability to be
+still at risk, $f(t) = h(t)\,S(t)$. This is how a NONMEM TTE model works: the
+hazard is integrated in `$DES` (`DADT(1) = h`, so `A(1)` is the cumulative
+hazard), and `$ERROR` computes the survival `EXP(-A(1))`.
+
+```{r helper}
+# Hazard and log survival (= -cumulative hazard) of the distributions, with
+# the parameters of createTTEStart()
+dists <- list(
+  Exponential = list(
+    h = function(t, p) rep(p$LAM, length(t)),
+    logS = function(t, p) -p$LAM * t
+  ),
+  Weibull = list(
+    h = function(t, p) p$LAM * p$GAM * (p$LAM * t)^(p$GAM - 1),
+    logS = function(t, p) -(p$LAM * t)^p$GAM
+  ),
+  Gompertz = list(
+    h = function(t, p) p$LAM * exp(p$GAM * t),
+    logS = function(t, p) {
+      if (p$GAM == 0) {
+        return(-p$LAM * t)
+      }
+      -p$LAM / p$GAM * (exp(p$GAM * t) - 1)
+    }
+  ),
+  `Log-normal` = list(
+    h = function(t, p) {
+      dlnorm(t, p$MU, p$SIG) / plnorm(t, p$MU, p$SIG, lower.tail = FALSE)
+    },
+    logS = function(t, p) {
+      plnorm(t, p$MU, p$SIG, lower.tail = FALSE, log.p = TRUE)
+    }
+  ),
+  `Log-logistic` = list(
+    h = function(t, p) {
+      p$LAM * p$GAM * (p$LAM * t)^(p$GAM - 1) / (1 + (p$LAM * t)^p$GAM)
+    },
+    logS = function(t, p) -log(1 + (p$LAM * t)^p$GAM)
+  )
+)
+
+fun_levels <- c(
+  "Hazard h(t)", "Cumulative hazard H(t)", "Survival S(t)",
+  "Cumulative distribution F(t)", "Density f(t)"
+)
+
+# The five functions in a long data frame
+hazard_functions <- function(dist, p, time = seq(1, 300, by = 0.5)) {
+  h <- dists[[dist]]$h(time, p)
+  logS <- dists[[dist]]$logS(time, p)
+  S <- exp(logS)
+  tibble(
+    time = time,
+    `Hazard h(t)` = h,
+    `Cumulative hazard H(t)` = -logS,
+    `Survival S(t)` = S,
+    `Cumulative distribution F(t)` = 1 - S,
+    `Density f(t)` = h * S
+  ) %>%
+    pivot_longer(-time, names_to = "fun", values_to = "value") %>%
+    mutate(fun = factor(.data$fun, levels = fun_levels))
+}
+wrap_labels <- label_wrap_gen(16)
+```
+
+The five functions of a Weibull distribution (`LAM` = 0.01 /day,
+`GAM` = 1.5):
+
+```{r relationships, fig.height = 3.5}
+weib <- list(LAM = 0.01, GAM = 1.5)
+df <- hazard_functions("Weibull", weib)
+
+ggplot(df, aes(time, value)) +
+  geom_line(colour = pmx_cols[1]) +
+  facet_wrap(~fun, nrow = 1, scales = "free_y", labeller = wrap_labels) +
+  labs(x = "Time (days)", y = NULL)
+```
+
+The cumulative hazard is the area under the hazard, and the cumulative
+distribution is the area under the density. At $t = 100$ days:
+
+```{r areas, fig.height = 3.5}
+t1 <- 100
+areas <- df %>%
+  filter(fun %in% c("Hazard h(t)", "Density f(t)")) %>%
+  mutate(fun = droplevels(fun))
+at_t1 <- filter(df, abs(time - t1) < 1e-8)
+at_t1 <- setNames(at_t1$value, at_t1$fun)
+# Labels where the curves are not: top left for the (increasing) hazard, top
+# right for the density
+labels <- tibble(
+  fun = factor(c("Hazard h(t)", "Density f(t)"), levels = levels(areas$fun)),
+  label = c(
+    sprintf("Area = H(%g) = %.2f", t1, at_t1[["Cumulative hazard H(t)"]]),
+    sprintf(
+      "Area = F(%g) = 1 - S(%g) = %.2f",
+      t1, t1, at_t1[["Cumulative distribution F(t)"]]
+    )
+  ),
+  x = c(-Inf, Inf),
+  hjust = c(-0.05, 1.05)
+)
+
+ggplot(areas, aes(time, value)) +
+  geom_area(
+    data = filter(areas, time <= t1), fill = pmx_cols[1], alpha = 0.4
+  ) +
+  geom_line(colour = pmx_cols[1]) +
+  geom_text(
+    data = labels, aes(x = x, y = Inf, label = label, hjust = hjust),
+    vjust = 1.5
+  ) +
+  facet_wrap(~fun, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL)
+```
+
+Here $H(100) = 1$ and $S(100) = e^{-1} = 0.37$: a cumulative hazard of 1 does
+not mean that the event surely happened, only that 63% of the subjects had it.
+
+# 3. Distributions
+
+With the parameters of `createTTEStart()`:
+
+| Distribution | Hazard $h(t)$ | Cumulative hazard $H(t)$ | Shape of the hazard | R equivalent |
+|---|---|---|---|---|
+| Exponential | $\lambda$ | $\lambda t$ | constant | `pexp(rate = LAM)` |
+| Weibull | $\lambda\gamma(\lambda t)^{\gamma-1}$ | $(\lambda t)^{\gamma}$ | decreasing ($\gamma<1$), constant ($\gamma=1$), increasing ($\gamma>1$) | `pweibull(shape = GAM, scale = 1/LAM)` |
+| Gompertz | $\lambda e^{\gamma t}$ | $\frac{\lambda}{\gamma}\left(e^{\gamma t} - 1\right)$ | decreasing ($\gamma<0$), constant ($\gamma=0$), increasing ($\gamma>0$), exponentially | `flexsurv::pgompertz(shape = GAM, rate = LAM)` |
+| Log-normal | $\frac{\phi(z)}{\sigma t\,(1-\Phi(z))}$, $z = \frac{\log t - \mu}{\sigma}$ | $-\log(1-\Phi(z))$ | rises, then falls | `plnorm(meanlog = MU, sdlog = SIG)` |
+| Log-logistic | $\frac{\lambda\gamma(\lambda t)^{\gamma-1}}{1+(\lambda t)^{\gamma}}$ | $\log\left(1+(\lambda t)^{\gamma}\right)$ | decreasing ($\gamma \le 1$), rises then falls ($\gamma>1$) | `flexsurv::pllogis(shape = GAM, scale = 1/LAM)` |
+
+$\lambda$ is `LAM`, $\gamma$ is `GAM`, $\mu$ is `MU` and $\sigma$ is `SIG`.
+$\phi$ and $\Phi$ are the density and cumulative distribution of the standard
+normal distribution (`PHI()` in NONMEM). The exponential distribution is a
+Weibull distribution with $\gamma=1$ and a Gompertz distribution with
+$\gamma=0$.
+
+The five distributions below have the same median event time, 100 days:
+
+```{r parameters-median}
+median_time <- 100
+pars <- list(
+  Exponential = list(LAM = log(2) / median_time),
+  Weibull = list(LAM = log(2)^(1 / 1.5) / median_time, GAM = 1.5),
+  Gompertz = list(
+    LAM = log(2) * 0.01 / (exp(0.01 * median_time) - 1), GAM = 0.01
+  ),
+  `Log-normal` = list(MU = log(median_time), SIG = 1),
+  `Log-logistic` = list(LAM = 1 / median_time, GAM = 2)
+)
+knitr::kable(
+  tibble(
+    Distribution = names(pars),
+    Parameters = purrr::map_chr(pars, function(p) {
+      paste(names(p), "=", signif(unlist(p), 3), collapse = ", ")
+    })
+  )
+)
+```
+
+```{r distributions, fig.height = 3.8}
+df <- purrr::imap_dfr(pars, function(p, dist) {
+  mutate(hazard_functions(dist, p), dist = dist)
+}) %>%
+  mutate(dist = factor(dist, levels = names(pars)))
+
+ggplot(df, aes(time, value, colour = dist)) +
+  geom_hline(
+    aes(yintercept = y),
+    data = data.frame(
+      y = 0.5, fun = factor("Survival S(t)", levels = fun_levels)
+    ),
+    linetype = 2, colour = "grey50"
+  ) +
+  geom_line() +
+  scale_pmx +
+  facet_wrap(~fun, nrow = 1, scales = "free_y", labeller = wrap_labels) +
+  labs(x = "Time (days)", y = NULL, colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+The survival curves cross at the median (dashed line), but the hazards differ:
+
+* The **exponential** hazard is constant: the risk does not depend on the
+  time already spent without event.
+* The **Weibull** (here $\gamma > 1$) and **Gompertz** (here $\gamma > 0$)
+  hazards increase with time, the Gompertz one exponentially.
+* The **log-normal** and **log-logistic** ($\gamma > 1$) hazards rise, then
+  fall: early events are rare, the risk peaks, then the subjects still without
+  event are the ones at low risk. Their densities are skewed to the right,
+  with more late events than the Weibull distribution.
+
+# 4. Effect of the parameters, and NONMEM code
+
+For each distribution:
+
+* The essential `$DES` code written by
+  `createTTEStart(distribution = ...)`. `DEL` avoids $\log(0)$ or $0^{x}$ at
+  $T = 0$.
+* The functions when each parameter is changed in turn (one row per
+  parameter), the other one kept at its reference value.
+
+```{r param-helper}
+# $DES code written by createTTEStart(), without comments and empty lines
+des_snippet <- function(distribution) {
+  code <- createTTEStart(distribution = distribution)
+  des <- code[(which(code == "$DES") + 1):(which(code == "$ERROR") - 1)]
+  des <- trimws(sub(";.*$", "", des))
+  des <- des[des != ""]
+  if (distribution == "lognormal") {
+    des <- c(des, "; with CONST=SQRT(2*3.14159265) in $PK")
+  }
+  cat("```fortran", "$DES", des, "```", sep = "\n")
+}
+
+plot_params <- function(dist, ref, values) {
+  plots <- purrr::imap(values, function(vals, par) {
+    labels <- ifelse(
+      vals == ref[[par]], paste(vals, "(reference)"), as.character(vals)
+    )
+    df <- purrr::map2_dfr(vals, labels, function(v, label) {
+      p <- ref
+      p[[par]] <- v
+      mutate(hazard_functions(dist, p), value_par = label)
+    })
+    df$value_par <- factor(df$value_par, levels = labels)
+    ggplot(df, aes(.data$time, .data$value, colour = .data$value_par)) +
+      geom_line() +
+      scale_pmx +
+      facet_wrap(~fun, nrow = 1, scales = "free_y", labeller = wrap_labels) +
+      labs(x = "Time (days)", y = NULL, colour = par)
+  })
+  cowplot::plot_grid(plotlist = plots, ncol = 1, align = "v", axis = "lr")
+}
+```
+
+## Exponential
+
+```{r des-exponential, results = "asis"}
+des_snippet("exponential")
+```
+
+`LAM` is the hazard. Doubling it doubles the cumulative hazard and halves the
+median event time.
+
+```{r param-exponential, fig.height = 3}
+plot_params("Exponential", list(LAM = 0.01), list(LAM = c(0.005, 0.01, 0.02)))
+```
+
+## Weibull
+
+```{r des-weibull, results = "asis"}
+des_snippet("weibull")
+```
+
+`GAM` changes the trend of the hazard: decreasing (`GAM` < 1, e.g., early
+adverse events), constant (`GAM` = 1, exponential), increasing (`GAM` > 1,
+e.g., disease progression). `LAM` is the inverse of a time scale:
+$H(1/\lambda) = 1$ and $S(1/\lambda) = e^{-1}$ whatever `GAM`, so all the
+survival curves cross at $t = 1/\lambda = 100$ days when `GAM` changes.
+
+```{r param-weibull}
+plot_params(
+  "Weibull",
+  list(LAM = 0.01, GAM = 1.5),
+  list(LAM = c(0.005, 0.01, 0.02), GAM = c(0.5, 1, 1.5, 3))
+)
+```
+
+## Gompertz
+
+```{r des-gompertz, results = "asis"}
+des_snippet("gompertz")
+```
+
+`LAM` is the hazard at time 0 and scales the whole hazard. `GAM` is the
+relative change of the hazard per unit time. With `GAM` < 0, the cumulative
+hazard tends to $\lambda/|\gamma|$ and the survival to
+$\exp(-\lambda/|\gamma|) > 0$: a fraction of the subjects never has the event.
+
+```{r param-gompertz}
+plot_params(
+  "Gompertz",
+  list(LAM = 0.005, GAM = 0.01),
+  list(LAM = c(0.002, 0.005, 0.01), GAM = c(-0.01, 0, 0.01, 0.015))
+)
+```
+
+## Log-normal
+
+```{r des-lognormal, results = "asis"}
+des_snippet("lognormal")
+```
+
+The log event time is normally distributed with mean `MU` and standard
+deviation `SIG`. $e^{\mu}$ is the median event time (`MU` = 3.91, 4.61, 5.30
+for 50, 100, 200 days); changing `MU` stretches the time axis. A small `SIG`
+gives a narrow distribution of the event times, with a hazard that rises
+steeply and then falls slowly; a large `SIG` gives early events and a hazard
+that peaks early.
+
+```{r param-lognormal}
+plot_params(
+  "Log-normal",
+  list(MU = round(log(100), 2), SIG = 1),
+  list(MU = round(log(c(50, 100, 200)), 2), SIG = c(0.5, 1, 1.5))
+)
+```
+
+## Log-logistic
+
+```{r des-loglogistic, results = "asis"}
+des_snippet("loglogistic")
+```
+
+$1/\lambda$ is the median event time; changing `LAM` stretches the time axis.
+With `GAM` $\le 1$, the hazard decreases; with `GAM` > 1 it rises, peaks at
+$t = (\gamma-1)^{1/\gamma}/\lambda$, then falls. A larger `GAM` gives a later,
+sharper peak.
+
+```{r param-loglogistic}
+plot_params(
+  "Log-logistic",
+  list(LAM = 0.01, GAM = 2),
+  list(LAM = c(0.005, 0.01, 0.02), GAM = c(0.8, 1, 2, 4))
+)
+```
+
+# 5. Repeated time-to-event
+
+With RTTE data, a subject can have several events. `createTTEStart(rtte = TRUE)`
+writes the hazard as a function of the time since the previous event,
+`T-TIMEP`, and the likelihood of each event with the cumulative hazard since
+the previous event, `A(1)-OCHZ`:
+
+```{r des-rtte, results = "asis"}
+code <- createTTEStart(distribution = "weibull", rtte = TRUE)
+error <- code[which(code == "$ERROR"):(grep("^\\$THETA", code)[1] - 1)]
+snippet <- c(
+  "$PK", code[grepl("TIMEP = 0", code)],
+  "$DES", code[grepl("DADT\\(1\\)", code)],
+  error[error != ""]
+)
+cat("```fortran", snippet, "```", sep = "\n")
+```
+
+For one subject with events at 60, 110 and 200 days and a Weibull hazard
+(`LAM` = 0.01 /day, `GAM` = 3):
+
+```{r rtte-subject, fig.height = 6}
+events <- c(60, 110, 200)
+time <- seq(0, 300, by = 0.5)
+# Time of the previous event (TIMEP)
+t_prev <- c(0, events)[findInterval(time, events, left.open = TRUE) + 1]
+rtte_par <- list(LAM = 0.01, GAM = 3)
+
+rtte <- tibble(
+  time,
+  t_prev,
+  h = dists$Weibull$h(time - t_prev, rtte_par),
+  # A(1): the cumulative hazard keeps accumulating over the events
+  H = cumsum(c(0, diff(time) * h[-1]))
+) %>%
+  mutate(
+    # Survival since the previous event: EXP(-(A(1)-OCHZ))
+    S = exp(-(H - approx(time, H, xout = t_prev)$y))
+  ) %>%
+  pivot_longer(c(h, H, S), names_to = "fun", values_to = "value") %>%
+  mutate(fun = factor(fun,
+    levels = c("h", "H", "S"),
+    labels = c(
+      "Hazard h(t-TIMEP)", "Cumulative hazard A(1)",
+      "Survival since previous event EXP(-(A(1)-OCHZ))"
+    )
+  ))
+
+ggplot(rtte, aes(time, value)) +
+  geom_vline(xintercept = events, linetype = 2, colour = "grey50") +
+  geom_line(colour = pmx_cols[1]) +
+  facet_wrap(~fun, ncol = 1, scales = "free_y") +
+  labs(x = "Time (days), dashed lines: events", y = NULL)
+```
+
+* The **hazard** restarts at 0 after each event, and increases with the time
+  since the previous event.
+* The **cumulative hazard** `A(1)` never decreases: it is integrated over the
+  whole follow-up. Its slope drops after each event, when the hazard restarts.
+* The **survival** since the previous event, `EXP(-(A(1)-OCHZ))`, restarts at
+  1 after each event. The likelihood of the subject is the product of
+  $h(t_i)\,S(t_i)$ (`SUR*HAZNOW`) over the events $t_i$ and of $S$ (`SUR`) at
+  the end of the follow-up.
+
+Inter-individual variability (an `ETA` on `LAM`, the default of
+`createTTEStart(rtte = TRUE)`) adds a dependence between the events of a
+subject: the subjects with a high hazard have more events. See the RTTE deep
+dive.
+
+# 6. Interval censoring
+
+With interval censoring, the event is not observed when it happens, but at a
+visit: it is only known to have happened between the previous visit $L$ and
+the visit $R$ where it is observed. The **hazard is the same**: interval
+censoring changes how the data are observed, and so the likelihood, not the
+model of the hazard. The likelihood of the event is no longer the density at
+the event time, $f(t)$, but the probability that the event happened between
+the two visits:
+
+$$P(L < T \le R) = \int_L^R f(t)\,dt = S(L) - S(R)$$
+
+With visits every 28 days and the Weibull distribution (`LAM` = 0.01 /day,
+`GAM` = 1.5), for an event observed at the visit of day 84:
+
+```{r ic-likelihood, fig.height = 3.5}
+L <- 56
+R <- 84
+df <- hazard_functions("Weibull", weib, time = seq(0, 300, by = 0.5)) %>%
+  filter(fun %in% c("Density f(t)", "Survival S(t)")) %>%
+  mutate(fun = factor(fun,
+    levels = c("Density f(t)", "Survival S(t)"),
+    labels = c(
+      "Density: area between the visits", "Survival: drop between the visits"
+    )
+  ))
+s_lr <- dists$Weibull$logS(c(L, R), weib) %>% exp()
+
+ggplot(df, aes(time, value)) +
+  geom_vline(
+    xintercept = seq(0, 300, by = 28), colour = "grey80", linetype = 3
+  ) +
+  geom_area(
+    data = filter(df, time >= L, time <= R, fun == levels(fun)[1]),
+    fill = pmx_cols[1], alpha = 0.4
+  ) +
+  geom_segment(
+    data = tibble(fun = factor(levels(df$fun)[2], levels = levels(df$fun))),
+    aes(x = R, xend = R, y = s_lr[2], yend = s_lr[1]),
+    colour = pmx_cols[2],
+    arrow = arrow(ends = "both", length = unit(0.08, "inches"))
+  ) +
+  geom_segment(
+    data = tibble(fun = factor(levels(df$fun)[2], levels = levels(df$fun))),
+    aes(x = L, xend = R, y = s_lr[1], yend = s_lr[1]),
+    colour = pmx_cols[2], linetype = 2
+  ) +
+  geom_line(colour = pmx_cols[1]) +
+  facet_wrap(~fun, scales = "free_y") +
+  labs(
+    x = "Time (days), dotted lines: visits", y = NULL,
+    caption = sprintf(
+      "S(L) - S(R) = S(%g) - S(%g) = %.3f", L, R, s_lr[1] - s_lr[2]
+    )
+  )
+```
+
+This is `PSURX-SURX` in the code of
+`createTTEStart(intervalCensoring = "VISIT")`:
+
+```{r ic-code, results = "asis"}
+model <- createTTEStart(distribution = "weibull", intervalCensoring = "VISIT")
+ic <- model[grep("^\\$ERROR", model):(grep("^\\$THETA", model)[1] - 1)]
+ic <- c(model[grepl("PCHZ = 0", model)], ic[ic != ""])
+cat("```fortran", ic, "```", sep = "\n")
+```
+
+`PCHZ`, the cumulative hazard at the previous visit, is updated at each visit
+(records with `VISIT = 1`, including the visits without event, `EVID = 2`).
+
+## Why it matters
+
+Let's simulate 300 subjects with this Weibull distribution, visits every 28
+days up to day 336, and compare three analyses:
+
+* **Exact times**: the true event times (not available in practice).
+* **Visit as exact time**: the visit where the event is observed, analyzed as
+  an exact event time.
+* **Interval censored**: the same data, with the interval censoring
+  likelihood.
+
+```{r ic-sim}
+set.seed(42)
+n <- 300
+visits <- seq(28, 336, by = 28)
+true_time <- rweibull(n, shape = weib$GAM, scale = 1 / weib$LAM)
+event <- true_time <= max(visits)
+# Visit where the event is observed, and previous visit
+r_visit <- ifelse(
+  event,
+  visits[findInterval(true_time, visits, left.open = TRUE) + 1],
+  max(visits)
+)
+l_visit <- ifelse(event, r_visit - 28, max(visits))
+sim <- tibble(
+  true_time = pmin(true_time, max(visits)), event,
+  # event before the first visit: left censored
+  L = ifelse(l_visit == 0, NA, l_visit),
+  R = ifelse(event, r_visit, NA) # no event: right censored at the last visit
+)
+
+fits <- list(
+  `Exact times` = survreg(
+    Surv(true_time, event) ~ 1,
+    data = sim, dist = "weibull"
+  ),
+  `Visit as exact time` = survreg(
+    Surv(r_visit, event) ~ 1,
+    data = sim, dist = "weibull"
+  ),
+  `Interval censored` = survreg(
+    Surv(L, R, type = "interval2") ~ 1,
+    data = sim, dist = "weibull"
+  )
+)
+# survreg: GAM = 1 / scale, LAM = exp(-intercept)
+estimates <- purrr::imap_dfr(fits, function(fit, analysis) {
+  tibble(
+    Analysis = analysis,
+    LAM = exp(-coef(fit)[[1]]),
+    GAM = 1 / fit$scale
+  )
+})
+estimates <- bind_rows(
+  tibble(Analysis = "True", LAM = weib$LAM, GAM = weib$GAM),
+  estimates
+) %>%
+  mutate(`Median (days)` = log(2)^(1 / GAM) / LAM)
+knitr::kable(estimates, digits = c(0, 4, 2, 1))
+```
+
+```{r ic-km, fig.height = 4}
+km <- function(time, status, analysis) {
+  fit <- survfit(Surv(time, status) ~ 1)
+  tibble(time = c(0, fit$time), surv = c(1, fit$surv), analysis = analysis)
+}
+time <- seq(0, 336, by = 1)
+curves <- bind_rows(
+  km(sim$true_time, sim$event, "Exact times"),
+  km(r_visit, sim$event, "Visit as exact time")
+)
+pred <- bind_rows(
+  purrr::imap_dfr(fits, function(fit, analysis) {
+    tibble(
+      time = time,
+      surv = pweibull(
+        time, 1 / fit$scale, exp(coef(fit)[[1]]),
+        lower.tail = FALSE
+      ),
+      analysis = analysis
+    )
+  }),
+  tibble(
+    time = time, surv = exp(dists$Weibull$logS(time, weib)),
+    analysis = "True survival"
+  )
+)
+analysis_levels <- c("True survival", names(fits))
+curves$analysis <- factor(curves$analysis, levels = analysis_levels)
+pred$analysis <- factor(pred$analysis, levels = analysis_levels)
+
+ggplot(mapping = aes(time, surv, colour = analysis)) +
+  geom_vline(xintercept = visits, colour = "grey80", linetype = 3) +
+  geom_step(data = curves, alpha = 0.6) +
+  geom_line(data = pred, aes(linetype = analysis == "True survival")) +
+  scale_colour_manual(values = c("black", pmx_cols[1:3]), drop = FALSE) +
+  scale_linetype_manual(values = c(2, 1), guide = "none") +
+  labs(
+    x = "Time (days), dotted lines: visits", y = "Survival", colour = NULL,
+    caption = "Steps: Kaplan-Meier. Dashed: Weibull fits."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+Analyzing the visit times as exact event times shifts the events later: the
+median event time is overestimated, and the shape `GAM` is biased (here
+overestimated: the events look more grouped than they are). The interval
+censoring likelihood recovers the true parameters from the same data.
+
+The Kaplan-Meier curve of interval-censored data only drops at the visits. In
+a visual predictive check, the simulated events must therefore also be
+observed at the visits: this is what
+`createTTESim(intervalCensoring = "VISIT")` does. It outputs each simulated
+event at the first visit after it, and censors the subjects without event at
+their last visit. The simulation data set must contain all the visits,
+including those after the observed event.

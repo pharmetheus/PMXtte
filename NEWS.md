@@ -1,6 +1,12 @@
 # PMXtte (development version)
 
 * **Breaking change**: the default time column of `filter_xth_event()` is now `time_col = "TIME"` (was `"TSFDW"`).
+* `createTTEStart()` gains the `"loglogistic"` and `"lognormal"` distributions.
+* `createTTEStart(intervalCensoring)` writes the likelihood of interval-censored events (TTE only), the visits being flagged by a data column, e.g. `intervalCensoring = "VISIT"`.
+* `createTTESim(intervalCensoring)` simulates interval-censored events: each event is output at the first visit after it, and subjects without event are censored at their last visit.
+* `createTTEStart(distribution = "weibull_exp")` now writes valid NONMEM code (`LAM*EXP(...)` instead of `LAM*EXP*(...)`).
+* `createTTEStart()` now stops on an unknown `distribution`.
+* New deep dive vignette on hazard distributions: hazard, cumulative hazard, survival, cumulative distribution and density functions, their shapes for the exponential, Weibull, Gompertz, log-normal and log-logistic distributions, RTTE and interval censoring.
 * `plotKaplanMeier()` and `ggKMvpc()` are removed, superseded by `ggKAP()`.
 * survminer and ggpubr are no longer dependencies.
 * `ggKAP(facet_var)` now works with ggplot2 >= 3.5.0.
