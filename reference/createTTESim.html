@@ -125,13 +125,15 @@ vector. Default is <code>&lt;modFile&gt;vpc.mod</code>.</p></dd>
 
 
 <dt>simTabFile</dt>
-<dd><p>Character string specifying the filename for the simulation
-output file (the simulated events). Default: <code>vpctab&lt;modFile_without_extension&gt;</code>.</p></dd>
+<dd><p>Character string specifying the filename for the
+simulation output file (the simulated events). Default:
+<code>vpctab&lt;modFile_without_extension&gt;</code>.</p></dd>
 
 
 <dt>rtte</dt>
 <dd><p>Logical, indicating whether to perform repeated time-to-event
-simulations (<code>TRUE</code>) or standard time-to-event simulations (<code>FALSE</code>, default).</p></dd>
+simulations (<code>TRUE</code>) or standard time-to-event simulations (<code>FALSE</code>,
+default).</p></dd>
 
 
 <dt>mTimeResolution</dt>
@@ -152,7 +154,8 @@ update <code>MTIME</code>. Default <code>"TEMP"</code>.</p></dd>
 
 <dt>idVar</dt>
 <dd><p>Character string specifying the name of the ID column.
-Default <code>"ID"</code>. Used for outputting the individual ID header in the <code>simTabFile</code>.</p></dd>
+Default <code>"ID"</code>. Used for outputting the individual ID header in the
+<code>simTabFile</code>.</p></dd>
 
 
 <dt>dvVar</dt>
@@ -162,27 +165,31 @@ Default <code>"DV"</code>. Used for outputting the header in the <code>simTabFil
 
 <dt>rtteVar</dt>
 <dd><p>Character string specifying the name of the RTTE variable.
-Default <code>"RTTE"</code>. To be used in the code and in the header for the <code>simTabFile</code>.</p></dd>
+Default <code>"RTTE"</code>. To be used in the code and in the header for the
+<code>simTabFile</code>.</p></dd>
 
 
 <dt>iCountVar</dt>
-<dd><p>Character string specifying the name of the Individual counter.
-Default <code>"ICOUNT"</code>. To be used as header in the <code>simTabFile</code>.</p></dd>
+<dd><p>Character string specifying the name of the Individual
+counter. Default <code>"ICOUNT"</code>. To be used as header in the <code>simTabFile</code>.</p></dd>
 
 
 <dt>iterVar</dt>
-<dd><p>Character string specifying the name of the simulation iteration
-counter. Default <code>"ITER"</code>. To be used in the code and header in the <code>simTabFile</code>.</p></dd>
+<dd><p>Character string specifying the name of the simulation
+iteration counter. Default <code>"ITER"</code>. To be used in the code and header in
+the <code>simTabFile</code>.</p></dd>
 
 
 <dt>tmpDvVar</dt>
 <dd><p>Character string specifying a temporary variable name.
-Default <code>"TDV"</code>. To be used to store the DV value for output, also used as <code>&lt;TDV&gt;X</code> in the code.</p></dd>
+Default <code>"TDV"</code>. To be used to store the DV value for output, also used as
+<code>&lt;TDV&gt;X</code> in the code.</p></dd>
 
 
 <dt>timepVar</dt>
-<dd><p>Character string specifying the "previous event time" variable
-name in the case of repeated time-to-event simulations. Default <code>"TIMEP"</code>.
+<dd><p>Character string specifying the "previous event time"
+variable name in the case of repeated time-to-event simulations. Default
+<code>"TIMEP"</code>.
 To be searched in the <code>$DES</code> and replaced by <code>COM(1)</code>.</p></dd>
 
 
@@ -243,13 +250,14 @@ seeds. Default <code>1234</code>.</p></dd>
 
 
 <dt>nSubs</dt>
-<dd><p>Integer specifying the number of simulation iterations (subproblems)
-to be used.</p></dd>
+<dd><p>Integer specifying the number of simulation iterations
+(subproblems) to be used.</p></dd>
 
 
 <dt>hzdCompartment</dt>
 <dd><p>Character string specifying the NONMEM expression for
-the hazard compartment, representing the cumulative hazard. Default <code>"A(1)"</code>.</p></dd>
+the hazard compartment, representing the cumulative hazard. Default
+<code>"A(1)"</code>.</p></dd>
 
 
 <dt>surVar</dt>
@@ -264,7 +272,8 @@ use in the NONMEM code in <code>$ERROR</code>. Default <code>"SURX"</code>.</p><
 
 <dt>fortranOutputFormat</dt>
 <dd><p>Character string specifying the FORTRAN output
-format for the <code>simTabFile</code>. Default Scientific notation with 7 decimals <code>"E13.7"</code>.</p></dd>
+format for the <code>simTabFile</code>. Default Scientific notation with 7 decimals
+<code>"E13.7"</code>.</p></dd>
 
 
 <dt>updateInits</dt>
@@ -301,7 +310,8 @@ original <code>$ERROR</code> block. Default <code>TRUE</code>.</p></dd>
 
 <p>If <code>outFile</code> is specified, the function writes the NONMEM control
 stream to the specified file and returns <code>NULL</code> invisibly. If <code>outFile</code> is
-<code>NULL</code>, the function returns the NONMEM control stream as a character vector.</p>
+<code>NULL</code>, the function returns the NONMEM control stream as a character
+vector.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -312,18 +322,24 @@ modifies (adding and revising) the model file to enable simulations and
 output simulated event times and covariates. Default is to change to
 subroutine ADVAN6 in the simulations since other subroutines have been
 shown not to work adequately for this purpose. Ensure to use the option
-endTimeVar to define COM(4) correctly (endTimeVar = "ENDTIME" is the default),
-since NONMEM will not complain if a variable not available in $INPUT is used.</p>
+endTimeVar to define COM(4) correctly (endTimeVar = "ENDTIME" is the
+default), since NONMEM will not complain if a variable not available in
+$INPUT is used.</p>
 <p>Note also that the created model file may need some further manual editing,
-eg, in the $DATA section with respect to IGNORE statements; scrutinize your code.</p>
+eg, in the $DATA section with respect to IGNORE statements; scrutinize your
+code.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Example usage: RTTE with time-varying DOSEN covariate in output, not updating initial estimates</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Example usage: RTTE with time-varying DOSEN covariate in output, not</span></span></span>
+<span class="r-in"><span><span class="co"># updating initial estimates</span></span></span>
 <span class="r-in"><span><span class="co"># File path to a ".mod" object (embedded in the package as an example)</span></span></span>
 <span class="r-in"><span><span class="va">mypath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"rtte_mod.mod"</span>, package <span class="op">=</span> <span class="st">"PMXtte"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">createTTESim</span><span class="op">(</span>modFile <span class="op">=</span> <span class="va">mypath</span>, rtte <span class="op">=</span> <span class="cn">TRUE</span>, timeVaryingCovs <span class="op">=</span> <span class="st">"DOSEN"</span>, updateInits <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">createTTESim</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  modFile <span class="op">=</span> <span class="va">mypath</span>, rtte <span class="op">=</span> <span class="cn">TRUE</span>, timeVaryingCovs <span class="op">=</span> <span class="st">"DOSEN"</span>,</span></span>
+<span class="r-in"><span>  updateInits <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Example usage: TTE with no covariates in output</span></span></span>
 <span class="r-in"><span><span class="va">mypath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"tte_weibull.mod"</span>, package <span class="op">=</span> <span class="st">"PMXtte"</span><span class="op">)</span></span></span>

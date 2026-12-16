@@ -83,11 +83,12 @@ table</p>
 <span>  nIdColNm <span class="op">=</span> <span class="st">"\\textbf{nID\\textsuperscript{a}}"</span>,</span>
 <span>  nObsColNm <span class="op">=</span> <span class="st">"\\textbf{nObs\\textsuperscript{b}}"</span>,</span>
 <span>  avnObsColNm <span class="op">=</span> <span class="st">"\\textbf{nObs/nID\\textsuperscript{c}}"</span>,</span>
-<span>  caption <span class="op">=</span></span>
-<span>    <span class="st">"PK analysis data set: Number of subjects with observations and number of observations"</span>,</span>
+<span>  caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"PK analysis data set: Number of "</span>, <span class="st">"subjects with observations and "</span>,</span>
+<span>    <span class="st">"number of observations"</span><span class="op">)</span>,</span>
 <span>  label <span class="op">=</span> <span class="st">"tab:anaSummary"</span>,</span>
-<span>  footnote <span class="op">=</span></span>
-<span>    <span class="st">"\\textsuperscript{a}Number of subjects\\newline\\textsuperscript{b}Number of observations\\newline\\textsuperscript{c}Average number of observations per subject"</span>,</span>
+<span>  footnote <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"\\textsuperscript{a}Number of subjects"</span>,</span>
+<span>    <span class="st">"\\newline\\textsuperscript{b}"</span>, <span class="st">"Number of observations\\newline"</span>,</span>
+<span>    <span class="st">"\\textsuperscript{c}Average number of "</span>, <span class="st">"observations per subject"</span><span class="op">)</span>,</span>
 <span>  footnoteSize <span class="op">=</span> <span class="st">"footnotesize"</span>,</span>
 <span>  textSize <span class="op">=</span> <span class="st">"small"</span>,</span>
 <span>  here <span class="op">=</span> <span class="cn">TRUE</span>,</span>

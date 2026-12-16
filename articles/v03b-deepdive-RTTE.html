@@ -209,7 +209,8 @@
 <p>Lump the tail with <code>lumpCount</code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/summaryCountRTTE.html">summaryCountRTTE</a></span><span class="op">(</span></span>
-<span>  <span class="va">RTTEdata</span>, innerLevel <span class="op">=</span> <span class="st">"TRTF"</span>, innerLabel <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
+<span>  <span class="va">RTTEdata</span>,</span>
+<span>  innerLevel <span class="op">=</span> <span class="st">"TRTF"</span>, innerLabel <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>  lumpCount <span class="op">=</span> <span class="fl">3</span>, asList <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
@@ -228,7 +229,8 @@
 <p><code><a href="../reference/summaryFollowUpTime.html">summaryFollowUpTime()</a></code> sums the follow-up of all subjects and divides the events by it. <code>timeConversion</code> converts <code>myTIME</code> to years (weeks here).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/summaryFollowUpTime.html">summaryFollowUpTime</a></span><span class="op">(</span></span>
-<span>  <span class="va">RTTEdata</span>, innerLevel <span class="op">=</span> <span class="st">"TRTF"</span>, innerLabel <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
+<span>  <span class="va">RTTEdata</span>,</span>
+<span>  innerLevel <span class="op">=</span> <span class="st">"TRTF"</span>, innerLabel <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>  myTIME <span class="op">=</span> <span class="st">"TIME"</span>, timeConversion <span class="op">=</span> <span class="fl">7</span> <span class="op">/</span> <span class="fl">365.25</span>,</span>
 <span>  asList <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
@@ -337,7 +339,8 @@
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">modFile</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"rtte_mod.mod"</span>, package <span class="op">=</span> <span class="st">"PMXtte"</span><span class="op">)</span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/createTTESim.html">createTTESim</a></span><span class="op">(</span></span>
-<span>  <span class="va">modFile</span>, outFile <span class="op">=</span> <span class="cn">NULL</span>, rtte <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">modFile</span>,</span>
+<span>  outFile <span class="op">=</span> <span class="cn">NULL</span>, rtte <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  timeVaryingCovs <span class="op">=</span> <span class="st">"DOSEN"</span>,</span>
 <span>  updateInits <span class="op">=</span> <span class="cn">FALSE</span> <span class="co"># no .ext file for this example</span></span>
 <span><span class="op">)</span></span></code></pre></div>

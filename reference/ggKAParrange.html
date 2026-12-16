@@ -69,11 +69,16 @@
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
     <dl><dt>x</dt>
-<dd><p>a named list, returned by <code>ggKAP(arrange = FALSE)</code>. See Details for the expected names.</p></dd>
+<dd><p>a named list, returned by <code>ggKAP(arrange = FALSE)</code>. See Details for
+the expected names.</p></dd>
 
 
 <dt>legends, figtable, overall</dt>
-<dd><p>relative heights (1) between the legends (default is 1 and 1, same height), (2) between the Kaplan-Meier figure and the risk table (default is 2 and 1, i.e. figure twice higher than table) and (3) overall (default is 1 and 8, combined legends takes 1/9 of heights, combined figure and tables takes 8/9 of heights)</p></dd>
+<dd><p>relative heights (1) between the legends
+(default is 1 and 1, same height), (2) between the Kaplan-Meier figure and
+the risk table (default is 2 and 1, i.e. figure twice higher than table)
+and (3) overall (default is 1 and 8, combined legends takes 1/9 of
+heights, combined figure and tables takes 8/9 of heights)</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -84,7 +89,8 @@
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Expected names are: <code>leg_col</code> (legends of the categories of the coloring variable),
+    <p>Expected names are: <code>leg_col</code> (legends of the categories of the coloring
+variable),
 <code>leg_kpm</code> (legends of the different objects on the Kaplan-Meier figure),
 <code>fig</code> (ggplot object for the Kaplan-Meier figure),
 and <code>risktab</code> (ggplot object for the risk table).</p>
@@ -104,12 +110,12 @@ and <code>risktab</code> (ggplot object for the risk table).</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">90</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span>    <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Re-arrange them with ggKAParrange:</span></span></span>
 <span class="r-in"><span><span class="fu">ggKAParrange</span><span class="op">(</span><span class="va">plotlist</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="ggKAParrange-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">ggKAParrange</span><span class="op">(</span><span class="va">plotlist</span>, figtable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ggKAParrange</span><span class="op">(</span><span class="va">plotlist</span>, figtable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="ggKAParrange-2.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>

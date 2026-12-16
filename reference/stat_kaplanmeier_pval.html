@@ -80,10 +80,10 @@
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
     <dl><dt>mapping</dt>
-<dd><p>Set of aesthetic mappings created by <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code>. If specified and
-<code>inherit.aes = TRUE</code> (the default), it is combined with the default mapping
-at the top level of the plot. You must supply <code>mapping</code> if there is no plot
-mapping.</p></dd>
+<dd><p>Set of aesthetic mappings created by <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code> or
+<code><a href="https://ggplot2.tidyverse.org/reference/aes_.html" class="external-link">aes_()</a></code>. If specified and <code>inherit.aes = TRUE</code> (the
+default), it is combined with the default mapping at the top level of the
+plot. You must supply <code>mapping</code> if there is no plot mapping.</p></dd>
 
 
 <dt>data</dt>
@@ -124,9 +124,7 @@ a warning. If <code>TRUE</code>, missing values are silently removed.</p></dd>
 <code>NA</code>, the default, includes if any aesthetics are mapped.
 <code>FALSE</code> never includes, and <code>TRUE</code> always includes.
 It can also be a named logical vector to finely select the aesthetics to
-display. To include legend keys for all levels, even
-when no data exists, use <code>TRUE</code>.  If <code>NA</code>, all levels are shown in legend,
-but unobserved levels are omitted.</p></dd>
+display.</p></dd>
 
 
 <dt>inherit.aes</dt>
@@ -135,36 +133,16 @@ than combining with them.</p></dd>
 
 
 <dt>...</dt>
-<dd><p>Other arguments passed on to <code><a href="https://ggplot2.tidyverse.org/reference/layer.html" class="external-link">layer()</a></code>'s <code>params</code> argument. These
-arguments broadly fall into one of 4 categories below. Notably, further
-arguments to the <code>position</code> argument, or aesthetics that are required
-can <em>not</em> be passed through <code>...</code>. Unknown arguments that are not part
-of the 4 categories below are ignored.</p><ul><li><p>Static aesthetics that are not mapped to a scale, but are at a fixed
-value and apply to the layer as a whole. For example, <code>colour = "red"</code>
-or <code>linewidth = 3</code>. The geom's documentation has an <strong>Aesthetics</strong>
-section that lists the available options. The 'required' aesthetics
-cannot be passed on to the <code>params</code>. Please note that while passing
-unmapped aesthetics as vectors is technically possible, the order and
-required length is not guaranteed to be parallel to the input data.</p></li>
-<li><p>When constructing a layer using
-a <code>stat_*()</code> function, the <code>...</code> argument can be used to pass on
-parameters to the <code>geom</code> part of the layer. An example of this is
-<code>stat_density(geom = "area", outline.type = "both")</code>. The geom's
-documentation lists which parameters it can accept.</p></li>
-<li><p>Inversely, when constructing a layer using a
-<code>geom_*()</code> function, the <code>...</code> argument can be used to pass on parameters
-to the <code>stat</code> part of the layer. An example of this is
-<code>geom_area(stat = "density", adjust = 0.5)</code>. The stat's documentation
-lists which parameters it can accept.</p></li>
-<li><p>The <code>key_glyph</code> argument of <code><a href="https://ggplot2.tidyverse.org/reference/layer.html" class="external-link">layer()</a></code> may also be passed on through
-<code>...</code>. This can be one of the functions described as
-<a href="https://ggplot2.tidyverse.org/reference/draw_key.html" class="external-link">key glyphs</a>, to change the display of the layer in the legend.</p></li>
-</ul></dd>
+<dd><p>Other arguments passed on to <code><a href="https://ggplot2.tidyverse.org/reference/layer.html" class="external-link">layer()</a></code>. These are
+often aesthetics, used to set an aesthetic to a fixed value, like
+<code>colour = "red"</code> or <code>size = 3</code>. They may also be parameters
+to the paired geom/stat.</p></dd>
 
 
 <dt>xpos, ypos</dt>
-<dd><p>numeric values, the coordinates of the text. By default (NULL),
-coordinates that corresponds toon the bottom left corner will be computed.</p></dd>
+<dd><p>numeric values, the coordinates of the text. By default
+(NULL), coordinates that corresponds toon the bottom left corner will be
+computed.</p></dd>
 
 </dl></div>
 

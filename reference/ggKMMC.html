@@ -90,39 +90,52 @@
 
 
 <dt>sdata</dt>
-<dd><p>simulated data, the number of rows must be proportional to the number of rows in <code>odata</code></p></dd>
+<dd><p>simulated data, the number of rows must be proportional to the
+number of rows in <code>odata</code></p></dd>
 
 
 <dt>cov_col</dt>
-<dd><p>a character, the covariate column to compute the rolling mean of. Must be present in <code>cov_data</code>.</p></dd>
+<dd><p>a character, the covariate column to compute the rolling mean
+of. Must be present in <code>cov_data</code>.</p></dd>
 
 
 <dt>cov_data</dt>
-<dd><p>covariate data. The default is <code>odata</code>, suitable for <em>non time-varying covariates</em>. For time-varying covariates, a data set with multiple records per ID that inform the changes in covariate values, should be used, typically a "derived data set"</p></dd>
+<dd><p>covariate data. The default is <code>odata</code>, suitable for <em>non
+time-varying covariates</em>. For time-varying covariates, a data set with
+multiple records per ID that inform the changes in covariate values,
+should be used, typically a "derived data set"</p></dd>
 
 
 <dt>time_col</dt>
-<dd><p>a character, the time column. The default is <code>"TIME"</code>.  Must be present in <code>odata</code>, <code>sdata</code> and <code>cov_data</code>.</p></dd>
+<dd><p>a character, the time column. The default is <code>"TIME"</code>.  Must
+be present in <code>odata</code>, <code>sdata</code> and <code>cov_data</code>.</p></dd>
 
 
 <dt>id_col</dt>
-<dd><p>a character, the subject identifier column. The default is <code>"ID"</code>.  Must be present in <code>odata</code>, <code>sdata</code> and <code>cov_data</code>.</p></dd>
+<dd><p>a character, the subject identifier column. The default is
+<code>"ID"</code>.  Must be present in <code>odata</code>, <code>sdata</code> and <code>cov_data</code>.</p></dd>
 
 
 <dt>iter_col</dt>
-<dd><p>a character, the simulation replicate identifier column. The default is <code>"ITER"</code>.  Must be present in<code>sdata</code>.</p></dd>
+<dd><p>a character, the simulation replicate identifier column. The
+default is <code>"ITER"</code>.  Must be present in<code>sdata</code>.</p></dd>
 
 
 <dt>grouping_col</dt>
-<dd><p>a character, the grouping variables, useful to facet the plot. The default is <code>character(0)</code>, overall data. Must be present in <code>odata</code>, and <code>sdata</code>.</p></dd>
+<dd><p>a character, the grouping variables, useful to facet the
+plot. The default is <code>character(0)</code>, overall data. Must be present in
+<code>odata</code>, and <code>sdata</code>.</p></dd>
 
 
 <dt>bins</dt>
-<dd><p>a numeric, vector of numeric values when the covariate mean should be calculated. Default is set to have 50 values whatever the input data.</p></dd>
+<dd><p>a numeric, vector of numeric values when the covariate mean
+should be calculated. Default is set to have 50 values whatever the input
+data.</p></dd>
 
 
 <dt>fun</dt>
-<dd><p>a character, name of the function to summarize the covariate. Default is <code>"mean"</code>.</p></dd>
+<dd><p>a character, name of the function to summarize the covariate.
+Default is <code>"mean"</code>.</p></dd>
 
 
 <dt>ylab</dt>
@@ -130,11 +143,14 @@
 
 
 <dt>nocb</dt>
-<dd><p>a logical, should covariate value be interpolated with the "next observation carried backward" rule (the default)? Otherwise "last observation carried forward" will be used</p></dd>
+<dd><p>a logical, should covariate value be interpolated with the "next
+observation carried backward" rule (the default)? Otherwise "last
+observation carried forward" will be used</p></dd>
 
 
 <dt>output_data</dt>
-<dd><p>a logical, should the function return the data that build the plot? If not, the default, a figure is returned</p></dd>
+<dd><p>a logical, should the function return the data that build
+the plot? If not, the default, a figure is returned</p></dd>
 
 
 <dt>obsCol</dt>
@@ -146,14 +162,16 @@
 
 
 <dt>ci</dt>
-<dd><p>a numeric of length 2, with values between 0 and 1, the width of the confidence interval. Default is a 90% CI.</p></dd>
+<dd><p>a numeric of length 2, with values between 0 and 1, the width of
+the confidence interval. Default is a 90% CI.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     
 
-<p>By default, a ggplot object. If <code>output_data = TRUE</code>, a data.frame to build the plot.</p>
+<p>By default, a ggplot object. If <code>output_data = TRUE</code>, a data.frame to
+build the plot.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -162,11 +180,17 @@
 <h3 id="time-varying-covariates">Time varying covariates<a class="anchor" aria-label="anchor" href="#time-varying-covariates"></a></h3>
 
 
-<p>This function calculates the running mean of a covariate as a function of time.
-This mean is calculated at each time point defined in <code>bins</code>, after exclusion of subjects who experienced an event or censoring.
-For time-varying covariates, the covariate values are interpolated following the "next observation carried backward" rule (unless <code>nocb=FALSE</code>).
-Thus, it is of importance to use the argument <code>cov_data</code> with a data set that is rich enough to adequately describe the variation of the covariate in time.
-Otherwise, only the covariate value in <code>odata</code> will be read, which will lead to a biased figure.</p>
+<p>This function calculates the running mean of a covariate as a function of
+time.
+This mean is calculated at each time point defined in <code>bins</code>, after
+exclusion of subjects who experienced an event or censoring.
+For time-varying covariates, the covariate values are interpolated following
+the "next observation carried backward" rule (unless <code>nocb=FALSE</code>).
+Thus, it is of importance to use the argument <code>cov_data</code> with a data set
+that is rich enough to adequately describe the variation of the covariate in
+time.
+Otherwise, only the covariate value in <code>odata</code> will be read, which will lead
+to a biased figure.</p>
 </div>
 
     </div>
@@ -181,17 +205,20 @@ diagnostic for covariates in time-to-event models. PAGE 21 (2012) Abstr 2564
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://magrittr.tidyverse.org" class="external-link">magrittr</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">derData</span> <span class="op">&lt;-</span> <span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">'extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv'</span>, package<span class="op">=</span> <span class="st">'PMXtte'</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span>TIME <span class="op">=</span> <span class="va">TSFDW</span>, SEX <span class="op">=</span> <span class="va">SEXN</span>, DOSE <span class="op">=</span> <span class="va">DOSEN</span>, COSEASON <span class="op">=</span> <span class="va">COSEAS</span></span></span>
-<span class="r-in"><span> <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv"</span>,</span></span>
+<span class="r-in"><span>    package <span class="op">=</span> <span class="st">"PMXtte"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  show_col_types <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
+<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span>TIME <span class="op">=</span> <span class="va">TSFDW</span>, SEX <span class="op">=</span> <span class="va">SEXN</span>, DOSE <span class="op">=</span> <span class="va">DOSEN</span>, COSEASON <span class="op">=</span> <span class="va">COSEAS</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">odata</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">derData</span>, <span class="va">EVID</span> <span class="op">==</span> <span class="fl">0</span>, <span class="va">TYPE</span> <span class="op">==</span> <span class="fl">2</span>, <span class="va">STUDYIDN</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="filter_xth_event.html">filter_xth_event</a></span><span class="op">(</span><span class="fl">1</span>, time_since_last_event<span class="op">=</span><span class="cn">NULL</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">'extdata/vpcdat.rds'</span>, package<span class="op">=</span> <span class="st">'PMXtte'</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="filter_xth_event.html">filter_xth_event</a></span><span class="op">(</span><span class="fl">1</span>, time_since_last_event <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata/vpcdat.rds"</span>, package <span class="op">=</span> <span class="st">"PMXtte"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
 <span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">ITER</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="filter_xth_event.html">filter_xth_event</a></span><span class="op">(</span><span class="fl">1</span>, time_since_last_event<span class="op">=</span><span class="cn">NULL</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="filter_xth_event.html">filter_xth_event</a></span><span class="op">(</span><span class="fl">1</span>, time_since_last_event <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
 <span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>TIME <span class="op">=</span> <span class="va">TIME</span> <span class="op">/</span> <span class="op">(</span><span class="fl">24</span><span class="op">*</span><span class="fl">7</span><span class="op">)</span>, SEX <span class="op">=</span> <span class="va">SEX</span><span class="op">+</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>TIME <span class="op">=</span> <span class="va">TIME</span> <span class="op">/</span> <span class="op">(</span><span class="fl">24</span> <span class="op">*</span> <span class="fl">7</span><span class="op">)</span>, SEX <span class="op">=</span> <span class="va">SEX</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Basic plot</span></span></span>
 <span class="r-in"><span><span class="fu">ggKMMC</span><span class="op">(</span>odata <span class="op">=</span> <span class="va">odata</span>, sdata <span class="op">=</span> <span class="va">sdata</span>, cov_col <span class="op">=</span> <span class="st">"DOSE"</span><span class="op">)</span></span></span>
@@ -206,7 +233,7 @@ diagnostic for covariates in time-to-event models. PAGE 21 (2012) Abstr 2564
 <span class="r-in"><span><span class="fu">ggKMMC</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  odata <span class="op">=</span> <span class="va">odata</span>, sdata <span class="op">=</span> <span class="va">sdata</span>,</span></span>
 <span class="r-in"><span>  cov_col <span class="op">=</span> <span class="st">"COSEASON"</span>, cov_data <span class="op">=</span> <span class="va">derData</span>,</span></span>
-<span class="r-in"><span>  bins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">52</span>,<span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  bins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">52</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="ggKMMC-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
@@ -216,13 +243,16 @@ diagnostic for covariates in time-to-event models. PAGE 21 (2012) Abstr 2564
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Minimal customization</span></span></span>
-<span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">ggKMMC</span><span class="op">(</span>odata <span class="op">=</span> <span class="va">odata</span>, sdata <span class="op">=</span> <span class="va">sdata</span>, cov_col <span class="op">=</span> <span class="st">"DOSE"</span>, obsCol <span class="op">=</span> <span class="st">"blue"</span>, simFill <span class="op">=</span> <span class="st">"yellow"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">ggKMMC</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  odata <span class="op">=</span> <span class="va">odata</span>, sdata <span class="op">=</span> <span class="va">sdata</span>, cov_col <span class="op">=</span> <span class="st">"DOSE"</span>,</span></span>
+<span class="r-in"><span>  obsCol <span class="op">=</span> <span class="st">"blue"</span>, simFill <span class="op">=</span> <span class="st">"yellow"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span></span></span>
 <span class="r-plt img"><img src="ggKMMC-5.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Customize as a regular ggplot object</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">+</span></span></span>
-<span class="r-in"><span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Mean dose (mg)"</span>, x <span class="op">=</span> <span class="st">"Time since first dose (weeks)"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Mean dose (mg)"</span>, x <span class="op">=</span> <span class="st">"Time since first dose (weeks)"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="ggKMMC-6.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Output the underlying data and make your own plot if you prefer</span></span></span>

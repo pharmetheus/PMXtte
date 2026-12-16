@@ -73,7 +73,8 @@
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
     <dl><dt>x</dt>
-<dd><p>a vector of numeric, with possible values of <code>0</code> (censoring) or <code>1</code> (event), or coercible to this definition.</p></dd>
+<dd><p>a vector of numeric, with possible values of <code>0</code> (censoring) or <code>1</code>
+(event), or coercible to this definition.</p></dd>
 
 
 <dt>width</dt>
@@ -87,7 +88,8 @@
 
 <dt><code>kpm_se()</code></dt>
 <dd><p>a vector of numeric, standard error associated to the
-Kaplan-Meier estimator of the survival, as returned by <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survival::survfit()</a></code></p></dd>
+Kaplan-Meier estimator of the survival, as returned by
+<code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survival::survfit()</a></code></p></dd>
 
 <dt><code>kpm_ci()</code></dt>
 <dd><p>a two-column numerical matrix, confidence interval
@@ -98,7 +100,7 @@ associated to the Kaplan-Meier estimator of the survival, as returned by
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">1</span>,<span class="fl">1</span>,<span class="fl">0</span>,<span class="fl">1</span>,<span class="fl">0</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">kpm</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.8333333 0.6666667 0.5000000 0.5000000 0.2500000 0.2500000</span>
 <span class="r-in"><span><span class="fu">kpm_se</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
@@ -114,7 +116,7 @@ associated to the Kaplan-Meier estimator of the survival, as returned by
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Errors if x does not have a valid format</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">kpm</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">kpm</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">kpm</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Event"</span>, <span class="st">"No event"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
