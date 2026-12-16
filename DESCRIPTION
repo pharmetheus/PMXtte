@@ -18,9 +18,11 @@ Imports:
     ggplot2,
     purrr,
     rlang,
+    stats,
     stringr,
     survival,
-    tidyr
+    tidyr,
+    utils
 Suggests: 
     devtools,
     knitr,

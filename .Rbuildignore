@@ -8,6 +8,7 @@ draftstuff.R
 
 ^\.github$
 ^Makefile$
+^\.lintr$
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$

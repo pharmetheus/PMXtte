@@ -1,4 +1,10 @@
-rttedata <- readr::read_csv(system.file('extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv', package= 'PMXtte'), show_col_types = FALSE)
+rttedata <- readr::read_csv(
+  system.file(
+    "extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv",
+    package = "PMXtte"
+  ),
+  show_col_types = FALSE
+)
 rttedata <- dplyr::filter(rttedata, EVID == 0, TYPE == 2)
 
 test_that("filter_xth_event() works", {
@@ -19,7 +25,7 @@ test_that("filter_xth_event() works", {
 
   expect_equal(
     filter_xth_event(rttedata, 1) %>% select(-TSLE, -RTTE),
-    filter(rttedata, INCLFIRST==1)
+    filter(rttedata, INCLFIRST == 1)
   )
 })
 
@@ -30,7 +36,7 @@ test_that("preserve tibble/data.frame class", {
 
   input <- as.data.frame(rttedata)
   ans <- filter_xth_event(input)
-  expect_false(inherits(ans ,"tbl_df"))
+  expect_false(inherits(ans, "tbl_df"))
 })
 
 test_that("preserves groups", {

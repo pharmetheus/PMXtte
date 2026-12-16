@@ -13,14 +13,16 @@ kpm_se(x)
 kpm_ci(x, width = 0.95)
 }
 \arguments{
-\item{x}{a vector of numeric, with possible values of \code{0} (censoring) or \code{1} (event), or coercible to this definition.}
+\item{x}{a vector of numeric, with possible values of \code{0} (censoring) or \code{1}
+(event), or coercible to this definition.}
 
 \item{width}{a numeric, width of the confidence interval.}
 }
 \value{
 \item{\code{kpm()}}{a vector of numeric, Kaplan-Meier estimator of the survival}
 \item{\code{kpm_se()}}{a vector of numeric, standard error associated to the
-Kaplan-Meier estimator of the survival, as returned by \code{survival::survfit()}}
+Kaplan-Meier estimator of the survival, as returned by
+\code{survival::survfit()}}
 \item{\code{kpm_ci()}}{a two-column numerical matrix, confidence interval
 associated to the Kaplan-Meier estimator of the survival, as returned by
 \code{survival::survfit()} with default settings.}
@@ -29,14 +31,14 @@ associated to the Kaplan-Meier estimator of the survival, as returned by
 Kaplan-Meier estimator (low-level implementation)
 }
 \examples{
-x <- c(1,1,1,0,1,0)
+x <- c(1, 1, 1, 0, 1, 0)
 kpm(x)
 kpm_se(x)
 kpm_ci(x, width = .95)
 
 # Errors if x does not have a valid format
 \dontrun{
-kpm(c(1,2,1,2,1))
+kpm(c(1, 2, 1, 2, 1))
 kpm(c("Event", "No event"))
 }
 }

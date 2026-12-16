@@ -54,7 +54,7 @@ interpolation rules, and can predict survival at any provided time.
 
 data <- data.frame(
   TIME = c(24, 5, 58, 24, 12, 36, 24),
-  DV   = c( 1, 1,  0,  1,  0,  1,  1)
+  DV   = c(1, 1, 0, 1, 0, 1, 1)
 )
 
 KPM <- kpm_stepfun(time = data$TIME, dv = data$DV)

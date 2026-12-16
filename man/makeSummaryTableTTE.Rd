@@ -33,60 +33,95 @@ makeSummaryTableTTE(
 
 \item{digits}{is the number of significant digits}
 
-\item{showAvnObs}{a logical, show a column with the average number of events? Default will be \code{FALSE} if the data is recognized as RTTE data, \code{TRUE} if not.}
+\item{showAvnObs}{a logical, show a column with the average number of
+events? Default will be \code{FALSE} if the data is recognized as RTTE data,
+\code{TRUE} if not.}
 
-\item{nObsColNm}{is the character string to be printed as the column name with the number of observations, default is "\\\\textbf\{nEvent\\\\textsuperscript\{b\}\}"}
+\item{nObsColNm}{is the character string to be printed as the column name
+with the number of observations, default is
+"\\\\textbf\{nEvent\\\\textsuperscript\{b\}\}"}
 
-\item{avnObsColNm}{is the character string to be printed as the column name with the average number of observations per subject in a given strata, default is "\\\\textbf\{pEvent\\\\textsuperscript\{c\}\}"}
+\item{avnObsColNm}{is the character string to be printed as the column name
+with the average number of observations per subject in a given strata,
+default is "\\\\textbf\{pEvent\\\\textsuperscript\{c\}\}"}
 
-\item{avnObsPercent}{is a logical, should "pEvent" be printed as a percentage? TRUE}
+\item{avnObsPercent}{is a logical, should "pEvent" be printed as a
+percentage? TRUE}
 
-\item{caption}{is the table caption. Assign NULL to this argument produce table without caption. Default is "Number of patients and number of events"}
+\item{caption}{is the table caption. Assign NULL to this argument produce
+table without caption. Default is "Number of patients and number of
+events"}
 
-\item{footnote}{is the text for footnote, default is "\\\\textsuperscript\{a\}Number of subjects\\\\newline\\\\textsuperscript\{b\}Total number of events\\\\newline\\\\textsuperscript\{c\}Proportion of number of events" for TTE data.}
+\item{footnote}{is the text for footnote, default is
+"\\\\textsuperscript\{a\}Number of
+subjects\\\\newline\\\\textsuperscript\{b\}Total number of
+events\\\\newline\\\\textsuperscript\{c\}Proportion of number of events"
+for TTE data.}
 
-\item{myFun}{internal function for the calculation of summarized data. If NULL, the default, an internal function specific to R(TTE) data is used. This should not be changed for a standard use.}
+\item{myFun}{internal function for the calculation of summarized data. If
+NULL, the default, an internal function specific to R(TTE) data is used.
+This should not be changed for a standard use.}
 
-\item{col.just}{passed to latex. Defaulted to "c("S", "S", "l")" to avoid a space between the number and the percentage sign in the last column.}
+\item{col.just}{passed to latex. Defaulted to "c("S", "S", "l")" to avoid a
+space between the number and the percentage sign in the last column.}
 
-\item{...}{passed to \code{PhRame_makeSummaryTable()}, possibly for the additional optional arguments compatible with latex}
+\item{...}{passed to \code{PhRame_makeSummaryTable()}, possibly for the
+additional optional arguments compatible with latex}
 }
 \value{
-By default, the table at Latex format. Alternatively, if \code{asList = TRUE}, a list of data.frame tables
+By default, the table at Latex format. Alternatively, if
+\code{asList = TRUE}, a list of data.frame tables
 }
 \description{
-Derive a single data summary table with up to 2 levels of stratification, specifically tailored for (R)TTE data.
-It is a wrapper around \code{PhRame_makeSummaryTable()}, which means that it is the same function but defaulted with arguments
-that use "event" instead of "observation". Any argument available in the documentation of \code{PhRame_makeSummaryTable()} can
-be used (except for \code{myFun}, see the details in \code{Arguments} below). By default, the average number of event will be displayed
+Derive a single data summary table with up to 2 levels of
+stratification, specifically tailored for (R)TTE data.
+It is a wrapper around \code{PhRame_makeSummaryTable()}, which means that it is
+the same function but defaulted with arguments
+that use "event" instead of "observation". Any argument available in the
+documentation of \code{PhRame_makeSummaryTable()} can
+be used (except for \code{myFun}, see the details in \code{Arguments} below). By
+default, the average number of event will be displayed
 only for single event data, not for RTTE data.
 }
 \examples{
-rttedata <- readr::read_csv(system.file('extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv', package= 'PMXtte'), show_col_types = FALSE)
+rttedata <- readr::read_csv(
+  system.file(
+    "extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv",
+    package = "PMXtte"
+  ),
+  show_col_types = FALSE
+)
 rttedata <- dplyr::filter(rttedata, EVID == 0, TYPE == 2)
-rttedata$TRTF <- factor(paste(rttedata$TRTN, "mg"), levels = paste(sort(unique(rttedata$TRTN)), "mg"))
+rttedata$TRTF <- factor(
+  paste(rttedata$TRTN, "mg"),
+  levels = paste(sort(unique(rttedata$TRTN)), "mg")
+)
 
 # create summary as a list
 makeSummaryTableTTE(rttedata,
-                    outerLevel   ="STUDYIDN" ,
-                    outerLabel   = "Study",
-                    innerLevel   = "TRTF",
-                    innerLabel   = "Treatment",
-                    asList = TRUE)
+  outerLevel = "STUDYIDN",
+  outerLabel = "Study",
+  innerLevel = "TRTF",
+  innerLabel = "Treatment",
+  asList = TRUE
+)
 
 # output as latex table
 makeSummaryTableTTE(rttedata,
-                    outerLevel   ="STUDYIDN" ,
-                    outerLabel   = "Study",
-                    innerLevel   = "TRTF",
-                    innerLabel   = "Treatment")
+  outerLevel = "STUDYIDN",
+  outerLabel = "Study",
+  innerLevel = "TRTF",
+  innerLabel = "Treatment"
+)
 
 # Time to first event only
 tte1data <- filter_xth_event(rttedata, event = 1)
 makeSummaryTableTTE(tte1data,
-                    outerLevel   ="STUDYIDN" ,
-                    outerLabel   = "Study",
-                    innerLevel   = "TRTF",
-                    innerLabel   = "Treatment",
-                    asList = TRUE)
+  outerLevel = "STUDYIDN",
+  outerLabel = "Study",
+  innerLevel = "TRTF",
+  innerLabel = "Treatment",
+  asList = TRUE
+)
+
 }

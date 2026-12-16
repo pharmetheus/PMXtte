@@ -8,7 +8,10 @@ test_that("Converts simple sequential input correctly", {
   expect_s3_class(result, "factor")
 
   # Check the factor levels
-  expect_equal(levels(result), c("Event #1", "Event #2", "Event #3", "Event #4"))
+  expect_equal(
+    levels(result),
+    c("Event #1", "Event #2", "Event #3", "Event #4")
+  )
 
   # Check the factor values (should map 1->Event #1, 2->Event #2, etc.)
   expected_values <- factor(c("Event #1", "Event #2", "Event #3", "Event #4"))
@@ -26,7 +29,10 @@ test_that("Handles unsorted input and duplicates correctly", {
 
   # Check the mapping: 3->Event #3, 1->Event #1, 2->Event #2, etc.
   expected_values <- factor(
-    c("Event #3", "Event #1", "Event #2", "Event #1", "Event #3", "Event #2", "Event #4"),
+    c(
+      "Event #3", "Event #1", "Event #2", "Event #1", "Event #3", "Event #2",
+      "Event #4"
+    ),
     levels = expected_levels_vector
   )
   expect_equal(result, expected_values)

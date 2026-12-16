@@ -48,10 +48,13 @@
 #'   distribution = "weibull",
 #'   rtte = FALSE
 #' )
-#'}
+#' }
 #' # Example RTTE model with Weibull distribution, data from CSV,
 #' # replacing "TSFDY" with "TIME" in $INPUT
-#' mypath <- system.file("extdata", "DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv", package = "PMXtte")
+#' mypath <- system.file(
+#'   "extdata", "DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv",
+#'   package = "PMXtte"
+#' )
 #' \dontrun{
 #' createTTEStart(
 #'   outFile = "rtte_mod.mod",
@@ -61,14 +64,13 @@
 #'   replaceAsTime = "TSFDY"
 #' )
 #' }
-createTTEStart <- function(outFile = NULL,
+createTTEStart <- function(outFile = NULL, # nolint: cyclocomp_linter.
                            rtte = FALSE,
                            dataFile = NULL,
                            replaceAsId = NULL,
                            replaceAsTime = NULL,
                            distribution = "exponential",
                            includeTable = TRUE) {
-
   type <- "time-to-event"
   if (rtte) {
     type <- paste0("repeated ", type)
@@ -84,7 +86,7 @@ createTTEStart <- function(outFile = NULL,
     if (!file.exists(dataFile)) {
       stop(paste0("Cannot find data file: ", dataFile))
     }
-    headers <- names(read.csv(dataFile, nrows = 1, header = TRUE))
+    headers <- names(utils::read.csv(dataFile, nrows = 1, header = TRUE))
     if (!is.null(replaceAsId)) {
       headers <- gsub(replaceAsId, "ID", headers)
     }
@@ -147,7 +149,7 @@ createTTEStart <- function(outFile = NULL,
   }
 
   if (distribution == "exponential" || distribution == "weibull" ||
-      distribution == "gompertz" || distribution == "weibull_exp") {
+    distribution == "gompertz" || distribution == "weibull_exp") {
     pkSection <- c(
       pkSection,
       "    LAM=THETA(1)*EXP(ETA(1)) ; Scale parameter"
@@ -181,7 +183,8 @@ createTTEStart <- function(outFile = NULL,
     desSection <- c(
       desSection,
       paste0(
-        "    DADT(1)=LAM*GAM*(LAM*", destination, "+DEL)**(GAM-1) ; Weibull distribution"
+        "    DADT(1)=LAM*GAM*(LAM*", destination,
+        "+DEL)**(GAM-1) ; Weibull distribution"
       )
     )
     hazardNow <- paste0("LAM*GAM*(LAM*", destinationError, "+DELX)**(GAM-1)")
@@ -195,7 +198,8 @@ createTTEStart <- function(outFile = NULL,
     desSection <- c(
       desSection,
       paste0(
-        "    DADT(1)=LAM*EXP*(BETA*LOG(", destination, "+DEL)) ; Weibull distribution, alt parameterization"
+        "    DADT(1)=LAM*EXP*(BETA*LOG(", destination,
+        "+DEL)) ; Weibull distribution, alt parameterization"
       )
     )
     hazardNow <- paste0("LAM*EXP*(BETA*LOG(", destinationError, "+DELX))")
@@ -231,10 +235,16 @@ createTTEStart <- function(outFile = NULL,
     errorSection <- c(
       errorSection,
       "",
-      "  IF (NEWIND.NE.2) OCHZ=0    ; Reset old cumulative hazard for new subjects",
+      paste0(
+        "  IF (NEWIND.NE.2) OCHZ=0    ; ",
+        "Reset old cumulative hazard for new subjects"
+      ),
       "",
       "  IF(EVID.EQ.0) THEN      ; if event observation",
-      "    CHZ = A(1)-OCHZ      ; cumulative hazard from previous event time in dataset",
+      paste0(
+        "    CHZ = A(1)-OCHZ      ; ",
+        "cumulative hazard from previous event time in dataset"
+      ),
       "    OCHZ = A(1)          ; store CHZ from previous event as OCHZ",
       "    SUR = EXP(-CHZ)      ; survival prob",
       paste0("    HAZNOW = ", hazardNow, "  ; hazard at event time"),
@@ -244,7 +254,10 @@ createTTEStart <- function(outFile = NULL,
     errorSection <- c(
       errorSection,
       "",
-      "  IF (EVID.EQ.0.AND.DV.EQ.0) Y=SUR         ; censoring (survival probability)",
+      paste0(
+        "  IF (EVID.EQ.0.AND.DV.EQ.0) Y=SUR         ; ",
+        "censoring (survival probability)"
+      ),
       "  IF (EVID.EQ.0.AND.DV.NE.0) Y = SUR*HAZNOW  ; pdf of event variable"
     )
   } else { # TTE
@@ -260,8 +273,14 @@ createTTEStart <- function(outFile = NULL,
     errorSection <- c(
       errorSection,
       "",
-      "  IF (EVID.EQ.0.AND.DV.EQ.0) Y=SURX         ; censoring (survival probability)",
-      "  IF (EVID.EQ.0.AND.DV.NE.0) Y = SURX*HAZNOW  ; pdf of event variable"
+      paste0(
+        "  IF (EVID.EQ.0.AND.DV.EQ.0) Y=SURX         ; ",
+        "censoring (survival probability)"
+      ),
+      paste0(
+        "  IF (EVID.EQ.0.AND.DV.NE.0) Y = SURX*HAZNOW  ; ",
+        "pdf of event variable"
+      )
     )
   }
 
@@ -272,7 +291,10 @@ createTTEStart <- function(outFile = NULL,
   )
   if (rtte) {
     estimationSection <- c(
-      "$ESTIMATION MAXEVAL=9999 METHOD=1 LAPLACE LIKELIHOOD SIGL=9 NSIG=3 PRINT=1",
+      paste0(
+        "$ESTIMATION MAXEVAL=9999 METHOD=1 LAPLACE LIKELIHOOD ",
+        "SIGL=9 NSIG=3 PRINT=1"
+      ),
       paste0("    ", msfoSection)
     )
   }
@@ -297,7 +319,9 @@ createTTEStart <- function(outFile = NULL,
 
   lines <- c(
     ";; 1. Based on:",
-    paste0(";; 2. Description: ", type, " with ", distribution, " distribution"),
+    paste0(
+      ";; 2. Description: ", type, " with ", distribution, " distribution"
+    ),
     ";; 3. Label:",
     paste0("$PROBLEM ", type, " with ", distribution, " distribution"),
     inputSection,

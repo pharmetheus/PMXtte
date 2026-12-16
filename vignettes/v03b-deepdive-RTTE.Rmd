@@ -97,7 +97,8 @@ Lump the tail with `lumpCount`:
 
 ```{r count-lump}
 summaryCountRTTE(
-  RTTEdata, innerLevel = "TRTF", innerLabel = "Treatment",
+  RTTEdata,
+  innerLevel = "TRTF", innerLabel = "Treatment",
   lumpCount = 3, asList = TRUE
 )
 ```
@@ -108,7 +109,8 @@ summaryCountRTTE(
 
 ```{r followup}
 summaryFollowUpTime(
-  RTTEdata, innerLevel = "TRTF", innerLabel = "Treatment",
+  RTTEdata,
+  innerLevel = "TRTF", innerLabel = "Treatment",
   myTIME = "TIME", timeConversion = 7 / 365.25,
   asList = TRUE
 )
@@ -186,7 +188,8 @@ cat(
 ```{r sim}
 modFile <- system.file("extdata", "rtte_mod.mod", package = "PMXtte")
 sim <- createTTESim(
-  modFile, outFile = NULL, rtte = TRUE,
+  modFile,
+  outFile = NULL, rtte = TRUE,
   timeVaryingCovs = "DOSEN",
   updateInits = FALSE # no .ext file for this example
 )

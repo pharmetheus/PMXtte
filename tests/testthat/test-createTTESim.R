@@ -1,4 +1,4 @@
-# test/testthat/test-createTTESim.R
+# Tests for createTTESim()
 
 test_that("createTTESim function generates basic NONMEM simulation model", {
   mod_file_path <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
@@ -11,84 +11,129 @@ test_that("createTTESim function generates basic NONMEM simulation model", {
 
 test_that("createTTESim differentiates between TTE and RTTE simulations", {
   mod_file_path <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
-  tte_model <- createTTESim(modFile = mod_file_path, outFile = NULL, rtte = FALSE)
-  rtte_model <- createTTESim(modFile = mod_file_path, outFile = NULL, rtte = TRUE)
+  tte_model <- createTTESim(
+    modFile = mod_file_path, outFile = NULL, rtte = FALSE
+  )
+  rtte_model <- createTTESim(
+    modFile = mod_file_path, outFile = NULL, rtte = TRUE
+  )
 
   expect_false(any(grepl("RTTE Simulation specific", tte_model)))
   expect_true(any(grepl("RTTE Simulation specific", rtte_model)))
 
-  # expect_false(any(grepl("strRTTEVar=1", tte_model))) # strRTTEVar not defined in TTE $ERROR
-  # expect_true(any(grepl("strRTTEVar=1", rtte_model))) # strRTTEVar defined in RTTE $ERROR
+  # Not checked: whether strRTTEVar is set to 1 (it is only defined in the
+  # RTTE $ERROR, not in the TTE one).
 })
 
 test_that("createTTESim includes time-varying covariates in output for RTTE", {
   mod_file_path <- system.file("extdata", "rtte_mod.mod", package = "PMXtte")
-  rtte_model_cov <- createTTESim(modFile = mod_file_path, outFile = NULL, rtte = TRUE, timeVaryingCovs = "DOSEN",updateInits = FALSE)
-  des_section_index <- grep(";---------- RTTE Simulation specific", rtte_model_cov)
-  # des_section <- rtte_model_cov[des_section_index + 9] # Line with WRITE statement
-  # expect_match(des_section, "WRITE \\(99,.*?DOSEN") # Check if DOSEN is in WRITE statement
+  rtte_model_cov <- createTTESim(
+    modFile = mod_file_path, outFile = NULL, rtte = TRUE,
+    timeVaryingCovs = "DOSEN", updateInits = FALSE
+  )
+  des_section_index <- grep(
+    ";---------- RTTE Simulation specific", rtte_model_cov
+  )
+  # Not checked: whether DOSEN is in the WRITE statement of $DES.
 
   pk_section_com <- rtte_model_cov[grepl("COM\\(7\\+i\\)=", rtte_model_cov)]
-  expect_true(any(grepl("COM\\(8\\)=DOSEN", rtte_model_cov))) # Check if COM(8) is assigned DOSEN
+  # Check if COM(8) is assigned DOSEN
+  expect_true(any(grepl("COM\\(8\\)=DOSEN", rtte_model_cov)))
 })
 
 test_that("createTTESim includes baseline covariates in output", {
   mod_file_path <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
-  model_code_basecov <- createTTESim(modFile = mod_file_path, outFile = NULL, baselineCovs = c("AGE", "SEX"))
+  model_code_basecov <- createTTESim(
+    modFile = mod_file_path, outFile = NULL, baselineCovs = c("AGE", "SEX")
+  )
 
-  des_section_index_tte <- grep(";---------- TTE Simulation specific", model_code_basecov)
-  des_section <- model_code_basecov[des_section_index_tte + 31] # Line with WRITE for TTE
-  if(any(grepl(";---------- RTTE Simulation specific", model_code_basecov))){ # Handle both RTTE and TTE if test is run for RTTE model
-    des_section_index_rtte <- grep(";---------- RTTE Simulation specific", model_code_basecov)
-    des_section <- model_code_basecov[des_section_index_rtte + 9] # Line with WRITE for RTTE
+  des_section_index_tte <- grep(
+    ";---------- TTE Simulation specific", model_code_basecov
+  )
+  # Line with WRITE for TTE
+  des_section <- model_code_basecov[des_section_index_tte + 31]
+  # Handle both RTTE and TTE if test is run for RTTE model
+  if (any(grepl(";---------- RTTE Simulation specific", model_code_basecov))) {
+    des_section_index_rtte <- grep(
+      ";---------- RTTE Simulation specific", model_code_basecov
+    )
+    # Line with WRITE for RTTE
+    des_section <- model_code_basecov[des_section_index_rtte + 9]
   }
-  expect_match(des_section, "WRITE \\(99,.*?AGE.*?SEX") # Check if AGE and SEX are in WRITE statement
+  # Check if AGE and SEX are in WRITE statement
+  expect_match(des_section, "WRITE \\(99,.*?AGE.*?SEX")
 })
 
 
-test_that("createTTESim updates initial estimates from .ext file when updateInits=TRUE", {
+test_that("createTTESim updates initial estimates from .ext file when updateInits=TRUE", { # nolint: line_length_linter.
   mod_file_path <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
-  model_code_update_inits <- createTTESim(modFile = mod_file_path, outFile = NULL, updateInits = TRUE)
-  theta_lines <- model_code_update_inits[grepl("\\$THETA", model_code_update_inits)]
-  # Assuming tte_weibull.ext has THETA1 and THETA2 values different from default in .mod
+  model_code_update_inits <- createTTESim(
+    modFile = mod_file_path, outFile = NULL, updateInits = TRUE
+  )
+  theta_lines <- model_code_update_inits[
+    grepl("\\$THETA", model_code_update_inits)
+  ]
+  # Assuming tte_weibull.ext has THETA1 and THETA2 values different from
+  # default in .mod
   expect_match(theta_lines[1], "\\$THETA 0\\.0109.* ") # Check if THETA1 updated
   expect_match(theta_lines[2], "\\$THETA 1\\.31.* ") # Check if THETA2 updated
 })
 
-test_that("createTTESim does not update initial estimates when updateInits=FALSE", {
+test_that("createTTESim does not update initial estimates when updateInits=FALSE", { # nolint: line_length_linter.
   mod_file_path <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
-  model_code_no_update_inits <- createTTESim(modFile = mod_file_path, outFile = NULL, updateInits = FALSE)
-  theta_lines <- model_code_no_update_inits[grepl("\\$THETA", model_code_no_update_inits)]
-  # Expecting default THETA values from tte_weibull.mod (or function defaults if not in .mod)
-  expect_match(theta_lines[1], "\\$THETA.*\\(0,5E-03\\)") # Check if THETA1 is default (or from .mod if default in .mod)
-  expect_match(theta_lines[2], "\\$THETA.*\\(0\\.2\\,1\\.3\\)") # Check if THETA2 is default (or from .mod if default in .mod)
+  model_code_no_update_inits <- createTTESim(
+    modFile = mod_file_path, outFile = NULL, updateInits = FALSE
+  )
+  theta_lines <- model_code_no_update_inits[
+    grepl("\\$THETA", model_code_no_update_inits)
+  ]
+  # Expecting default THETA values from tte_weibull.mod (or function defaults
+  # if not in .mod)
+  # Check if THETA1 is default (or from .mod if default in .mod)
+  expect_match(theta_lines[1], "\\$THETA.*\\(0,5E-03\\)")
+  # Check if THETA2 is default (or from .mod if default in .mod)
+  expect_match(theta_lines[2], "\\$THETA.*\\(0\\.2\\,1\\.3\\)")
 })
 
 test_that("createTTESim replaces SUBROUTINE to ADVAN6 when replaceSUB=TRUE", {
   mod_file_path <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
-  model_code_replace_sub <- createTTESim(modFile = mod_file_path, outFile = NULL, replaceSUB = TRUE)
-  sub_line <- model_code_replace_sub[grepl("\\$SUBROUTINE", model_code_replace_sub)]
-  expect_match(sub_line, "\\$SUBROUTINE.*?ADVAN=6") # Check if ADVAN=6 is present
+  model_code_replace_sub <- createTTESim(
+    modFile = mod_file_path, outFile = NULL, replaceSUB = TRUE
+  )
+  sub_line <- model_code_replace_sub[
+    grepl("\\$SUBROUTINE", model_code_replace_sub)
+  ]
+  # Check if ADVAN=6 is present
+  expect_match(sub_line, "\\$SUBROUTINE.*?ADVAN=6")
 
   expect_warning(
     createTTESim(modFile = mod_file_path, outFile = NULL, replaceSUB = FALSE),
     "Note that other settings ADVAN6 "
   )
-  model_code_no_replace_sub <- suppressWarnings(createTTESim(modFile = mod_file_path, outFile = NULL, replaceSUB = FALSE))
-  sub_line_no_replace <- model_code_no_replace_sub[grepl("\\$SUBROUTINE", model_code_no_replace_sub)]
-  original_sub_line <- readLines(mod_file_path)[grepl("\\$SUBROUTINE", readLines(mod_file_path))] # Get original $SUB from mod file
-  expect_equal(sub_line_no_replace, original_sub_line) # Check if $SUB is original
+  model_code_no_replace_sub <- suppressWarnings(
+    createTTESim(modFile = mod_file_path, outFile = NULL, replaceSUB = FALSE)
+  )
+  sub_line_no_replace <- model_code_no_replace_sub[
+    grepl("\\$SUBROUTINE", model_code_no_replace_sub)
+  ]
+  # Get original $SUB from mod file
+  original_sub_line <- readLines(mod_file_path)[
+    grepl("\\$SUBROUTINE", readLines(mod_file_path))
+  ]
+  # Check if $SUB is original
+  expect_equal(sub_line_no_replace, original_sub_line)
 })
 
 
-test_that("createTTESim writes to outFile and returns NULL invisibly when outFile is specified", {
+test_that("createTTESim writes to outFile and returns NULL invisibly when outFile is specified", { # nolint: line_length_linter.
   mod_file_path <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
   temp_file <- tempfile("test_sim_model", fileext = ".mod")
   result <- createTTESim(modFile = mod_file_path, outFile = temp_file)
   expect_null(result)
   expect_true(file.exists(temp_file))
   file_content <- readLines(temp_file)
-  expect_true(any(grepl("\\$PROBLEM", file_content))) # Check if file contains model code
+  # Check if file contains model code
+  expect_true(any(grepl("\\$PROBLEM", file_content)))
   file.remove(temp_file) # Clean up temp file
 })
 
@@ -99,7 +144,10 @@ test_that("createTTESim returns character vector when outFile is NULL", {
 })
 
 test_that("createTTESim stops if modFile does not exist", {
-  expect_error(createTTESim(modFile = "non_existent_model.mod"), "Cannot find model file: non_existent_model.mod")
+  expect_error(
+    createTTESim(modFile = "non_existent_model.mod"),
+    "Cannot find model file: non_existent_model.mod"
+  )
 })
 
 test_that("createTTESim make correct simfile name", {
@@ -127,11 +175,13 @@ test_that("createTTESim wrap hazard time with abs()", {
   rec3 <- "DADT(1)=LAM*GAM*(LAM*(T-TIMEP)+DEL)**(GAM-1) ; Weibull distribution"
   rec4 <- "TIMEP is time previous event"
   rec5 <- "hello world"
-  rec6 <- "BEST-TIMEPREVIOUS"  # ignore if T is end of a word and TIMEP the beginning of a new one
+  # ignore if T is end of a word and TIMEP the beginning of a new one
+  rec6 <- "BEST-TIMEPREVIOUS"
   rec7 <- "HAZ = LAM * EXP(SHP*(T -TIMEP))" # deals with white space
   rec8 <- "HAZ = LAM * EXP(SHP*(T - TIMEP))"
   rec9 <- "HAZ = LAM * EXP(SHP*(T- TIMEP))"
-  rec10 <- "HAZ = LAM * EXP(SHP*(ABS(T-TIMEP)))" # dont wrap again if already there
+  # dont wrap again if already there
+  rec10 <- "HAZ = LAM * EXP(SHP*(ABS(T-TIMEP)))"
 
   recs <- c(rec1, rec2, rec3, rec4, rec5, rec6, rec7, rec8, rec9, rec10)
   expect_equal(
@@ -139,17 +189,21 @@ test_that("createTTESim wrap hazard time with abs()", {
     c(
       "HAZ = LAM * EXP(SHP*(ABS(T-TIMEP))) ; Hazard for Placebo + Placebo ",
       "HAZ = LAM * EXP(SHP*(T) + RF) ;",
-      "DADT(1)=LAM*GAM*(LAM*(ABS(T-TIMEP))+DEL)**(GAM-1) ; Weibull distribution",
+      paste0(
+        "DADT(1)=LAM*GAM*(LAM*(ABS(T-TIMEP))+DEL)**(GAM-1) ; ",
+        "Weibull distribution"
+      ),
       "TIMEP is time previous event",
       "hello world",
       "BEST-TIMEPREVIOUS",
       "HAZ = LAM * EXP(SHP*(ABS(T-TIMEP)))",
       "HAZ = LAM * EXP(SHP*(ABS(T-TIMEP)))",
       "HAZ = LAM * EXP(SHP*(ABS(T-TIMEP)))",
-      "HAZ = LAM * EXP(SHP*(ABS(T-TIMEP)))")
+      "HAZ = LAM * EXP(SHP*(ABS(T-TIMEP)))"
+    )
   )
 
-  rec <- "HAZ = LAM * EXP(SHP*(T- PTIME))" #Anything else than TIMEP
+  rec <- "HAZ = LAM * EXP(SHP*(T- PTIME))" # Anything else than TIMEP
   expect_equal(
     wrap_abs(rec, timepVar = "PTIME"),
     "HAZ = LAM * EXP(SHP*(ABS(T-PTIME)))"
@@ -157,31 +211,42 @@ test_that("createTTESim wrap hazard time with abs()", {
 
   # works in the user-level function
   mypath <- system.file("extdata", "rtte_mod.mod", package = "PMXtte")
-  newcode <- createTTESim(modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE)
+  newcode <- createTTESim(
+    modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE
+  )
   index_to_check <- str_which(newcode, "DADT\\(1\\)=")
   expect_match(newcode[index_to_check], "ABS\\(T-COM\\(1\\)\\)")
-
 })
 
 test_that("createTTESim comments out $ERROR", {
   # In RTTE
   mypath <- system.file("extdata", "rtte_mod.mod", package = "PMXtte")
   # if TRUE (the default)
-  newcode <- createTTESim(modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE)
-  index_to_check <- str_which(newcode, "\\$ERROR")+1
+  newcode <- createTTESim(
+    modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE
+  )
+  index_to_check <- str_which(newcode, "\\$ERROR") + 1
   expect_match(newcode[index_to_check], "^; DELX")
-  #if FALSE
-  newcode <- createTTESim(modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE, commentERROR = F)
+  # if FALSE
+  newcode <- createTTESim(
+    modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE,
+    commentERROR = FALSE
+  )
   expect_match(newcode[index_to_check], "^DELX")
 
   # In TTE
   mypath <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
   # if TRUE (the default)
-  newcode <- createTTESim(modFile = mypath, rtte = FALSE, outFile = NULL, updateInits = FALSE)
-  index_to_check <- str_which(newcode, "\\$ERROR")+2
+  newcode <- createTTESim(
+    modFile = mypath, rtte = FALSE, outFile = NULL, updateInits = FALSE
+  )
+  index_to_check <- str_which(newcode, "\\$ERROR") + 2
   expect_match(newcode[index_to_check], "^;   CHZ")
-  #if FALSE
-  newcode <- createTTESim(modFile = mypath, rtte = FALSE, outFile = NULL, updateInits = FALSE, commentERROR = F)
+  # if FALSE
+  newcode <- createTTESim(
+    modFile = mypath, rtte = FALSE, outFile = NULL, updateInits = FALSE,
+    commentERROR = FALSE
+  )
   expect_match(newcode[index_to_check], "^  CHZ")
 })
 
@@ -189,16 +254,24 @@ test_that("createTTESim does not create empty if", {
   # In TTE
   mypath <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
   # if has time varying
-  newcode <- createTTESim(modFile = mypath, rtte = FALSE, outFile = NULL, updateInits = FALSE, timeVaryingCovs = "AGE")
-  index_to_check <- which(newcode == "$DES")-(4:1)
+  newcode <- createTTESim(
+    modFile = mypath, rtte = FALSE, outFile = NULL, updateInits = FALSE,
+    timeVaryingCovs = "AGE"
+  )
+  index_to_check <- which(newcode == "$DES") - (4:1)
   expect_equal(
     newcode[index_to_check],
-    c("IF (COM(1).EQ.-1) THEN ; IF NO EVENT SIMULATED YET", " ", " COM(8)=AGE", "ENDIF")
+    c(
+      "IF (COM(1).EQ.-1) THEN ; IF NO EVENT SIMULATED YET", " ", " COM(8)=AGE",
+      "ENDIF"
+    )
   )
 
   # if does not have time varying
-  newcode <- createTTESim(modFile = mypath, rtte = FALSE, outFile = NULL, updateInits = FALSE)
-  index_to_check <- which(newcode == "$DES")-(2:1)
+  newcode <- createTTESim(
+    modFile = mypath, rtte = FALSE, outFile = NULL, updateInits = FALSE
+  )
+  index_to_check <- which(newcode == "$DES") - (2:1)
   expect_equal(
     newcode[index_to_check],
     c("", "")
@@ -207,15 +280,20 @@ test_that("createTTESim does not create empty if", {
   # In RTTE
   mypath <- system.file("extdata", "rtte_mod.mod", package = "PMXtte")
   # if has time varying
-  newcode <- createTTESim(modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE, timeVaryingCovs = "AGE")
-  index_to_check <- which(newcode == "$DES")-(3:1)
+  newcode <- createTTESim(
+    modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE,
+    timeVaryingCovs = "AGE"
+  )
+  index_to_check <- which(newcode == "$DES") - (3:1)
   expect_equal(
     newcode[index_to_check],
     c("", "", "COM(8)=AGE")
   )
   # if does not have time varying
-  newcode <- createTTESim(modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE)
-  index_to_check <- which(newcode == "$DES")-(2:1)
+  newcode <- createTTESim(
+    modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE
+  )
+  index_to_check <- which(newcode == "$DES") - (2:1)
   newcode[index_to_check]
   expect_equal(
     newcode[index_to_check],
@@ -226,25 +304,35 @@ test_that("createTTESim does not create empty if", {
 
 
 test_that("createTTESim fixes OMEGA BLOCK", {
-  if(requireNamespace("PMXFrem", quietly = TRUE)) {
+  if (requireNamespace("PMXFrem", quietly = TRUE)) {
     tmpdir <- tempdir()
+    # nolint start: line_length_linter.
     dummyext <- "TABLE NO.     1:  ESTIMATION STEP
  ITERATION         THETA1      THETA2      THETA3    SIGMA(1,1)   OMEGA(1,1)   OMEGA(2,1)   OMEGA(2,2)   OMEGA(3,1)   OMEGA(3,2)   OMEGA(3,3)   OMEGA(4,1)   OMEGA(4,2)   OMEGA(4,3)   OMEGA(4,4)   OMEGA(5,1)   OMEGA(5,2)   OMEGA(5,3)   OMEGA(5,4)   OMEGA(5,5)        OBJ
 -1000000000    1.50E+00    2.00E+01    5.00E-01     4.00E-02     1.23E-01     0.00E+00     4.56E-01     0.00E+00     0.00E+00     4.56E-01     0.00E+00     0.00E+00     0.00E+00     2.50E-01     0.00E+00     0.00E+00     0.00E+00     1.50E-01     3.60E-01    123.456
 -1000000006    0.00E+00    0.00E+00    0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00"
+    # nolint end
     readr::write_lines(dummyext, file.path(tmpdir, "test.ext"))
-    readr::write_lines("$PROBLEM\nDUMMY\n$PK\nDUMMY\n$DES\nDUMMY\n$TAB\nDUMMY\n$THETA 1 2 3\n$OMEGA 1\n$OMEGA BLOCK(1)  2\n$OMEGA BLOCK(1) SAME\n$OMEGA BLOCK(2) 2 1 2\n$COV\nDUMMY\n$ERROR\nDUMMY\n",
-                       file = file.path(tmpdir, "test.mod"))
+    readr::write_lines(
+      paste0(
+        "$PROBLEM\nDUMMY\n$PK\nDUMMY\n$DES\nDUMMY\n$TAB\nDUMMY\n",
+        "$THETA 1 2 3\n$OMEGA 1\n$OMEGA BLOCK(1)  2\n$OMEGA BLOCK(1) SAME\n",
+        "$OMEGA BLOCK(2) 2 1 2\n$COV\nDUMMY\n$ERROR\nDUMMY\n"
+      ),
+      file = file.path(tmpdir, "test.mod")
+    )
     ans <- createTTESim(file.path(tmpdir, "test.mod"), outFile = NULL)
     expect_equal(
       PMXFrem:::findrecord(ans),
-      c("$OMEGA BLOCK(1)  FIXED", "0.123 ",
+      c(
+        "$OMEGA BLOCK(1)  FIXED", "0.123 ",
         "$OMEGA BLOCK(1)  FIXED", "0.456 ",
         "$OMEGA BLOCK(1)  FIXED", "0.456 ",
-        "$OMEGA BLOCK(2)  FIXED", "0.25 ", "0.15 0.36 ")
+        "$OMEGA BLOCK(2)  FIXED", "0.25 ", "0.15 0.36 "
+      )
     )
-    file.remove( file.path(tmpdir, "test.ext"))
-    file.remove( file.path(tmpdir, "test.mod"))
+    file.remove(file.path(tmpdir, "test.ext"))
+    file.remove(file.path(tmpdir, "test.mod"))
   }
 })
 
@@ -254,10 +342,16 @@ test_that("update_sub_advan_tol correctly enforces ADVAN=6 and TOL=6", {
   expect_equal(update_sub_advan_tol("$SUB ADVAN2"), "$SUB ADVAN=6 TOL=6")
 
   # Test Case 2: Existing TOL update
-  expect_equal(update_sub_advan_tol("$SUBROUTINES ADVAN=11 TOL=9"), "$SUBROUTINES ADVAN=6 TOL=6")
+  expect_equal(
+    update_sub_advan_tol("$SUBROUTINES ADVAN=11 TOL=9"),
+    "$SUBROUTINES ADVAN=6 TOL=6"
+  )
 
   # Test Case 3: Mixed formatting and other parameters
-  expect_equal(update_sub_advan_tol("$SUB ADVAN 4 TOL 3 TRANS=1"), "$SUB ADVAN=6 TOL=6 TRANS=1")
+  expect_equal(
+    update_sub_advan_tol("$SUB ADVAN 4 TOL 3 TRANS=1"),
+    "$SUB ADVAN=6 TOL=6 TRANS=1"
+  )
 
   # Test Case 4: Case insensitivity
   expect_equal(update_sub_advan_tol("$sub advan13"), "$sub ADVAN=6 TOL=6")

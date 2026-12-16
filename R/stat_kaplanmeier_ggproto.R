@@ -16,7 +16,8 @@ NULL
 
 #' Kaplan-Meier estimator of the survival function
 #'
-#' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of events. If `FALSE` (the default), the survival function.
+#' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of
+#'   events. If `FALSE` (the default), the survival function.
 #' @param geom The geometric object to use to display the data for this
 #'   layer: either a string naming the geom, without the `geom_` prefix (for
 #'   example `"point"` for [ggplot2::geom_point()]), or a `Geom` ggproto
@@ -55,8 +56,9 @@ NULL
 #' ggplot(dat, aes(x = TIME, y = DV)) +
 #'   stat_kaplanmeier(geom = "point")
 stat_kaplanmeier <- function(mapping = NULL, data = NULL, geom = "step",
-                             position = "identity", na.rm = FALSE, show.legend = NA,
-                             inherit.aes = TRUE, ..., cuminc = FALSE) {
+                             position = "identity", na.rm = FALSE,
+                             show.legend = NA, inherit.aes = TRUE, ...,
+                             cuminc = FALSE) {
   layer(
     stat = StatKaplanMeier, data = data, mapping = mapping, geom = geom,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
@@ -91,7 +93,8 @@ StatKaplanMeier <- ggplot2::ggproto(
 
 #' Censoring events on the survival function
 #'
-#' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of events. If `FALSE` (the default), the survival function.
+#' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of
+#'   events. If `FALSE` (the default), the survival function.
 #'
 #' @inheritParams stat_kaplanmeier
 #' @inheritParams ggplot2::layer
@@ -132,8 +135,9 @@ StatKaplanMeier <- ggplot2::ggproto(
 #' ggplot(dat, aes(x = TIME, y = DV)) +
 #'   stat_kaplanmeier() +
 #'   stat_kaplanmeier_censor(geom = "line", color = "red")
-stat_kaplanmeier_censor <- function(mapping = NULL, data = NULL, geom = "point",
-                                    position = "identity", na.rm = FALSE, show.legend = NA,
+stat_kaplanmeier_censor <- function(mapping = NULL, data = NULL,
+                                    geom = "point", position = "identity",
+                                    na.rm = FALSE, show.legend = NA,
                                     inherit.aes = TRUE, ..., cuminc = FALSE) {
   layer(
     stat = StatKaplanMeierCensor, data = data, mapping = mapping, geom = geom,
@@ -149,7 +153,7 @@ StatKaplanMeierCensor <- ggplot2::ggproto(
   default_aes = aes(shape = "|"),
   compute_group = function(data, scales, cuminc) {
     sf <- kpm_stepfun(time = data$x, dv = data$y, cuminc = cuminc)
-    times <- data$x[data$y==0]
+    times <- data$x[data$y == 0]
     data.frame(
       x = times,
       y = sf(times)
@@ -206,8 +210,9 @@ StatKaplanMeierCensor <- ggplot2::ggproto(
 #'   stat_kaplanmeier() +
 #'   stat_kaplanmeier_median(geom = "point", color = "red")
 stat_kaplanmeier_median <- function(mapping = NULL, data = NULL, geom = "line",
-                                    position = "identity", na.rm = FALSE, show.legend = NA,
-                                    inherit.aes = TRUE, ...){
+                                    position = "identity", na.rm = FALSE,
+                                    show.legend = NA, inherit.aes = TRUE,
+                                    ...) {
   layer(
     stat = StatKaplanMeierMedian, data = data, mapping = mapping, geom = geom,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
@@ -226,7 +231,7 @@ StatKaplanMeierMedian <- ggplot2::ggproto(
       time = data$x,
       surv = sf(data$x)
     )
-    if(is.na(medtime)){
+    if (is.na(medtime)) {
       return(NULL)
     }
     data.frame(
@@ -245,7 +250,8 @@ StatKaplanMeierMedian <- ggplot2::ggproto(
 
 #' Standard error-based confidence interval on the survival function
 #'
-#' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of events. If `FALSE` (the default), the survival function.
+#' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of
+#'   events. If `FALSE` (the default), the survival function.
 #' @param level Level of confidence interval to use (0.95 by default)
 #'
 #' @inheritParams stat_kaplanmeier
@@ -281,7 +287,9 @@ StatKaplanMeierMedian <- ggplot2::ggproto(
 #'
 #' # Default geom is "ribbon", any compatible option can be used
 #' ggplot(dat, aes(x = TIME, y = DV)) +
-#'   stat_kaplanmeier_se(linetype = 3, size = 5, color = "red", fill = "yellow")+
+#'   stat_kaplanmeier_se(
+#'     linetype = 3, size = 5, color = "red", fill = "yellow"
+#'   ) +
 #'   stat_kaplanmeier()
 #'
 #' # or change the geom
@@ -289,8 +297,9 @@ StatKaplanMeierMedian <- ggplot2::ggproto(
 #'   stat_kaplanmeier_se(geom = "errorbar", color = "red") +
 #'   stat_kaplanmeier()
 stat_kaplanmeier_se <- function(mapping = NULL, data = NULL, geom = "ribbon",
-                                position = "identity", na.rm = FALSE, show.legend = NA,
-                                inherit.aes = TRUE, ..., level = .95, cuminc = FALSE) {
+                                position = "identity", na.rm = FALSE,
+                                show.legend = NA, inherit.aes = TRUE, ...,
+                                level = .95, cuminc = FALSE) {
   layer(
     stat = StatKaplanMeierSE, data = data, mapping = mapping, geom = geom,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
@@ -303,12 +312,14 @@ stat_kaplanmeier_se <- function(mapping = NULL, data = NULL, geom = "ribbon",
 StatKaplanMeierSE <- ggplot2::ggproto(
   "StatKaplanMeierSE", Stat,
   compute_group = function(data, scales, level, cuminc) {
-    sf <- kpm_ci_stepfun(time = data$x, dv = data$y, cuminc = cuminc, width = level)
+    sf <- kpm_ci_stepfun(
+      time = data$x, dv = data$y, cuminc = cuminc, width = level
+    )
     times <- c(0, data$x)
     dat <- data.frame(
       x = times,
-      ymin = sf(times)[,1],
-      ymax = sf(times)[,2]
+      ymin = sf(times)[, 1],
+      ymax = sf(times)[, 2]
     )
     # explicitely define two records per time point
     dat <- explicit_step(
@@ -332,7 +343,6 @@ StatKaplanMeierSE <- ggplot2::ggproto(
     )
     ans[!is.na(ans$ymin) & !is.na(ans$ymax), , drop = FALSE]
   },
-
   required_aes = c("x", "y"),
   # y is replaced by ymin/ymax. Declared so that ggplot2 >= 3.4.0 does not
   # warn about it; older ggplot2 versions ignore this field.
@@ -350,8 +360,9 @@ StatKaplanMeierSE <- ggplot2::ggproto(
 #' @inheritParams stat_kaplanmeier
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_text
-#' @param xpos,ypos numeric values, the coordinates of the text. By default (NULL),
-#'  coordinates that corresponds toon the bottom left corner will be computed.
+#' @param xpos,ypos numeric values, the coordinates of the text. By default
+#'  (NULL), coordinates that corresponds toon the bottom left corner will be
+#'  computed.
 #' @export
 #'
 #' @examples
@@ -409,8 +420,9 @@ StatKaplanMeierSE <- ggplot2::ggproto(
 #'     geom = "label", color = "red", fill = "yellow"
 #'   )
 stat_kaplanmeier_pval <- function(mapping = NULL, data = NULL, geom = "text",
-                                  position = "identity", na.rm = FALSE, show.legend = NA,
-                                  inherit.aes = TRUE, ..., xpos = NULL, ypos = NULL) {
+                                  position = "identity", na.rm = FALSE,
+                                  show.legend = NA, inherit.aes = TRUE, ...,
+                                  xpos = NULL, ypos = NULL) {
   layer(
     stat = StatKaplanMeierPval, data = data, mapping = mapping, geom = geom,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
@@ -422,15 +434,13 @@ stat_kaplanmeier_pval <- function(mapping = NULL, data = NULL, geom = "text",
 #' @export
 StatKaplanMeierPval <- ggplot2::ggproto(
   "StatKaplanMeierPval", Stat,
-
   setup_data = function(data, params) {
     # Ensure the strata variable is a factor for reliable processing
-    if(is.character(data$strata)){
+    if (is.character(data$strata)) {
       data$strata <- as.factor(data$strata)
     }
     data
   },
-
   compute_panel = function(data, scales, xpos = NULL, ypos = NULL) {
     # `strata` is the grouping variable to compare. Not wrapped in
     # survival::strata(), which marks a stratification variable: since
@@ -440,12 +450,12 @@ StatKaplanMeierPval <- ggplot2::ggproto(
       data = data
     )
 
-    if(is.null(xpos)){
-      xpos <- min(data$x)+.2*(max(data$x)-min(data$x))
+    if (is.null(xpos)) {
+      xpos <- min(data$x) + .2 * (max(data$x) - min(data$x))
     }
 
-    if(is.null(ypos)){
-      ypos <- min(data$y)+.2*(max(data$y)-min(data$y))
+    if (is.null(ypos)) {
+      ypos <- min(data$y) + .2 * (max(data$y) - min(data$y))
     }
 
     pval <- pretty_pval(fit$pvalue)
@@ -456,7 +466,6 @@ StatKaplanMeierPval <- ggplot2::ggproto(
       label = pval
     )
   },
-
   required_aes = c("x", "y", "strata"),
   # strata is only used for the test. Declared so that ggplot2 >= 3.4.0 does
   # not warn about it; older versions ignore this field.
@@ -472,7 +481,8 @@ StatKaplanMeierPval <- ggplot2::ggproto(
 
 #' Simulation-based confidence interval on the survival function
 #'
-#' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of events. If `FALSE` (the default), the survival function.
+#' @param cuminc a logical. If `TRUE`, calculates the cumulative incidence of
+#'   events. If `FALSE` (the default), the survival function.
 #' @param level Level of confidence interval to use (0.90 by default)
 #'
 #' @inheritParams stat_kaplanmeier
@@ -506,54 +516,67 @@ StatKaplanMeierPval <- ggplot2::ggproto(
 #' # Display the cumulative incidence
 #' ggplot(dat, aes(x = TIME, y = DV)) +
 #'   stat_kaplanmeier_sim(
-#'     aes(iter = ITER), data = simdat,
-#'     cuminc = TRUE, fill = "grey60") +
+#'     aes(iter = ITER),
+#'     data = simdat,
+#'     cuminc = TRUE, fill = "grey60"
+#'   ) +
 #'   stat_kaplanmeier(cuminc = TRUE)
 #'
 #' # Change the level of the confidence interval
 #' ggplot(dat, aes(x = TIME, y = DV)) +
 #'   stat_kaplanmeier_sim(
-#'     aes(iter = ITER), data = simdat, fill = "grey60",
+#'     aes(iter = ITER),
+#'     data = simdat, fill = "grey60",
 #'     level = .50 # Very narrow CI...
-#'     ) +
+#'   ) +
 #'   stat_kaplanmeier()
 #'
 #' # Change the number of time points
 #' ggplot(dat, aes(x = TIME, y = DV)) +
 #'   stat_kaplanmeier_sim(
-#'     aes(iter = ITER), data = simdat, fill = "grey60",
+#'     aes(iter = ITER),
+#'     data = simdat, fill = "grey60",
 #'     n = 200 # Very high number
-#'     ) +
+#'   ) +
 #'   stat_kaplanmeier()
 #'
 #' # Change the range of time points
 #' ggplot(dat, aes(x = TIME, y = DV)) +
 #'   stat_kaplanmeier_sim(
-#'     aes(iter = ITER), data = simdat, fill = "grey60",
+#'     aes(iter = ITER),
+#'     data = simdat, fill = "grey60",
 #'     xlim = c(25, 80) # Display the CI in a small time range
-#'     ) +
+#'   ) +
 #'   stat_kaplanmeier()
 #'
 #' # Default geom is "ribbon", any compatible option can be used
 #' ggplot(dat, aes(x = TIME, y = DV)) +
 #'   stat_kaplanmeier_sim(
-#'     aes(iter = ITER), data = simdat,
-#'     linetype = 3, size = 5, color = "red", fill = "yellow") +
+#'     aes(iter = ITER),
+#'     data = simdat,
+#'     linetype = 3, size = 5, color = "red", fill = "yellow"
+#'   ) +
 #'   stat_kaplanmeier()
 #'
 #' # or change the geom
 #' ggplot(dat, aes(x = TIME, y = DV)) +
 #'   stat_kaplanmeier_sim(
-#'     aes(iter = ITER), data = simdat,
-#'     geom = "errorbar", color = "red") +
+#'     aes(iter = ITER),
+#'     data = simdat,
+#'     geom = "errorbar", color = "red"
+#'   ) +
 #'   stat_kaplanmeier()
 stat_kaplanmeier_sim <- function(mapping = NULL, data = NULL, geom = "ribbon",
-                                 position = "identity", na.rm = FALSE, show.legend = NA,
-                                 inherit.aes = TRUE, ..., cuminc = FALSE, n = 101, xlim = NULL, level = 0.9) {
+                                 position = "identity", na.rm = FALSE,
+                                 show.legend = NA, inherit.aes = TRUE, ...,
+                                 cuminc = FALSE, n = 101, xlim = NULL,
+                                 level = 0.9) {
   layer(
     stat = StatKaplanMeierSim, data = data, mapping = mapping, geom = geom,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(na.rm = na.rm, ..., cuminc = cuminc, n = n, xlim = xlim, level = level)
+    params = list(
+      na.rm = na.rm, ..., cuminc = cuminc, n = n, xlim = xlim, level = level
+    )
   )
 }
 
@@ -561,8 +584,9 @@ stat_kaplanmeier_sim <- function(mapping = NULL, data = NULL, geom = "ribbon",
 #' @export
 StatKaplanMeierSim <- ggplot2::ggproto(
   "StatKaplanMeierSim", Stat,
-  compute_group = function(data, scales, cuminc = FALSE, n = 101, xlim = NULL, level = 0.9) {
-    if(is.null(xlim)){
+  compute_group = function(data, scales, cuminc = FALSE, n = 101, xlim = NULL,
+                           level = 0.9) {
+    if (is.null(xlim)) {
       xlim <- c(0, max(data$x))
     }
     ans <- data %>%
@@ -585,7 +609,7 @@ StatKaplanMeierSim <- ggplot2::ggproto(
         .groups = "drop"
       )
 
-    if(cuminc){
+    if (cuminc) {
       ans$lci <- 1 - ans$lci
       ans$uci <- 1 - ans$uci
     }
@@ -597,7 +621,6 @@ StatKaplanMeierSim <- ggplot2::ggproto(
         ymax = uci
       )
   },
-
   required_aes = c("x", "y", "iter"),
   # iter and y are summarised into ymin/ymax. Declared so that
   # ggplot2 >= 3.4.0 does not warn about it; older versions ignore this field.
@@ -619,8 +642,9 @@ StatKaplanMeierSim <- ggplot2::ggproto(
 #' @inheritParams stat_kaplanmeier
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_text
-#' @param times time values when the number at risk is computed. The default (NULL)
-#' uses an internal algorithm that should match the breaks and limits of the x-axis.
+#' @param times time values when the number at risk is computed. The default
+#' (NULL) uses an internal algorithm that should match the breaks and limits of
+#' the x-axis.
 #'
 #' @export
 #' @examples
@@ -638,8 +662,9 @@ StatKaplanMeierSim <- ggplot2::ggproto(
 #' # Change the `times` when numbers are calculated
 #' ggplot(dat) +
 #'   stat_kaplanmeier_risktable(
-#'   aes(x = TIME, y = 1),
-#'   times = seq(0, 100, 10))
+#'     aes(x = TIME, y = 1),
+#'     times = seq(0, 100, 10)
+#'   )
 #'
 #' # `times` should match the breaks of the x-axis
 #' ggplot(dat) +
@@ -653,12 +678,14 @@ StatKaplanMeierSim <- ggplot2::ggproto(
 #' # or change the geom
 #' ggplot(dat, aes(x = TIME, y = 1)) +
 #'   stat_kaplanmeier_risktable(geom = "label", fill = "yellow")
-stat_kaplanmeier_risktable <- function(mapping = NULL, data = NULL, geom = "text",
-                                       position = "identity", na.rm = FALSE, show.legend = NA,
+stat_kaplanmeier_risktable <- function(mapping = NULL, data = NULL,
+                                       geom = "text", position = "identity",
+                                       na.rm = FALSE, show.legend = NA,
                                        inherit.aes = TRUE, ..., times = NULL) {
   layer(
-    stat = StatKaplanMeierRiskTable, data = data, mapping = mapping, geom = geom,
-    position = position, show.legend = show.legend, inherit.aes = inherit.aes,
+    stat = StatKaplanMeierRiskTable, data = data, mapping = mapping,
+    geom = geom, position = position, show.legend = show.legend,
+    inherit.aes = inherit.aes,
     params = list(na.rm = na.rm, ..., times = times)
   )
 }
@@ -668,24 +695,26 @@ stat_kaplanmeier_risktable <- function(mapping = NULL, data = NULL, geom = "text
 StatKaplanMeierRiskTable <- ggplot2::ggproto(
   "StatKaplanMeierRiskTable", Stat,
   compute_group = function(data, scales, times = NULL) {
-    if(is.null(times)){
+    if (is.null(times)) {
       scales$x$train(0) # force 0 as a limit
       breaks <- scales$x$get_breaks()
-      if(any(is.na(breaks))){
-        if(is.null(scales$x$limits)||any(is.na(scales$x$limits)))
+      if (any(is.na(breaks))) {
+        if (is.null(scales$x$limits) || any(is.na(scales$x$limits))) {
           extended_limits <- labeling::extended(
             dmin = scales$x$range$range[1],
             dmax = scales$x$range$range[2],
-            m = 2)
-        if(is.na(breaks[1])){
-          if(is.null(scales$x$limits)||is.na(scales$x$limits[1])){
+            m = 2
+          )
+        }
+        if (is.na(breaks[1])) {
+          if (is.null(scales$x$limits) || is.na(scales$x$limits[1])) {
             breaks[1] <- extended_limits[1]
           } else {
             breaks[1] <- scales$x$limits[1]
           }
         }
-        if(is.na(breaks[length(breaks)])){
-          if(is.null(scales$x$limits)||is.na(scales$x$limits[2])){
+        if (is.na(breaks[length(breaks)])) {
+          if (is.null(scales$x$limits) || is.na(scales$x$limits[2])) {
             breaks[length(breaks)] <- extended_limits[2]
           } else {
             breaks[length(breaks)] <- scales$x$limits[2]
@@ -713,9 +742,5 @@ StatKaplanMeierRiskTable <- ggplot2::ggproto(
         label = ATRISK
       )
   },
-
   required_aes = c("x", "y")
 )
-
-
-

@@ -73,7 +73,10 @@ createTTEStart(
 }
 # Example RTTE model with Weibull distribution, data from CSV,
 # replacing "TSFDY" with "TIME" in $INPUT
-mypath <- system.file("extdata", "DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv", package = "PMXtte")
+mypath <- system.file(
+  "extdata", "DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv",
+  package = "PMXtte"
+)
 \dontrun{
 createTTEStart(
   outFile = "rtte_mod.mod",

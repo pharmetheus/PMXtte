@@ -42,3 +42,4 @@ rsconnect/
 .Rproj.user
 inst/doc
 PMXtte.Rproj
+tests/testthat/Rplots.pdf

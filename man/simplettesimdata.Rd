@@ -15,7 +15,8 @@ time of censoring in the "observed" data, whichever applied first.
 \describe{
 \item{ITER}{a numeric, from 0 to 100}
 \item{ID}{a numeric, the subject identifier (from 0 to 50)}
-\item{TIME}{a numeric, the time of the observation (from 0 to 100, rounded to 2 digits)}
+\item{TIME}{a numeric, the time of the observation (from 0 to 100,
+rounded to 2 digits)}
 \item{DV}{a numeric, the dependent variable, 0 for censoring, 1 for event}
 \item{SEXF}{a factor, with two levels: "Male" and "Female"}
 \item{AUCQF}{a factor, with three levels: "1st", "2nd" and "3rd"}

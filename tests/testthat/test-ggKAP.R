@@ -21,8 +21,10 @@ test_that("checks works", {
     "Possible classes for \"fac\" are: integer, numeric"
   )
   expect_error(
-    check_ggKAP_input(data = da, time_var = "dou", dv_var = "dou",
-                      color_var = "dou"),
+    check_ggKAP_input(
+      data = da, time_var = "dou", dv_var = "dou",
+      color_var = "dou"
+    ),
     "Possible classes for \"dou\" are: logical, character, factor"
   )
 
@@ -30,12 +32,16 @@ test_that("checks works", {
     check_ggKAP_input(data = dat, time_var = "TIME", dv_var = "DV")
   )
   expect_no_error(
-    check_ggKAP_input(data = dat, time_var = "TIME", dv_var = "DV",
-                      color_var = "SEXF")
+    check_ggKAP_input(
+      data = dat, time_var = "TIME", dv_var = "DV",
+      color_var = "SEXF"
+    )
   )
   expect_error(
-    check_ggKAP_input(data = dat, time_var = "TIME", dv_var = "DV",
-                      color_var = "DV"),
+    check_ggKAP_input(
+      data = dat, time_var = "TIME", dv_var = "DV",
+      color_var = "DV"
+    ),
     "Possible classes for \"DV\" are: logical, character, factor"
   )
 
@@ -50,21 +56,24 @@ test_that("checks works", {
 
 test_that("Definition of x-breaks works", {
   expect_no_warning(ggKAP(dat))
-  expect_no_warning(ggKAP(dat, scale_x_breaks = c(0,50,100)))
+  expect_no_warning(ggKAP(dat, scale_x_breaks = c(0, 50, 100)))
   expect_no_warning(ggKAP(dat, scale_x_break_by = 20))
-  expect_warning(ggKAP(dat, scale_x_breaks = c(0,50,100), scale_x_break_by = 20), regexp = "\\`scale_x_break_by\\` is ignored, breaks of the x-axis being defined in \\`scale_x_breaks\\`")
+  expect_warning(
+    ggKAP(dat, scale_x_breaks = c(0, 50, 100), scale_x_break_by = 20),
+    regexp = paste0(
+      "\\`scale_x_break_by\\` is ignored, ",
+      "breaks of the x-axis being defined in \\`scale_x_breaks\\`"
+    )
+  )
 })
 
 test_that("ggKAParrange() works", {
   dat <- PMXtte::simplettedata
 
-  # This does not pass because grid.arrange() gives unique names
-  # that cannot be controled by the seed.
-  # We can at least do a visual inspection
-  # expect_equal(
-  #   ggKAP(dat, color_var = "SEXF"),
-  #   ggKAParrange(ggKAP(dat, color_var = "SEXF", arrange = FALSE))
-  # )
+  # Comparing ggKAP(dat, color_var = "SEXF") with ggKAParrange() applied to
+  # the same plots built with arrange = FALSE does not pass, because
+  # grid.arrange() gives unique names that cannot be controled by the seed.
+  # We can at least do a visual inspection.
 
   plotlist <- ggKAP(dat, color_var = "SEXF", arrange = FALSE)
 
@@ -79,15 +88,13 @@ test_that("ggKAParrange() works", {
     ggplot2::theme(
       text = ggplot2::element_text(size = 20),
       axis.text.x = ggplot2::element_text(angle = 90, hjust = 1)
-      )
+    )
   expect_s3_class(plotlist$fig, "ggplot")
 
   # Re-arrange them with ggKAParrange:
   ans <- ggKAParrange(plotlist)
   expect_s3_class(plotlist$fig, "ggplot")
 
-  ggKAParrange(plotlist, figtable = c(1,2))
+  ggKAParrange(plotlist, figtable = c(1, 2))
   expect_s3_class(plotlist$fig, "ggplot")
-
 })
-

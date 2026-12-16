@@ -7,9 +7,14 @@
 ggKAParrange(x, legends, figtable, overall)
 }
 \arguments{
-\item{x}{a named list, returned by \code{ggKAP(arrange = FALSE)}. See Details for the expected names.}
+\item{x}{a named list, returned by \code{ggKAP(arrange = FALSE)}. See Details for
+the expected names.}
 
-\item{legends, figtable, overall}{relative heights (1) between the legends (default is 1 and 1, same height), (2) between the Kaplan-Meier figure and the risk table (default is 2 and 1, i.e. figure twice higher than table) and (3) overall (default is 1 and 8, combined legends takes 1/9 of heights, combined figure and tables takes 8/9 of heights)}
+\item{legends, figtable, overall}{relative heights (1) between the legends
+(default is 1 and 1, same height), (2) between the Kaplan-Meier figure and
+the risk table (default is 2 and 1, i.e. figure twice higher than table)
+and (3) overall (default is 1 and 8, combined legends takes 1/9 of
+heights, combined figure and tables takes 8/9 of heights)}
 }
 \value{
 a ggplot object
@@ -18,7 +23,8 @@ a ggplot object
 Arrange ggKAP() results on a single plot
 }
 \details{
-Expected names are: \code{leg_col} (legends of the categories of the coloring variable),
+Expected names are: \code{leg_col} (legends of the categories of the coloring
+variable),
 \code{leg_kpm} (legends of the different objects on the Kaplan-Meier figure),
 \code{fig} (ggplot object for the Kaplan-Meier figure),
 and \code{risktab} (ggplot object for the risk table).
@@ -36,9 +42,9 @@ plotlist$fig <- plotlist$fig +
   theme(
     text = element_text(size = 20),
     axis.text.x = element_text(angle = 90, hjust = 1)
-    )
+  )
 
 # Re-arrange them with ggKAParrange:
 ggKAParrange(plotlist)
-ggKAParrange(plotlist, figtable = c(1,2))
+ggKAParrange(plotlist, figtable = c(1, 2))
 }

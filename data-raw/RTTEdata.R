@@ -3,8 +3,8 @@
 ## Repeated time-to-event data simulated from a Weibull hazard (time in weeks)
 ## with inter-individual variability, a dose effect (Emax), a sex effect and a
 ## body weight effect:
-##   h(t) = LAMBDA * SHAPE * t^(SHAPE-1) * exp(ETA)
-##          * (1 - EMAX*DOSE/(ED50+DOSE)) * exp(BSEX*FEMALE) * exp(BWT*(WT-70))
+##   hazard is h(t) = LAMBDA * SHAPE * t^(SHAPE-1) * exp(ETA)
+##     * (1 - EMAX*DOSE/(ED50+DOSE)) * exp(BSEX*FEMALE) * exp(BWT*(WT-70))
 ## Events are drawn as in NONMEM: a uniform random number RAND is drawn, and
 ## the next event happens when the survival since the previous event drops
 ## below RAND.

@@ -5,7 +5,7 @@ simplettesimdata <- tidyr::expand_grid(
   ID = unique(simplettedata$ID)
 ) %>%
   dplyr::mutate(
-    TIME = round((100+15)*runif(dplyr::n()), 2),
+    TIME = round((100 + 15) * runif(dplyr::n()), 2),
     DV = 1
   ) %>%
   dplyr::left_join(

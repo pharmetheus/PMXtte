@@ -50,11 +50,13 @@ NONMEM simulation file to be written to disk. If \code{NULL}, no file is
 written, and instead, the modified model code is returned as a character
 vector. Default is \verb{<modFile>vpc.mod}.}
 
-\item{simTabFile}{Character string specifying the filename for the simulation
-output file (the simulated events). Default: \verb{vpctab<modFile_without_extension>}.}
+\item{simTabFile}{Character string specifying the filename for the
+simulation output file (the simulated events). Default:
+\verb{vpctab<modFile_without_extension>}.}
 
 \item{rtte}{Logical, indicating whether to perform repeated time-to-event
-simulations (\code{TRUE}) or standard time-to-event simulations (\code{FALSE}, default).}
+simulations (\code{TRUE}) or standard time-to-event simulations (\code{FALSE},
+default).}
 
 \item{mTimeResolution}{Numeric value specifying the minimum resolution in the
 event time. Default \code{0.1} time units.}
@@ -67,25 +69,30 @@ the \code{simTabFile} and for \code{MTIME} update.}
 update \code{MTIME}. Default \code{"TEMP"}.}
 
 \item{idVar}{Character string specifying the name of the ID column.
-Default \code{"ID"}. Used for outputting the individual ID header in the \code{simTabFile}.}
+Default \code{"ID"}. Used for outputting the individual ID header in the
+\code{simTabFile}.}
 
 \item{dvVar}{Character string specifying the name of the DV column.
 Default \code{"DV"}. Used for outputting the header in the \code{simTabFile}.}
 
 \item{rtteVar}{Character string specifying the name of the RTTE variable.
-Default \code{"RTTE"}. To be used in the code and in the header for the \code{simTabFile}.}
+Default \code{"RTTE"}. To be used in the code and in the header for the
+\code{simTabFile}.}
 
-\item{iCountVar}{Character string specifying the name of the Individual counter.
-Default \code{"ICOUNT"}. To be used as header in the \code{simTabFile}.}
+\item{iCountVar}{Character string specifying the name of the Individual
+counter. Default \code{"ICOUNT"}. To be used as header in the \code{simTabFile}.}
 
-\item{iterVar}{Character string specifying the name of the simulation iteration
-counter. Default \code{"ITER"}. To be used in the code and header in the \code{simTabFile}.}
+\item{iterVar}{Character string specifying the name of the simulation
+iteration counter. Default \code{"ITER"}. To be used in the code and header in
+the \code{simTabFile}.}
 
 \item{tmpDvVar}{Character string specifying a temporary variable name.
-Default \code{"TDV"}. To be used to store the DV value for output, also used as \verb{<TDV>X} in the code.}
+Default \code{"TDV"}. To be used to store the DV value for output, also used as
+\verb{<TDV>X} in the code.}
 
-\item{timepVar}{Character string specifying the "previous event time" variable
-name in the case of repeated time-to-event simulations. Default \code{"TIMEP"}.
+\item{timepVar}{Character string specifying the "previous event time"
+variable name in the case of repeated time-to-event simulations. Default
+\code{"TIMEP"}.
 To be searched in the \verb{$DES} and replaced by \code{COM(1)}.}
 
 \item{baselineCovs}{Character vector of strings for all baseline covariates
@@ -124,11 +131,12 @@ should be removed from the code. Default \code{TRUE}.}
 \item{seed}{Integer specifying the R seed to be used to generate the NONMEM
 seeds. Default \code{1234}.}
 
-\item{nSubs}{Integer specifying the number of simulation iterations (subproblems)
-to be used.}
+\item{nSubs}{Integer specifying the number of simulation iterations
+(subproblems) to be used.}
 
 \item{hzdCompartment}{Character string specifying the NONMEM expression for
-the hazard compartment, representing the cumulative hazard. Default \code{"A(1)"}.}
+the hazard compartment, representing the cumulative hazard. Default
+\code{"A(1)"}.}
 
 \item{surVar}{Character string specifying the survival variable name to use
 in the NONMEM code. Default \code{"SUR"}.}
@@ -137,7 +145,8 @@ in the NONMEM code. Default \code{"SUR"}.}
 use in the NONMEM code in \verb{$ERROR}. Default \code{"SURX"}.}
 
 \item{fortranOutputFormat}{Character string specifying the FORTRAN output
-format for the \code{simTabFile}. Default Scientific notation with 7 decimals \code{"E13.7"}.}
+format for the \code{simTabFile}. Default Scientific notation with 7 decimals
+\code{"E13.7"}.}
 
 \item{updateInits}{Logical, indicating whether the simulation parameters
 should be updated to the final estimates of the estimation. Assumes that a
@@ -160,7 +169,8 @@ original \verb{$ERROR} block. Default \code{TRUE}.}
 \value{
 If \code{outFile} is specified, the function writes the NONMEM control
 stream to the specified file and returns \code{NULL} invisibly. If \code{outFile} is
-\code{NULL}, the function returns the NONMEM control stream as a character vector.
+\code{NULL}, the function returns the NONMEM control stream as a character
+vector.
 }
 \description{
 This function generates a NONMEM control stream file for
@@ -176,17 +186,23 @@ modifies (adding and revising) the model file to enable simulations and
 output simulated event times and covariates. Default is to change to
 subroutine ADVAN6 in the simulations since other subroutines have been
 shown not to work adequately for this purpose. Ensure to use the option
-endTimeVar to define COM(4) correctly (endTimeVar = "ENDTIME" is the default),
-since NONMEM will not complain if a variable not available in $INPUT is used.
+endTimeVar to define COM(4) correctly (endTimeVar = "ENDTIME" is the
+default), since NONMEM will not complain if a variable not available in
+$INPUT is used.
 
 Note also that the created model file may need some further manual editing,
-eg, in the $DATA section with respect to IGNORE statements; scrutinize your code.
+eg, in the $DATA section with respect to IGNORE statements; scrutinize your
+code.
 }
 \examples{
-# Example usage: RTTE with time-varying DOSEN covariate in output, not updating initial estimates
+# Example usage: RTTE with time-varying DOSEN covariate in output, not
+# updating initial estimates
 # File path to a ".mod" object (embedded in the package as an example)
 mypath <- system.file("extdata", "rtte_mod.mod", package = "PMXtte")
-createTTESim(modFile = mypath, rtte = TRUE, timeVaryingCovs = "DOSEN", updateInits = FALSE)
+createTTESim(
+  modFile = mypath, rtte = TRUE, timeVaryingCovs = "DOSEN",
+  updateInits = FALSE
+)
 
 # Example usage: TTE with no covariates in output
 mypath <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")

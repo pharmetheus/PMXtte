@@ -33,10 +33,15 @@ jobs:
           r-version: ${{ matrix.r-version }}
           use-public-rspm: true
 
-      - name: Install lintr
+      # The package itself is installed so that lintr's object_usage_linter
+      # can resolve its imports and internal functions.
+      - name: Install lintr and package
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          packages: 'lintr@3.0.2'
+          packages: |
+            local::.
+            lintr@3.0.2
+          dependencies: '"hard"'
           install-pandoc: false
           install-quarto: false
 

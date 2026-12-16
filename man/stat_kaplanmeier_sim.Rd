@@ -20,10 +20,10 @@ stat_kaplanmeier_sim(
 )
 }
 \arguments{
-\item{mapping}{Set of aesthetic mappings created by \code{\link[ggplot2:aes]{aes()}}. If specified and
-\code{inherit.aes = TRUE} (the default), it is combined with the default mapping
-at the top level of the plot. You must supply \code{mapping} if there is no plot
-mapping.}
+\item{mapping}{Set of aesthetic mappings created by \code{\link[ggplot2:aes]{aes()}} or
+\code{\link[ggplot2:aes_]{aes_()}}. If specified and \code{inherit.aes = TRUE} (the
+default), it is combined with the default mapping at the top level of the
+plot. You must supply \code{mapping} if there is no plot mapping.}
 
 \item{data}{The data to be displayed in this layer. There are three
 options:
@@ -57,46 +57,22 @@ a warning. If \code{TRUE}, missing values are silently removed.}
 \code{NA}, the default, includes if any aesthetics are mapped.
 \code{FALSE} never includes, and \code{TRUE} always includes.
 It can also be a named logical vector to finely select the aesthetics to
-display. To include legend keys for all levels, even
-when no data exists, use \code{TRUE}.  If \code{NA}, all levels are shown in legend,
-but unobserved levels are omitted.}
+display.}
 
 \item{inherit.aes}{If \code{FALSE}, overrides the default aesthetics, rather
 than combining with them.}
 
-\item{...}{Other arguments passed on to \code{\link[ggplot2:layer]{layer()}}'s \code{params} argument. These
-arguments broadly fall into one of 4 categories below. Notably, further
-arguments to the \code{position} argument, or aesthetics that are required
-can \emph{not} be passed through \code{...}. Unknown arguments that are not part
-of the 4 categories below are ignored.
-\itemize{
-\item Static aesthetics that are not mapped to a scale, but are at a fixed
-value and apply to the layer as a whole. For example, \code{colour = "red"}
-or \code{linewidth = 3}. The geom's documentation has an \strong{Aesthetics}
-section that lists the available options. The 'required' aesthetics
-cannot be passed on to the \code{params}. Please note that while passing
-unmapped aesthetics as vectors is technically possible, the order and
-required length is not guaranteed to be parallel to the input data.
-\item When constructing a layer using
-a \verb{stat_*()} function, the \code{...} argument can be used to pass on
-parameters to the \code{geom} part of the layer. An example of this is
-\code{stat_density(geom = "area", outline.type = "both")}. The geom's
-documentation lists which parameters it can accept.
-\item Inversely, when constructing a layer using a
-\verb{geom_*()} function, the \code{...} argument can be used to pass on parameters
-to the \code{stat} part of the layer. An example of this is
-\code{geom_area(stat = "density", adjust = 0.5)}. The stat's documentation
-lists which parameters it can accept.
-\item The \code{key_glyph} argument of \code{\link[ggplot2:layer]{layer()}} may also be passed on through
-\code{...}. This can be one of the functions described as
-\link[ggplot2:draw_key]{key glyphs}, to change the display of the layer in the legend.
-}}
+\item{...}{Other arguments passed on to \code{\link[ggplot2:layer]{layer()}}. These are
+often aesthetics, used to set an aesthetic to a fixed value, like
+\code{colour = "red"} or \code{size = 3}. They may also be parameters
+to the paired geom/stat.}
 
-\item{cuminc}{a logical. If \code{TRUE}, calculates the cumulative incidence of events. If \code{FALSE} (the default), the survival function.}
+\item{cuminc}{a logical. If \code{TRUE}, calculates the cumulative incidence of
+events. If \code{FALSE} (the default), the survival function.}
 
 \item{n}{Number of points at which to evaluate smoother.}
 
-\item{xlim}{Optionally, specify the range of the function.}
+\item{xlim}{Optionally, restrict the range of the function to this range.}
 
 \item{level}{Level of confidence interval to use (0.90 by default)}
 }
@@ -126,45 +102,54 @@ ggplot(dat, aes(x = TIME, y = DV, col = AUCQF, fill = AUCQF)) +
 # Display the cumulative incidence
 ggplot(dat, aes(x = TIME, y = DV)) +
   stat_kaplanmeier_sim(
-    aes(iter = ITER), data = simdat,
-    cuminc = TRUE, fill = "grey60") +
+    aes(iter = ITER),
+    data = simdat,
+    cuminc = TRUE, fill = "grey60"
+  ) +
   stat_kaplanmeier(cuminc = TRUE)
 
 # Change the level of the confidence interval
 ggplot(dat, aes(x = TIME, y = DV)) +
   stat_kaplanmeier_sim(
-    aes(iter = ITER), data = simdat, fill = "grey60",
+    aes(iter = ITER),
+    data = simdat, fill = "grey60",
     level = .50 # Very narrow CI...
-    ) +
+  ) +
   stat_kaplanmeier()
 
 # Change the number of time points
 ggplot(dat, aes(x = TIME, y = DV)) +
   stat_kaplanmeier_sim(
-    aes(iter = ITER), data = simdat, fill = "grey60",
+    aes(iter = ITER),
+    data = simdat, fill = "grey60",
     n = 200 # Very high number
-    ) +
+  ) +
   stat_kaplanmeier()
 
 # Change the range of time points
 ggplot(dat, aes(x = TIME, y = DV)) +
   stat_kaplanmeier_sim(
-    aes(iter = ITER), data = simdat, fill = "grey60",
+    aes(iter = ITER),
+    data = simdat, fill = "grey60",
     xlim = c(25, 80) # Display the CI in a small time range
-    ) +
+  ) +
   stat_kaplanmeier()
 
 # Default geom is "ribbon", any compatible option can be used
 ggplot(dat, aes(x = TIME, y = DV)) +
   stat_kaplanmeier_sim(
-    aes(iter = ITER), data = simdat,
-    linetype = 3, size = 5, color = "red", fill = "yellow") +
+    aes(iter = ITER),
+    data = simdat,
+    linetype = 3, size = 5, color = "red", fill = "yellow"
+  ) +
   stat_kaplanmeier()
 
 # or change the geom
 ggplot(dat, aes(x = TIME, y = DV)) +
   stat_kaplanmeier_sim(
-    aes(iter = ITER), data = simdat,
-    geom = "errorbar", color = "red") +
+    aes(iter = ITER),
+    data = simdat,
+    geom = "errorbar", color = "red"
+  ) +
   stat_kaplanmeier()
 }

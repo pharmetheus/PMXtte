@@ -15,30 +15,52 @@ filter_xth_event(
 )
 }
 \arguments{
-\item{x}{a dataset, with only observations regarding time to event data. It often means data filtered with \code{EVID==0} and with a unique "TYPE" value.}
+\item{x}{a dataset, with only observations regarding time to event data. It
+often means data filtered with \code{EVID==0} and with a unique "TYPE" value.}
 
-\item{event}{a integer, one or multiple values, informs if the time to 1st, 2nd, 3rd event (etc...) should be returned. Default is 1 (time to first event data).}
+\item{event}{a integer, one or multiple values, informs if the time to 1st,
+2nd, 3rd event (etc...) should be returned. Default is 1 (time to first
+event data).}
 
-\item{time_since_last_event}{a character, the name of the column to create that will inform the time since the last event. If \code{NULL}, no column will be created.}
+\item{time_since_last_event}{a character, the name of the column to create
+that will inform the time since the last event. If \code{NULL}, no column will
+be created.}
 
-\item{time_col}{a character, the name of the time column used to calculate the time since last event. Ignored if \code{time_since_last_event=NULL} or if \code{event=1}.}
+\item{time_col}{a character, the name of the time column used to calculate
+the time since last event. Ignored if \code{time_since_last_event=NULL} or if
+\code{event=1}.}
 
 \item{id_col}{a character, the name of the column to identify a subject.}
 
-\item{iter_col}{a character, the name of the column to identify replicates of the data set. Useful to apply on simulated (VPC) data.}
+\item{iter_col}{a character, the name of the column to identify replicates
+of the data set. Useful to apply on simulated (VPC) data.}
 
-\item{rtte_col}{a character, the name of the column that will inform the event number (time to 1st, 2nd, 3rd). If missing, will be created from \code{id_col} and \code{iter_col}.}
+\item{rtte_col}{a character, the name of the column that will inform the
+event number (time to 1st, 2nd, 3rd). If missing, will be created from
+\code{id_col} and \code{iter_col}.}
 }
 \value{
-a dataset, filtered for the analysis of (a) particular event number(s) (time to 1st event, time to 2nd event, etc...). If missing, \code{RTTE} and \code{TLSE} (the default) will be created.
+a dataset, filtered for the analysis of (a) particular event
+number(s) (time to 1st event, time to 2nd event, etc...). If missing,
+\code{RTTE} and \code{TLSE} (the default) will be created.
 }
 \description{
-Filter a repeated time to event dataset into a time to 1st event, time to 2nd event (etc...) dataset. Particularly useful for summary statistics, Kaplan-Meier plots or Visual Predictive checks of time to second (and more) event data. This function preserves the data.frame/tibble attributes and potential grouping.
+Filter a repeated time to event dataset into a time to 1st
+event, time to 2nd event (etc...) dataset. Particularly useful for summary
+statistics, Kaplan-Meier plots or Visual Predictive checks of time to
+second (and more) event data. This function preserves the
+data.frame/tibble attributes and potential grouping.
 }
 \examples{
 library(magrittr)
 # Read data
-rttedata <- readr::read_csv(system.file('extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv', package= 'PMXtte'), show_col_types = FALSE)
+rttedata <- readr::read_csv(
+  system.file(
+    "extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv",
+    package = "PMXtte"
+  ),
+  show_col_types = FALSE
+)
 # Filter observations
 rttedata <- dplyr::filter(rttedata, EVID == 0, TYPE == 2)
 
@@ -57,8 +79,9 @@ rttedata \%>\%
   ) \%>\%
   ggKAP( # KPM plot of time to second event data
     facet_var = "RTTEF",
-    time_var = "TSLE", #x-axis: time since Last event (not first dose)
-    label_x = "Time since first (1) or last (2-3) event (weeks)", # in week because `time_col="TSFDW"`
+    time_var = "TSLE", # x-axis: time since Last event (not first dose)
+    # in week because `time_col="TSFDW"`
+    label_x = "Time since first (1) or last (2-3) event (weeks)",
     show_pval = FALSE, show_median = FALSE, show_se = FALSE
   )
 

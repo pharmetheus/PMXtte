@@ -18,11 +18,12 @@ PhRame_makeSummaryTable(
   nIdColNm = "\\\\textbf{nID\\\\textsuperscript{a}}",
   nObsColNm = "\\\\textbf{nObs\\\\textsuperscript{b}}",
   avnObsColNm = "\\\\textbf{nObs/nID\\\\textsuperscript{c}}",
-  caption =
-    "PK analysis data set: Number of subjects with observations and number of observations",
+  caption = paste0("PK analysis data set: Number of ", "subjects with observations and ",
+    "number of observations"),
   label = "tab:anaSummary",
-  footnote =
-    "\\\\textsuperscript{a}Number of subjects\\\\newline\\\\textsuperscript{b}Number of observations\\\\newline\\\\textsuperscript{c}Average number of observations per subject",
+  footnote = paste0("\\\\textsuperscript{a}Number of subjects",
+    "\\\\newline\\\\textsuperscript{b}", "Number of observations\\\\newline",
+    "\\\\textsuperscript{c}Average number of ", "observations per subject"),
   footnoteSize = "footnotesize",
   textSize = "small",
   here = TRUE,

@@ -19,7 +19,10 @@ knitr::opts_chunk$set(
   message = FALSE,
   fig.width = 8,
   fig.height = 6,
-  dev = if (requireNamespace("ragg", quietly = TRUE)) "ragg_png" else "png"
+  dev = "png",
+  # cairo draws Unicode labels (e.g. alpha, S-hat) that the default Windows
+  # png() device shows as empty boxes
+  dev.args = if (capabilities("cairo")) list(type = "cairo")
 )
 ```
 
@@ -109,9 +112,9 @@ Labels follow R's [plotmath](https://stat.ethz.ch/R-manual/R-devel/library/grDev
 ```{r math-titles}
 ggKAP(
   tte,
-  label_x = expression(Time~since~1^st~dose~(weeks)),
-  label_y_fig = expression(hat(S)(t)~'(%)'),
-  title_risktable = expression(N[at~risk])
+  label_x = expression(Time ~ since ~ 1^st ~ dose ~ (weeks)),
+  label_y_fig = expression(hat(S)(t) ~ "(%)"),
+  title_risktable = expression(N[at ~ risk])
 )
 ```
 
@@ -164,7 +167,7 @@ ggKAP(tte, color_var = "TRTF2", scale_color_labels = scales::label_parse())
 
 ```{r math-bquote}
 n <- length(unique(tte$ID))
-ggKAP(tte, label_x = bquote(Time~(weeks)*','~N==.(n)))
+ggKAP(tte, label_x = bquote(Time ~ (weeks) * "," ~ N == .(n)))
 ```
 
 **`legend_label_*` take text only.** Use Unicode characters there. Write them as `\u` escapes (`"\u03b1"` for α), so that the code does not depend on the encoding of the script, on Windows, macOS or Linux:
@@ -172,8 +175,8 @@ ggKAP(tte, label_x = bquote(Time~(weeks)*','~N==.(n)))
 ```{r math-unicode}
 ggKAP(
   tte,
-  legend_label_kpm = "Observed \u015c(t)",   # Ŝ(t)
-  legend_label_se = "95% CI, \u03b1 = 0.05"  # α
+  legend_label_kpm = "Observed \u015c(t)", # Ŝ(t)
+  legend_label_se = "95% CI, \u03b1 = 0.05" # α
 )
 ```
 
@@ -237,7 +240,7 @@ ggKAP(
   tte,
   label_x = "Time (weeks)",
   scale_x_break_by = 4, # breaks every 4 weeks, for the axis and the risk table
-  xlim = c(0, 24),      # zoom, the data are not dropped
+  xlim = c(0, 24), # zoom, the data are not dropped
   ylim = c(0.4, 1)
 )
 ```

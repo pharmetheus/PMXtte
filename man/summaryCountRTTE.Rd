@@ -23,8 +23,10 @@ summaryCountRTTE(
   nEventColNm = NULL,
   caption = NULL,
   label = "tab:anaSummary",
-  footnote =
-    "\\\\textsuperscript{a}Total number of subjects. \\\\textsuperscript{b}Total number of events.\\\\newline\\\\textsuperscript{c}Number of subjects with the indicated cumulative number of events.",
+  footnote = paste0("\\\\textsuperscript{a}Total number of ",
+    "subjects. \\\\textsuperscript{b}Total ", "number of events.\\\\newline",
+    "\\\\textsuperscript{c}Number of subjects with ",
+    "the indicated cumulative number of events."),
   footnoteSize = "footnotesize",
   textSize = "small",
   here = TRUE,
@@ -56,7 +58,8 @@ acceptable to this argument.}
 
 \item{myDV}{is the name of the DV column, default is \strong{"DV"}}
 
-\item{myEVCOUNT}{is the name of the EVCOUNT column, default is \strong{"EVCOUNT"}}
+\item{myEVCOUNT}{is the name of the EVCOUNT column, default is
+\strong{"EVCOUNT"}}
 
 \item{outerLevel}{is the outer level (1st level) of stratification variable,
 eg. "STUDYIDN"}
@@ -72,27 +75,28 @@ stratification variable, eg. "Treatment"}
 
 \item{digits}{is the number of significant digits}
 
-\item{lumpCount}{is the maximum number of event to display, e.g. if \code{lumpcount=3},
-the category "3 or more" will be display. Applies to the Latex table and,
-with \code{asList = TRUE}, to each table of the list.
+\item{lumpCount}{is the maximum number of event to display, e.g. if
+\code{lumpcount=3}, the category "3 or more" will be display. Applies to the
+Latex table and, with \code{asList = TRUE}, to each table of the list.
 Default is \strong{Inf} (no lumping)}
 
 \item{dropCount0}{is a logical, should categories with zero event be dropped.
-Applies to the Latex table and, with \code{asList = TRUE}, to each table of the list.
+Applies to the Latex table and, with \code{asList = TRUE}, to each table of the
+list.
 Default is \strong{FALSE} (don't drop)}
 
 \item{nIdColNm}{is the character string to be printed as the column name
 with the number of subjects}
 
-\item{nEventTotColNm}{is the character string to be printed as the column name
-with the total number of event}
+\item{nEventTotColNm}{is the character string to be printed as the column
+name with the total number of event}
 
 \item{nEventColNm}{is the character string to be printed as the column names
 with the number of subjects with this number of events. Default is \code{NULL},
 because this is dynamically generated depending on the data.}
 
-\item{caption}{is the table caption. Assign \strong{NULL} (the default) to this argument
-produce table without caption.}
+\item{caption}{is the table caption. Assign \strong{NULL} (the default) to
+this argument produce table without caption.}
 
 \item{label}{is the label for the table used for cross-reference, default is
 \strong{"tab:anaSummary"}}
@@ -147,36 +151,50 @@ By default, the table at Latex format. Alternatively, if
 \code{asList = TRUE}, a list of data.frame tables.
 }
 \description{
-Derive a single data summary table with up to 2 levels of stratification, counting the number of events in each group.
-It is similar to \code{PhRame_makeSummaryTable()}, the same arguments should apply the same to both functions. There is a possibility to
-lump counts of event (e.g., if \code{lumpCount = 3}, a column "3 or more" will be shown). It is possible to remove
+Derive a single data summary table with up to 2 levels of
+stratification, counting the number of events in each group.
+It is similar to \code{PhRame_makeSummaryTable()}, the same arguments should
+apply the same to both functions. There is a possibility to
+lump counts of event (e.g., if \code{lumpCount = 3}, a column "3 or more" will
+be shown). It is possible to remove
 counts if there are no events with \code{dropCount0 = TRUE}.
 }
 \examples{
-rttedata <- readr::read_csv(system.file('extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv', package= 'PMXtte'), show_col_types = FALSE)
+rttedata <- readr::read_csv(
+  system.file(
+    "extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv",
+    package = "PMXtte"
+  ),
+  show_col_types = FALSE
+)
 rttedata <- dplyr::filter(rttedata, EVID == 0, TYPE == 2)
-rttedata$TRTF <- factor(paste(rttedata$TRTN, "mg"), levels = paste(sort(unique(rttedata$TRTN)), "mg"))
+rttedata$TRTF <- factor(
+  paste(rttedata$TRTN, "mg"),
+  levels = paste(sort(unique(rttedata$TRTN)), "mg")
+)
 
 # create summary as a list
 summaryCountRTTE(rttedata,
-                    outerLevel   ="STUDYIDN" ,
-                    outerLabel   = "Study",
-                    innerLevel   = "TRTF",
-                    innerLabel   = "Treatment",
-                    asList = TRUE)
+  outerLevel = "STUDYIDN",
+  outerLabel = "Study",
+  innerLevel = "TRTF",
+  innerLabel = "Treatment",
+  asList = TRUE
+)
 
 
 # output as latex table
 summaryCountRTTE(rttedata,
-                    outerLevel   ="STUDYIDN" ,
-                    outerLabel   = "Study",
-                    innerLevel   = "TRTF",
-                    innerLabel   = "Treatment")
+  outerLevel = "STUDYIDN",
+  outerLabel = "Study",
+  innerLevel = "TRTF",
+  innerLabel = "Treatment"
+)
 summaryCountRTTE(rttedata,
-                    outerLevel   ="STUDYIDN" ,
-                    outerLabel   = "Study",
-                    innerLevel   = "TRTF",
-                    innerLabel   = "Treatment",
-                    lumpCount    = 3
-                    )
+  outerLevel = "STUDYIDN",
+  outerLabel = "Study",
+  innerLevel = "TRTF",
+  innerLabel = "Treatment",
+  lumpCount = 3
+)
 }
