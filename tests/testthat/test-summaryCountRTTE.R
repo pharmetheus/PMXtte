@@ -1,43 +1,41 @@
-rttedata <- readr::read_csv(
-  system.file(
-    "extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv",
-    package = "PMXtte"
-  ),
-  show_col_types = FALSE
-)
-rttedata <- dplyr::filter(rttedata, EVID == 0, TYPE == 2)
+rttedata <- RTTEdata
+
 test_that("summaryCountRTTE() works", {
   ans <- summaryCountRTTE(rttedata,
-    outerLevel = "DOSEN",
-    outerLabel = "Dose",
-    innerLevel = "STUDYIDN",
-    innerLabel = "Study",
+    outerLevel = "TRTF",
+    outerLabel = "Treatment",
+    innerLevel = "SEXF",
+    innerLabel = "Sex",
     asList = TRUE
   )
 
   expect_type(ans, "list")
   expect_length(ans, 3)
   expect_named(ans[[1]], c(
-    as.character(0:6), "subjects", "nEventTot", "stratlvl", "DOSEN",
-    "STUDYIDN"
+    as.character(0:8), "subjects", "nEventTot", "stratlvl", "TRTF", "SEXF"
   ))
+
+  # Number of subjects with 0 and 1 event per treatment
+  expect_equal(ans[[2]][["0"]], c(9, 17, 28))
+  expect_equal(ans[[2]][["1"]], c(11, 14, 6))
+  expect_equal(ans[[1]][["8"]], 1)
 
   # The dispatch (1,2,3...) matches the total number of subject
   expect_equal(
-    rowSums(ans[[3]][as.character(0:6)]),
+    rowSums(ans[[3]][as.character(0:8)]),
     ans[[3]]$subjects
   )
 
   # The dispatch (1,2,3...) matches the total number of event
   expect_equal(
-    colSums(t(ans[[3]][as.character(0:6)]) * c(0:6)),
+    colSums(t(ans[[3]][as.character(0:8)]) * c(0:8)),
     ans[[3]]$nEventTot
   )
 
   # Columns names are correct if columns are lumped
   expect_match(
     capture_latex(
-      summaryCountRTTE(rttedata, outerLevel = "DOSEN", lumpCount = 2)
+      summaryCountRTTE(rttedata, outerLevel = "TRTF", lumpCount = 2)
     )[8],
     "2 or more"
   )
@@ -45,24 +43,24 @@ test_that("summaryCountRTTE() works", {
 
 test_that("inner/outer levels work", {
   ans <- summaryCountRTTE(rttedata,
-    outerLevel = "DOSEN",
-    outerLabel = "Dose",
+    outerLevel = "TRTF",
+    outerLabel = "Treatment",
     asList = TRUE
   )
 
   expect_type(ans, "list")
   expect_length(ans, 2)
-  expect_true("DOSEN" %in% names(ans[[2]]))
+  expect_true("TRTF" %in% names(ans[[2]]))
 
   ans <- summaryCountRTTE(rttedata,
-    innerLevel = "STUDYIDN",
-    innerLabel = "Study",
+    innerLevel = "SEXF",
+    innerLabel = "Sex",
     asList = TRUE
   )
 
   expect_type(ans, "list")
   expect_length(ans, 2)
-  expect_true("STUDYIDN" %in% names(ans[[2]]))
+  expect_true("SEXF" %in% names(ans[[2]]))
 
   ans <- summaryCountRTTE(rttedata,
     asList = TRUE
@@ -70,33 +68,33 @@ test_that("inner/outer levels work", {
 
   expect_type(ans, "list")
   expect_false(inherits(ans, "data.frame"))
-  expect_named(ans, c(as.character(0:6), "subjects", "nEventTot", "stratlvl"))
+  expect_named(ans, c(as.character(0:8), "subjects", "nEventTot", "stratlvl"))
 })
 
 test_that("lumpCount and dropCount0 work with asList = TRUE", {
   ans <- summaryCountRTTE(rttedata,
-    outerLevel = "DOSEN",
-    innerLevel = "STUDYIDN",
+    outerLevel = "TRTF",
+    innerLevel = "SEXF",
     lumpCount = 3,
     asList = TRUE
   )
   ref <- summaryCountRTTE(rttedata,
-    outerLevel = "DOSEN",
-    innerLevel = "STUDYIDN",
+    outerLevel = "TRTF",
+    innerLevel = "SEXF",
     asList = TRUE
   )
 
   expect_length(ans, 3)
   expect_named(ans[[1]], c(
-    "0", "1", "2", "3 or more", "subjects", "nEventTot", "stratlvl", "DOSEN",
-    "STUDYIDN"
+    "0", "1", "2", "3 or more", "subjects", "nEventTot", "stratlvl", "TRTF",
+    "SEXF"
   ))
   expect_named(ans[[3]], c(
-    "DOSEN", "STUDYIDN", "0", "1", "2", "3 or more", "subjects", "nEventTot",
+    "TRTF", "SEXF", "0", "1", "2", "3 or more", "subjects", "nEventTot",
     "stratlvl"
   ))
   for (i in seq_along(ans)) {
-    expect_equal(ans[[i]][["3 or more"]], rowSums(ref[[i]][as.character(3:6)]))
+    expect_equal(ans[[i]][["3 or more"]], rowSums(ref[[i]][as.character(3:8)]))
     expect_equal(
       ans[[i]][c("0", "1", "2", "subjects", "nEventTot")],
       ref[[i]][c("0", "1", "2", "subjects", "nEventTot")]

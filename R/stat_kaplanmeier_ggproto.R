@@ -34,14 +34,14 @@ NULL
 #' @export
 #' @examples
 #' library(ggplot2)
-#' dat <- PMXtte::simplettedata
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
 #'
 #' ggplot(dat) +
 #'   stat_kaplanmeier(aes(x = TIME, y = DV))
 #'
 #' # Supported variables defined in `aes()` and facetting
 #' ggplot(dat) +
-#'   stat_kaplanmeier(aes(x = TIME, y = DV, color = AUCQF)) +
+#'   stat_kaplanmeier(aes(x = TIME, y = DV, color = TRTF)) +
 #'   facet_grid(~SEXF)
 #'
 #' # Display the cumulative incidence
@@ -104,7 +104,7 @@ StatKaplanMeier <- ggplot2::ggproto(
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- PMXtte::simplettedata
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
 #'
 #' # Is of little value on itself...
 #' ggplot(dat) +
@@ -116,7 +116,7 @@ StatKaplanMeier <- ggplot2::ggproto(
 #'   stat_kaplanmeier_censor()
 #'
 #' # Supported variables defined in `aes()` and facetting
-#' ggplot(dat, aes(x = TIME, y = DV, col = AUCQF)) +
+#' ggplot(dat, aes(x = TIME, y = DV, col = TRTF)) +
 #'   stat_kaplanmeier() +
 #'   stat_kaplanmeier_censor() +
 #'   facet_grid(~SEXF)
@@ -178,7 +178,7 @@ StatKaplanMeierCensor <- ggplot2::ggproto(
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- PMXtte::simplettedata
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
 #'
 #' # Is of little value on itself...
 #' ggplot(dat) +
@@ -190,7 +190,7 @@ StatKaplanMeierCensor <- ggplot2::ggproto(
 #'   stat_kaplanmeier_median()
 #'
 #' # Supported variables defined in `aes()` and facetting
-#' ggplot(dat, aes(x = TIME, y = DV, col = AUCQF)) +
+#' ggplot(dat, aes(x = TIME, y = DV, col = TRTF)) +
 #'   stat_kaplanmeier() +
 #'   stat_kaplanmeier_median() +
 #'   facet_grid(~SEXF)
@@ -263,7 +263,7 @@ StatKaplanMeierMedian <- ggplot2::ggproto(
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- PMXtte::simplettedata
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
 #'
 #' # Is of little value on itself...
 #' ggplot(dat) +
@@ -275,7 +275,7 @@ StatKaplanMeierMedian <- ggplot2::ggproto(
 #'   stat_kaplanmeier()
 #'
 #' # Supported variables defined in `aes()` and facetting
-#' ggplot(dat, aes(x = TIME, y = DV, col = AUCQF, fill = AUCQF)) +
+#' ggplot(dat, aes(x = TIME, y = DV, col = TRTF, fill = TRTF)) +
 #'   stat_kaplanmeier_se(alpha = .4) +
 #'   stat_kaplanmeier() +
 #'   facet_grid(~SEXF)
@@ -367,7 +367,7 @@ StatKaplanMeierSE <- ggplot2::ggproto(
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- PMXtte::simplettedata
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
 #'
 #' # Requires a `strata` aesthetic argument
 #' ggplot(dat) +
@@ -378,45 +378,45 @@ StatKaplanMeierSE <- ggplot2::ggproto(
 #' # If you do so, p-value will attempted to be calculated _within_ each group
 #' # However we want the p-value to be calculated _between_ each strata level
 #' ggplot(dat, aes(x = TIME, y = DV)) +
-#'   stat_kaplanmeier(aes(group = AUCQF)) +
-#'   stat_kaplanmeier_pval(aes(strata = AUCQF))
+#'   stat_kaplanmeier(aes(group = TRTF)) +
+#'   stat_kaplanmeier_pval(aes(strata = TRTF))
 #'
 #' # Supported facetting
 #' # P-value calculated for each panel
 #' ggplot(dat, aes(x = TIME, y = DV)) +
-#'   stat_kaplanmeier(aes(group = AUCQF)) +
-#'   stat_kaplanmeier_pval(aes(strata = AUCQF)) +
+#'   stat_kaplanmeier(aes(group = TRTF)) +
+#'   stat_kaplanmeier_pval(aes(strata = TRTF)) +
 #'   facet_grid(~SEXF)
 #'
 #' # May not support coloring or any variable-related aesthetic mapping
 #' # Despite that, the guide (legend) will carry some text attributes
 #' # P-value calculated for each panel
 #' ggplot(dat, aes(x = TIME, y = DV)) +
-#'   stat_kaplanmeier(aes(group = AUCQF, col = SEXF)) +
-#'   stat_kaplanmeier_pval(aes(strata = AUCQF, col = SEXF)) + # not colored
+#'   stat_kaplanmeier(aes(group = TRTF, col = SEXF)) +
+#'   stat_kaplanmeier_pval(aes(strata = TRTF, col = SEXF)) + # not colored
 #'   facet_grid(~SEXF)
 #'
 #' # No argument needed if the cumulative incidence is plotted.
 #' ggplot(dat, aes(x = TIME, y = DV)) +
-#'   stat_kaplanmeier(aes(group = AUCQF), cuminc = TRUE) +
-#'   stat_kaplanmeier_pval(aes(strata = AUCQF))
+#'   stat_kaplanmeier(aes(group = TRTF), cuminc = TRUE) +
+#'   stat_kaplanmeier_pval(aes(strata = TRTF))
 #'
 #' # The position of the text is defaulted to the bottom-left of the panel
 #' # Change it with `xpos` and `ypos`
 #' ggplot(dat, aes(x = TIME, y = DV)) +
-#'   stat_kaplanmeier(aes(group = AUCQF), cuminc = TRUE) +
-#'   stat_kaplanmeier_pval(aes(strata = AUCQF), xpos = 25, ypos = .75)
+#'   stat_kaplanmeier(aes(group = TRTF), cuminc = TRUE) +
+#'   stat_kaplanmeier_pval(aes(strata = TRTF), xpos = 25, ypos = .75)
 #'
 #' # Default geom is "text", any compatible option can be used
 #' ggplot(dat, aes(x = TIME, y = DV)) +
-#'   stat_kaplanmeier(aes(group = AUCQF)) +
-#'   stat_kaplanmeier_pval(aes(strata = AUCQF), colour = "red", size = 10)
+#'   stat_kaplanmeier(aes(group = TRTF)) +
+#'   stat_kaplanmeier_pval(aes(strata = TRTF), colour = "red", size = 10)
 #'
 #' # or change the geom
 #' ggplot(dat, aes(x = TIME, y = DV)) +
-#'   stat_kaplanmeier(aes(group = AUCQF)) +
+#'   stat_kaplanmeier(aes(group = TRTF)) +
 #'   stat_kaplanmeier_pval(
-#'     aes(strata = AUCQF),
+#'     aes(strata = TRTF),
 #'     geom = "label", color = "red", fill = "yellow"
 #'   )
 stat_kaplanmeier_pval <- function(mapping = NULL, data = NULL, geom = "text",
@@ -495,8 +495,8 @@ StatKaplanMeierPval <- ggplot2::ggproto(
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- PMXtte::simplettedata
-#' simdat <- PMXtte::simplettesimdata
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+#' simdat <- filter_xth_event(PMXtte::RTTEsimdata, 1, time_col = "TIME")
 #'
 #' # Requires a `iter` aesthetic argument
 #' ggplot(simdat) +
@@ -508,7 +508,7 @@ StatKaplanMeierPval <- ggplot2::ggproto(
 #'   stat_kaplanmeier()
 #'
 #' # Supported variables defined in `aes()` and facetting
-#' ggplot(dat, aes(x = TIME, y = DV, col = AUCQF, fill = AUCQF)) +
+#' ggplot(dat, aes(x = TIME, y = DV, col = TRTF, fill = TRTF)) +
 #'   stat_kaplanmeier_sim(aes(iter = ITER), data = simdat, alpha = .4) +
 #'   stat_kaplanmeier() +
 #'   facet_grid(~SEXF)
@@ -545,7 +545,7 @@ StatKaplanMeierPval <- ggplot2::ggproto(
 #'   stat_kaplanmeier_sim(
 #'     aes(iter = ITER),
 #'     data = simdat, fill = "grey60",
-#'     xlim = c(25, 80) # Display the CI in a small time range
+#'     xlim = c(12, 40) # Display the CI in a small time range
 #'   ) +
 #'   stat_kaplanmeier()
 #'
@@ -649,27 +649,27 @@ StatKaplanMeierSim <- ggplot2::ggproto(
 #' @export
 #' @examples
 #' library(ggplot2)
-#' dat <- PMXtte::simplettedata
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
 #'
 #' ggplot(dat) +
 #'   stat_kaplanmeier_risktable(aes(x = TIME, y = 1))
 #'
 #' # Supported variables defined in `aes()` and facetting
 #' ggplot(dat) +
-#'   stat_kaplanmeier_risktable(aes(x = TIME, y = AUCQF, color = AUCQF)) +
+#'   stat_kaplanmeier_risktable(aes(x = TIME, y = TRTF, color = TRTF)) +
 #'   facet_grid(~SEXF)
 #'
 #' # Change the `times` when numbers are calculated
 #' ggplot(dat) +
 #'   stat_kaplanmeier_risktable(
 #'     aes(x = TIME, y = 1),
-#'     times = seq(0, 100, 10)
+#'     times = seq(0, 52, 4)
 #'   )
 #'
 #' # `times` should match the breaks of the x-axis
 #' ggplot(dat) +
 #'   stat_kaplanmeier_risktable(aes(x = TIME, y = 1)) +
-#'   scale_x_continuous(breaks = c(0, 15, 50, 99))
+#'   scale_x_continuous(breaks = c(0, 4, 12, 26, 52))
 #'
 #' # Default geom is "text", any compatible option can be used
 #' ggplot(dat, aes(x = TIME, y = 1)) +

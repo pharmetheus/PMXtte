@@ -46,8 +46,6 @@ reference:
   contents:
   - RTTEdata
   - RTTEsimdata
-  - simplettedata
-  - simplettesimdata
 - title: Internal
   contents:
   - PhRame_makeSummaryTable

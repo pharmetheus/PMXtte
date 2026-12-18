@@ -6,7 +6,7 @@ da <- data.frame(
   dou = c(1.0, 2.0, 9)
 )
 
-dat <- PMXtte::simplettedata
+dat <- filter_xth_event(RTTEdata, 1, time_col = "TIME")
 
 test_that("checks works", {
   expect_no_error(
@@ -56,10 +56,10 @@ test_that("checks works", {
 
 test_that("Definition of x-breaks works", {
   expect_no_warning(ggKAP(dat))
-  expect_no_warning(ggKAP(dat, scale_x_breaks = c(0, 50, 100)))
-  expect_no_warning(ggKAP(dat, scale_x_break_by = 20))
+  expect_no_warning(ggKAP(dat, scale_x_breaks = c(0, 26, 52)))
+  expect_no_warning(ggKAP(dat, scale_x_break_by = 4))
   expect_warning(
-    ggKAP(dat, scale_x_breaks = c(0, 50, 100), scale_x_break_by = 20),
+    ggKAP(dat, scale_x_breaks = c(0, 26, 52), scale_x_break_by = 4),
     regexp = paste0(
       "\\`scale_x_break_by\\` is ignored, ",
       "breaks of the x-axis being defined in \\`scale_x_breaks\\`"
@@ -68,8 +68,6 @@ test_that("Definition of x-breaks works", {
 })
 
 test_that("ggKAParrange() works", {
-  dat <- PMXtte::simplettedata
-
   # Comparing ggKAP(dat, color_var = "SEXF") with ggKAParrange() applied to
   # the same plots built with arrange = FALSE does not pass, because
   # grid.arrange() gives unique names that cannot be controled by the seed.

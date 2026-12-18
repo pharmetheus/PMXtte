@@ -59,39 +59,31 @@
 #' \url{https://www.page-meeting.org/?abstract=2564}
 #'
 #' @examples
-#' library(magrittr)
-#' derData <- readr::read_csv(
-#'   system.file(
-#'     "extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv",
-#'     package = "PMXtte"
-#'   ),
-#'   show_col_types = FALSE
-#' ) %>%
-#'   dplyr::rename(TIME = TSFDW, SEX = SEXN, DOSE = DOSEN, COSEASON = COSEAS)
-#' odata <- dplyr::filter(derData, EVID == 0, TYPE == 2, STUDYIDN == 1) %>%
-#'   filter_xth_event(1, time_since_last_event = NULL)
-#' sdata <- readRDS(system.file("extdata/vpcdat.rds", package = "PMXtte")) %>%
-#'   dplyr::group_by(ITER) %>%
-#'   filter_xth_event(1, time_since_last_event = NULL) %>%
-#'   dplyr::ungroup() %>%
-#'   dplyr::mutate(TIME = TIME / (24 * 7), SEX = SEX + 1)
+#' # Time to first event
+#' odata <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+#' sdata <- filter_xth_event(PMXtte::RTTEsimdata, 1, time_col = "TIME")
 #'
 #' # Basic plot
 #' ggKMMC(odata = odata, sdata = sdata, cov_col = "DOSE")
 #'
 #' # Works with binary covariate
-#' ggKMMC(odata = odata, sdata = sdata, cov_col = "SEX")
+#' odata$MALE <- as.numeric(odata$SEXF == "Male")
+#' sdata$MALE <- as.numeric(sdata$SEXF == "Male")
+#' ggKMMC(odata = odata, sdata = sdata, cov_col = "MALE")
 #'
-#' # For time-varying covariate: use data with records of time-varying values
-#' # e.g. the "derived data set" which still has records with `EVID==2`
+#' # For time-varying covariate: use data with records of time-varying values,
+#' # e.g. the "derived data set" which still has records with `EVID==2`.
+#' # Here, a seasonal covariate on a weekly grid:
+#' cov_data <- expand.grid(ID = unique(odata$ID), TIME = 0:52)
+#' cov_data$COSEASON <- cos(2 * pi * (cov_data$TIME + cov_data$ID) / 52)
 #' ggKMMC(
 #'   odata = odata, sdata = sdata,
-#'   cov_col = "COSEASON", cov_data = derData,
+#'   cov_col = "COSEASON", cov_data = cov_data,
 #'   bins = seq(0, 52, 1)
 #' )
 #'
 #' # Grouping variables
-#' ggKMMC(odata = odata, sdata = sdata, cov_col = "DOSE", grouping_col = "SEX")
+#' ggKMMC(odata = odata, sdata = sdata, cov_col = "DOSE", grouping_col = "SEXF")
 #'
 #'
 #' # Minimal customization

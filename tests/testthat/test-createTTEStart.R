@@ -93,11 +93,17 @@ test_that("createTTEStart differentiates between TTE and RTTE models", {
   expect_true(any(grepl("OCHZ=0", rtte_model))) # OCHZ reset in RTTE $ERROR
 })
 
+# Write the numeric columns of `data` to a temporary data file, as NONMEM
+# reads it, and return its path (with forward slashes). Temporary files are
+# removed at the end of the R session.
+write_data_file <- function(data = RTTEdata, fileext = ".csv") {
+  path <- tempfile("data", fileext = fileext)
+  utils::write.csv(Filter(is.numeric, data), path, row.names = FALSE)
+  normalizePath(path, winslash = "/")
+}
+
 test_that("createTTEStart uses dataFile to create $INPUT and $DATA sections", {
-  data_file_path_csv <- system.file(
-    "extdata", "DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv",
-    package = "PMXtte"
-  )
+  data_file_path_csv <- write_data_file()
   model_code_csv <- createTTEStart(
     outFile = NULL, dataFile = data_file_path_csv
   )
@@ -105,15 +111,22 @@ test_that("createTTEStart uses dataFile to create $INPUT and $DATA sections", {
   # Check $DATA path
   expect_match(
     model_code_csv[grepl("\\$DATA", model_code_csv)],
-    paste0("\\$DATA ", gsub("\\\\", "/", data_file_path_csv))
+    paste0("$DATA ", data_file_path_csv),
+    fixed = TRUE
   )
-  # Get the first $INPUT line
+  # Get the first $INPUT line: headers from the CSV
   input_line_csv <- model_code_csv[grepl("\\$INPUT", model_code_csv)][1]
-  expect_match(input_line_csv, "\\$INPUT REF") # Check for header from CSV
+  expect_equal(
+    input_line_csv,
+    "$INPUT ID TIME DV EVID RTTE EVCOUNT ENDTIME DOSE WT"
+  )
 
-  data_file_path_dat <- system.file(
-    "extdata", "tte_data1.dat",
-    package = "PMXtte"
+  data_file_path_dat <- write_data_file(
+    filter_xth_event(
+      RTTEdata, 1,
+      time_col = "TIME", time_since_last_event = NULL
+    ),
+    fileext = ".dat"
   )
   model_code_dat <- createTTEStart(
     outFile = NULL, dataFile = data_file_path_dat
@@ -122,7 +135,8 @@ test_that("createTTEStart uses dataFile to create $INPUT and $DATA sections", {
   # Check $DATA path
   expect_match(
     model_code_dat[grepl("\\$DATA", model_code_dat)],
-    paste0("\\$DATA ", gsub("\\\\", "/", data_file_path_dat))
+    paste0("$DATA ", data_file_path_dat),
+    fixed = TRUE
   )
   # Get the first $INPUT line
   input_line_dat <- model_code_dat[grepl("\\$INPUT", model_code_dat)][1]
@@ -130,28 +144,24 @@ test_that("createTTEStart uses dataFile to create $INPUT and $DATA sections", {
 })
 
 test_that("createTTEStart replaces headers using replaceAsId and replaceAsTime", { # nolint: line_length_linter.
-  data_file_path_csv <- system.file(
-    "extdata", "DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv",
-    package = "PMXtte"
-  )
+  rtte <- RTTEdata
+  names(rtte)[names(rtte) == "ID"] <- "SUBJ"
+  names(rtte)[names(rtte) == "TIME"] <- "TSFDW"
+  data_file_path_csv <- write_data_file(rtte)
   model_code <- createTTEStart(
     outFile = NULL,
     dataFile = data_file_path_csv,
-    replaceAsId = "STUDYIDN",
-    replaceAsTime = "TSFDY"
+    replaceAsId = "SUBJ",
+    replaceAsTime = "TSFDW"
   )
   # Get the first $INPUT line
   input_line <- model_code[grepl("\\$INPUT", model_code)][1]
-  # Check if STUDYIDN replaced with ID
-  expect_match(input_line, "\\$INPUT REF ID")
-  expect_match(input_line, " TIME ") # Check if TSFDY replaced with TIME
+  # Check if SUBJ replaced with ID and TSFDW with TIME
+  expect_match(input_line, "\\$INPUT ID TIME DV ")
 })
 
 test_that("createTTEStart includes $TABLE section when includeTable is TRUE and dataFile is provided", { # nolint: line_length_linter.
-  data_file_path_csv <- system.file(
-    "extdata", "DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv",
-    package = "PMXtte"
-  )
+  data_file_path_csv <- write_data_file()
   model_code_table <- createTTEStart(
     outFile = NULL, dataFile = data_file_path_csv, includeTable = TRUE
   )

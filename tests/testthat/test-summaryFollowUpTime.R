@@ -1,22 +1,22 @@
-rttedata <- readr::read_csv(
-  system.file(
-    "extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv",
-    package = "PMXtte"
-  ),
-  show_col_types = FALSE
-)
-rttedata <- dplyr::filter(rttedata, EVID == 0, TYPE == 2)
+rttedata <- RTTEdata
 
 test_that("summaryFollowUpTime() works", {
   ans <- summaryFollowUpTime(rttedata,
-    outerLevel = "STUDYIDN",
-    outerLabel = "Study",
-    innerLevel = "DOSEN",
-    innerLabel = "Dose",
+    outerLevel = "TRTF",
+    outerLabel = "Treatment",
+    innerLevel = "SEXF",
+    innerLabel = "Sex",
+    myTIME = "TIME",
+    timeConversion = 7 / 365.25,
     asList = TRUE
   )
 
-  expect_equal(ans[[1]]$nEvent, 869)
+  expect_equal(ans[[1]]$nEvent, 136)
+  expect_equal(ans[[3]]$nEvent, c(39, 43, 17, 18, 8, 11))
+  expect_equal(
+    ans[[2]]$TotalFollowUpTime, c(36.6511, 37.1045, 37.6517),
+    tolerance = 1e-5
+  )
   expect_equal(
     ans[[3]]$nEvent / ans[[3]]$TotalFollowUpTime, ans[[3]]$AnnualizedEventRate,
     tolerance = 0.1
@@ -25,36 +25,42 @@ test_that("summaryFollowUpTime() works", {
 
 test_that("digits works", {
   ans <- summaryFollowUpTime(rttedata,
-    outerLevel = "STUDYIDN",
-    outerLabel = "Study",
-    innerLevel = "DOSEN",
-    innerLabel = "Dose",
+    outerLevel = "TRTF",
+    outerLabel = "Treatment",
+    innerLevel = "SEXF",
+    innerLabel = "Sex",
+    myTIME = "TIME",
+    timeConversion = 7 / 365.25,
     digits = 0,
     digits_rate = 2
   ) %>% capture_latex()
-  expect_match(ans[11], "189&0.72\\\\tabular")
+  expect_match(ans[25], "~~All&136&111&1.2\\\\tabular")
 
   ans <- summaryFollowUpTime(rttedata,
-    outerLevel = "STUDYIDN",
-    outerLabel = "Study",
-    innerLevel = "DOSEN",
-    innerLabel = "Dose",
+    outerLevel = "TRTF",
+    outerLabel = "Treatment",
+    innerLevel = "SEXF",
+    innerLabel = "Sex",
+    myTIME = "TIME",
+    timeConversion = 7 / 365.25,
     digits = 1,
     digits_rate = 2
   ) %>% capture_latex()
 
-  expect_match(ans[11], "189.1&0.72\\\\tabular")
+  expect_match(ans[25], "~~All&136&111.4&1.2\\\\tabular")
 
   ans <- summaryFollowUpTime(rttedata,
-    outerLevel = "STUDYIDN",
-    outerLabel = "Study",
-    innerLevel = "DOSEN",
-    innerLabel = "Dose",
+    outerLevel = "TRTF",
+    outerLabel = "Treatment",
+    innerLevel = "SEXF",
+    innerLabel = "Sex",
+    myTIME = "TIME",
+    timeConversion = 7 / 365.25,
     digits = 1,
     digits_rate = 3
   ) %>% capture_latex()
 
-  expect_match(ans[11], "189.1&0.725\\\\tabular")
+  expect_match(ans[25], "~~All&136&111.4&1.22\\\\tabular")
 })
 
 

@@ -88,41 +88,30 @@
 #' @export
 #'
 #' @examples
-#' rttedata <- readr::read_csv(
-#'   system.file(
-#'     "extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv",
-#'     package = "PMXtte"
-#'   ),
-#'   show_col_types = FALSE
-#' )
-#' rttedata <- dplyr::filter(rttedata, EVID == 0, TYPE == 2)
-#' rttedata$TRTF <- factor(
-#'   paste(rttedata$TRTN, "mg"),
-#'   levels = paste(sort(unique(rttedata$TRTN)), "mg")
-#' )
+#' rttedata <- PMXtte::RTTEdata
 #'
 #' # create summary as a list
 #' summaryCountRTTE(rttedata,
-#'   outerLevel = "STUDYIDN",
-#'   outerLabel = "Study",
-#'   innerLevel = "TRTF",
-#'   innerLabel = "Treatment",
+#'   outerLevel = "TRTF",
+#'   outerLabel = "Treatment",
+#'   innerLevel = "SEXF",
+#'   innerLabel = "Sex",
 #'   asList = TRUE
 #' )
 #'
 #'
 #' # output as latex table
 #' summaryCountRTTE(rttedata,
-#'   outerLevel = "STUDYIDN",
-#'   outerLabel = "Study",
-#'   innerLevel = "TRTF",
-#'   innerLabel = "Treatment"
+#'   outerLevel = "TRTF",
+#'   outerLabel = "Treatment",
+#'   innerLevel = "SEXF",
+#'   innerLabel = "Sex"
 #' )
 #' summaryCountRTTE(rttedata,
-#'   outerLevel = "STUDYIDN",
-#'   outerLabel = "Study",
-#'   innerLevel = "TRTF",
-#'   innerLabel = "Treatment",
+#'   outerLevel = "TRTF",
+#'   outerLabel = "Treatment",
+#'   innerLevel = "SEXF",
+#'   innerLabel = "Sex",
 #'   lumpCount = 3
 #' )
 summaryCountRTTE <- function(df, # nolint: cyclocomp_linter.

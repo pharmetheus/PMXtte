@@ -46,36 +46,25 @@ utils::globalVariables(c("nEvent", "TotalFollowUpTime", "subjects", "nObs"))
 #'
 #' @export
 #' @examples
-#' rttedata <- readr::read_csv(
-#'   system.file(
-#'     "extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv",
-#'     package = "PMXtte"
-#'   ),
-#'   show_col_types = FALSE
-#' )
-#' rttedata <- dplyr::filter(rttedata, EVID == 0, TYPE == 2)
-#' rttedata$TRTF <- factor(
-#'   paste(rttedata$TRTN, "mg"),
-#'   levels = paste(sort(unique(rttedata$TRTN)), "mg")
-#' )
+#' rttedata <- PMXtte::RTTEdata
 #'
 #' # create summary as a list
 #' summaryFollowUpTime(rttedata,
-#'   outerLevel = "STUDYIDN",
-#'   outerLabel = "Study",
-#'   innerLevel = "TRTF",
-#'   innerLabel = "Treatment",
+#'   outerLevel = "TRTF",
+#'   outerLabel = "Treatment",
+#'   innerLevel = "SEXF",
+#'   innerLabel = "Sex",
 #'   asList = TRUE,
-#'   timeConversion = 1 / 24 / 365.25
+#'   myTIME = "TIME", timeConversion = 7 / 365.25 # weeks to years
 #' )
 #'
 #' # output as latex table
 #' summaryFollowUpTime(rttedata,
-#'   outerLevel = "STUDYIDN",
-#'   outerLabel = "Study",
-#'   innerLevel = "TRTF",
-#'   innerLabel = "Treatment",
-#'   timeConversion = 1 / 24 / 365.25
+#'   outerLevel = "TRTF",
+#'   outerLabel = "Treatment",
+#'   innerLevel = "SEXF",
+#'   innerLabel = "Sex",
+#'   myTIME = "TIME", timeConversion = 7 / 365.25 # weeks to years
 #' )
 #'
 summaryFollowUpTime <- function(df,

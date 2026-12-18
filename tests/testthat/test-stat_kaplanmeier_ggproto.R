@@ -271,8 +271,9 @@ test_that("StatKaplanMeierRiskTable works", {
   )
 
   # If earliest record is at a late time ("far" from 0)
+  # Times from 0.06 to 52 weeks: default breaks are 0, 10, ..., 50
   ggda3 <- data.frame(
-    x = simplettedata$TIME,
+    x = filter_xth_event(RTTEdata, 1, time_col = "TIME")$TIME,
     y = 1
   )
 
@@ -281,7 +282,7 @@ test_that("StatKaplanMeierRiskTable works", {
       ggplot(ggda3) +
         stat_kaplanmeier_risktable(aes(x = x, y = y))
     )$data[[1]]$x,
-    c(0, 25, 50, 75, 100)
+    c(0, 10, 20, 30, 40, 50)
   )
 
   expect_equal(
@@ -291,7 +292,7 @@ test_that("StatKaplanMeierRiskTable works", {
         # this is a fix that works with bugged
         scale_x_continuous(limits = c(0, NA))
     )$data[[1]]$x,
-    c(0, 25, 50, 75, 100)
+    c(0, 10, 20, 30, 40, 50)
   )
 
 
@@ -299,25 +300,25 @@ test_that("StatKaplanMeierRiskTable works", {
     ggplot_build(
       ggplot(ggda3 %>% filter(x > 30)) +
         stat_kaplanmeier_risktable(aes(x = x, y = y))
-    )$data[[1]]$x, # bugged was already 40  60  80 100
-    c(0, 25, 50, 75, 100)
+    )$data[[1]]$x, # bugged did not start at 0
+    c(0, 10, 20, 30, 40, 50)
   )
 
   expect_equal(
     ggplot_build(
       ggplot(ggda3 %>% filter(x > 20)) +
         stat_kaplanmeier_risktable(aes(x = x, y = y))
-    )$data[[1]]$x, # bugged was 0  40  60  80 100
-    c(0, 25, 50, 75, 100)
+    )$data[[1]]$x, # bugged did not start at 0
+    c(0, 10, 20, 30, 40, 50)
   )
 
   expect_equal(
     ggplot_build(
       ggplot(ggda3 %>% filter(x > 20)) +
         stat_kaplanmeier_risktable(aes(x = x, y = y)) +
-        scale_x_continuous(breaks = c(0, 20, 40, 60, 80, 100))
+        scale_x_continuous(breaks = c(0, 13, 26, 39, 52))
     )$data[[1]]$x,
-    c(0, 20, 40, 60, 80, 100)
+    c(0, 13, 26, 39, 52)
   )
 
   expect_equal(
@@ -336,7 +337,7 @@ test_that("StatKaplanMeierRiskTable works", {
       time_var = "x", dv_var = "y", show_se = FALSE, show_median = FALSE,
       arrange = FALSE
     )$risktab)$data[[1]]$x,
-    c(0, 25, 50, 75, 100)
+    c(0, 10, 20, 30, 40, 50)
   )
 
   expect_equal(
@@ -348,7 +349,7 @@ test_that("StatKaplanMeierRiskTable works", {
       scale_x_break_by = 10
     )$risktab)$data[[1]]$x,
     # 10 and 20 show up despite no event yet
-    c(0, 10, 20, 30, 40, 50, 60, 70, 80, 90)
+    c(0, 10, 20, 30, 40, 50)
   )
 
   expect_equal(
@@ -357,8 +358,8 @@ test_that("StatKaplanMeierRiskTable works", {
         filter(x > 20),
       time_var = "x", dv_var = "y", show_se = FALSE, show_median = FALSE,
       arrange = FALSE,
-      scale_x_breaks = c(10, 33, 66)
+      scale_x_breaks = c(10, 33, 50)
     )$risktab)$data[[1]]$x,
-    c(10, 33, 66) # 10 shows up despite no event yet
+    c(10, 33, 50) # 10 shows up despite no event yet
   )
 })

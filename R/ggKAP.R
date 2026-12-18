@@ -154,8 +154,9 @@
 #'
 #' @examples
 #'
-#' dat <- PMXtte::simplettedata
-#' simdat <- PMXtte::simplettesimdata
+#' # Time to first event
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+#' simdat <- filter_xth_event(PMXtte::RTTEsimdata, 1, time_col = "TIME")
 #'
 #' ggKAP(dat) # Graphical exploration
 #' ggKAP(dat, simdat) # VPC
@@ -190,35 +191,35 @@
 #' )
 #'
 #' # Both risk table and graph are updated
-#' ggKAP(dat, scale_x_breaks = c(0, 30, 40, 80, 100))
+#' ggKAP(dat, scale_x_breaks = c(0, 4, 12, 26, 52))
 #' # Or use this shortcut if you just want to play with the width of interval
-#' ggKAP(dat, scale_x_break_by = 12)
+#' ggKAP(dat, scale_x_break_by = 4)
 #'
 #' ggKAP(
 #'   dat,
 #'   color_var = "SEXF",
-#'   xlim = c(0, 50), ylim = c(.10, .5)
+#'   xlim = c(0, 26), ylim = c(.5, 1)
 #' ) # limits do not change the underlying data (e.g.: same p value)
 #'
 #' ggKAP(
 #'   dat,
 #'   color_var = "SEXF",
-#'   pval_pos = c(80, .8)
+#'   pval_pos = c(40, .9)
 #' ) # manually define p value position on the top right
 #'
 #' # Labelling
 #'
-#' ggKAP(dat, color_var = "AUCQF")
+#' ggKAP(dat, color_var = "TRTF")
 #' # force the number of rows
-#' ggKAP(dat, color_var = "AUCQF", guide_legend_nrow = 2)
+#' ggKAP(dat, color_var = "TRTF", guide_legend_nrow = 2)
 #'
 #' # This will update both the "color legend" label and the y axis of the risk
 #' # table
-#' ggKAP(dat, color_var = "AUCQF", label_color = "Nice color label")
+#' ggKAP(dat, color_var = "TRTF", label_color = "Nice color label")
 #'
 #' # But it can be differentiated if needed
 #' ggKAP(dat,
-#'   color_var = "AUCQF",
+#'   color_var = "TRTF",
 #'   label_color = "Nice color label",
 #'   label_y_risktab = "Label for the\ny-axis of risk table"
 #' )
@@ -230,7 +231,7 @@
 #'   figtable = c(8, 2),
 #'   overall = c(1, 8)
 #' ))
-#' ggKAP(dat, color_var = "SEXF", facet_var = "AUCQF", rel_heights = list(
+#' ggKAP(dat, color_var = "SEXF", facet_var = "TRTF", rel_heights = list(
 #'   legends = c(1, 1),
 #'   figtable = c(8, 4),
 #'   overall = c(2, 8)
@@ -241,25 +242,25 @@
 #'
 #' # Special characters
 #'
-#' ggKAP(dat, color_var = "AUCQF")
-#' # 1st quartile on first row
-#' ggKAP(dat, color_var = "AUCQF", scale_y_risktable_reverse = TRUE)
-#' ggKAP(dat, color_var = "AUCQF", label_color = expression(AUC["0-24h"]))
-#' dat$AUCQF2 <- factor(
-#'   dat$AUCQF,
-#'   labels = c("1^st", "2^nd~quartile", "The~3^rd~q")
+#' ggKAP(dat, color_var = "TRTF")
+#' # Placebo on first row
+#' ggKAP(dat, color_var = "TRTF", scale_y_risktable_reverse = TRUE)
+#' ggKAP(dat, color_var = "TRTF", label_color = expression(bold(Treatment)))
+#' dat$TRTF2 <- factor(
+#'   dat$TRTF,
+#'   labels = c("Placebo", "50~mg~italic(QD)", "100~mg~italic(QD)")
 #' )
 #' ggKAP(
 #'   dat,
-#'   color_var = "AUCQF2",
-#'   label_color = expression(AUC["0-24h"]),
+#'   color_var = "TRTF2",
+#'   label_color = expression(bold(Treatment)),
 #'   scale_color_labels = scales::label_parse()
 #' )
 #'
-#' ggKAP(dat, facet_var = "AUCQF2")
+#' ggKAP(dat, facet_var = "TRTF2")
 #' ggKAP(
 #'   dat,
-#'   facet_var = "AUCQF2",
+#'   facet_var = "TRTF2",
 #'   facetting_args = list(labeller = ggplot2::label_parsed, nrow = 2)
 #' )
 ggKAP <- function(data, # nolint: cyclocomp_linter.
@@ -643,7 +644,7 @@ ggKAP <- function(data, # nolint: cyclocomp_linter.
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- PMXtte::simplettedata
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
 #'
 #' plotlist <- ggKAP(dat, color_var = "SEXF", arrange = FALSE)
 #'
