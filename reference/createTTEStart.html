@@ -143,32 +143,167 @@ vector.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Example TTE model with Weibull distribution and output to file</span></span></span>
-<span class="r-in"><span><span class="co"># File path to a data object (embedded in the package as an example)</span></span></span>
-<span class="r-in"><span><span class="va">mypath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"tte_data1.dat"</span>, package <span class="op">=</span> <span class="st">"PMXtte"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># NONMEM data set, as a CSV file (see `?RTTEnonmemdata`)</span></span></span>
+<span class="r-in"><span><span class="va">dataPath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"RTTEnonmemdata.csv"</span>, package <span class="op">=</span> <span class="st">"PMXtte"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Example RTTE model with Weibull distribution, output to file</span></span></span>
+<span class="r-in"><span><span class="va">modPath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".mod"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">createTTEStart</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  outFile <span class="op">=</span> <span class="st">"tte_weibull_auto.mod"</span>,</span></span>
-<span class="r-in"><span>  dataFile <span class="op">=</span> <span class="va">mypath</span>,</span></span>
+<span class="r-in"><span>  outFile <span class="op">=</span> <span class="va">modPath</span>,</span></span>
+<span class="r-in"><span>  dataFile <span class="op">=</span> <span class="va">dataPath</span>,</span></span>
+<span class="r-in"><span>  distribution <span class="op">=</span> <span class="st">"weibull"</span>,</span></span>
+<span class="r-in"><span>  rtte <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">modPath</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ;; 1. Based on:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ;; 2. Description: repeated time-to-event with weibull distribution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ;; 3. Label:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $PROBLEM repeated time-to-event with weibull distribution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $INPUT ID TIME DV EVID AMT RTTE EVCOUNT INCLFIRST ENDTIME DOSE SEXN WT COSEAS</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ; NOTE - DROP COLUMNS NEEDS TO BE ADDED MANUALLY</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $DATA /home/github/runner/_work/_temp/Rlib-50335947623/PMXtte/extdata/RTTEnonmemdata.csv</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           IGNORE=@</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ; NOTE - ADDITIONAL IGNORE NEEDS TO BE ADDED MANUALLY</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $SUBROUTINE ADVAN=13 TOL=9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $MODEL    COMP=(HAZARD)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $PK</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IF (NEWIND.NE.2) TIMEP = 0  ; New subject, reset previous event time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     LAM=THETA(1)*EXP(ETA(1)) ; Scale parameter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     GAM=THETA(2) ; Shape parameter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $DES</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     DEL=1E-12 ;Protect against events as T=0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     DADT(1)=LAM*GAM*(LAM*(ABS(T-TIMEP))+DEL)**(GAM-1) ; Weibull distribution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $ERROR</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     DELX=1E-12 ;Protect against events as T=0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   IF (NEWIND.NE.2) OCHZ=0    ; Reset old cumulative hazard for new subjects</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   IF(EVID.EQ.0) THEN      ; if event observation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     CHZ = A(1)-OCHZ      ; cumulative hazard from previous event time in dataset</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     OCHZ = A(1)          ; store CHZ from previous event as OCHZ</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     SUR = EXP(-CHZ)      ; survival prob</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     HAZNOW = LAM*GAM*(LAM*(ABS(TIME-TIMEP))+DELX)**(GAM-1)  ; hazard at event time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     TIMEP = TIME ; save event time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ENDIF</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   IF (EVID.EQ.0.AND.DV.EQ.0) Y=SUR         ; censoring (survival probability)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   IF (EVID.EQ.0.AND.DV.NE.0) Y = SUR*HAZNOW  ; pdf of event variable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $THETA (0,1) ; Scale parameter (1/time unit)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $THETA (0,1) ; Shape parameter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $OMEGA 0.1 ; IIV of scale parameter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $ESTIMATION MAXEVAL=9999 METHOD=1 LAPLACE LIKELIHOOD SIGL=9 NSIG=3 PRINT=1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     MSFO=msfb_/tmp/Rtmp2CFWgp/file16c03f110ae5f9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $COVARIANCE PRINT=E MATRIX=R UNCONDITIONAL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $TABLE ID TIME DV EVID AMT RTTE EVCOUNT INCLFIRST ENDTIME DOSE SEXN WT COSEAS</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       NOPRINT ONEHEADER FILE=xptab_/tmp/Rtmp2CFWgp/file16c03f110ae5f9</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Example TTE model with Weibull distribution, returned as a character</span></span></span>
+<span class="r-in"><span><span class="co"># vector. For time to first event data, add `IGNORE=(INCLFIRST.EQ.0)` to</span></span></span>
+<span class="r-in"><span><span class="co"># $DATA.</span></span></span>
+<span class="r-in"><span><span class="fu">createTTEStart</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  outFile <span class="op">=</span> <span class="cn">NULL</span>,</span></span>
+<span class="r-in"><span>  dataFile <span class="op">=</span> <span class="va">dataPath</span>,</span></span>
 <span class="r-in"><span>  distribution <span class="op">=</span> <span class="st">"weibull"</span>,</span></span>
 <span class="r-in"><span>  rtte <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-in"><span><span class="co"># Example RTTE model with Weibull distribution, data from CSV,</span></span></span>
-<span class="r-in"><span><span class="co"># replacing "TSFDY" with "TIME" in $INPUT</span></span></span>
-<span class="r-in"><span><span class="va">mypath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="st">"extdata"</span>, <span class="st">"DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv"</span>,</span></span>
-<span class="r-in"><span>  package <span class="op">=</span> <span class="st">"PMXtte"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] ";; 1. Based on:"                                                                         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [2] ";; 2. Description: time-to-event with weibull distribution"                              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [3] ";; 3. Label:"                                                                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "$PROBLEM time-to-event with weibull distribution"                                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [5] "$INPUT ID TIME DV EVID AMT RTTE EVCOUNT INCLFIRST ENDTIME DOSE SEXN WT COSEAS"           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6] "; NOTE - DROP COLUMNS NEEDS TO BE ADDED MANUALLY"                                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "$DATA /home/github/runner/_work/_temp/Rlib-50335947623/PMXtte/extdata/RTTEnonmemdata.csv"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [8] "          IGNORE=@"                                                                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] "; NOTE - ADDITIONAL IGNORE NEEDS TO BE ADDED MANUALLY"                                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "$SUBROUTINE ADVAN=13 TOL=9"                                                              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11] "$MODEL    COMP=(HAZARD)"                                                                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [12] "$PK"                                                                                     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "    LAM=THETA(1)*EXP(ETA(1)) ; Scale parameter"                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [14] "    GAM=THETA(2) ; Shape parameter"                                                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [15] "$DES"                                                                                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] ""                                                                                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [17] "    DEL=1E-12 ;Protect against events as T=0"                                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [18] "    DADT(1)=LAM*GAM*(LAM*T+DEL)**(GAM-1) ; Weibull distribution"                         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [19] "$ERROR"                                                                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [20] "    DELX=1E-12 ;Protect against events as T=0"                                           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [21] ""                                                                                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [22] "  IF(EVID.EQ.0) THEN      ; if event observation"                                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [23] "    CHZ = A(1)            ; cumulative hazard"                                           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [24] "    SURX = EXP(-CHZ)      ; survival prob"                                               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "    HAZNOW = LAM*GAM*(LAM*TIME+DELX)**(GAM-1)  ; hazard at event time"                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [26] "  ENDIF"                                                                                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [27] ""                                                                                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [28] "  IF (EVID.EQ.0.AND.DV.EQ.0) Y=SURX         ; censoring (survival probability)"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [29] "  IF (EVID.EQ.0.AND.DV.NE.0) Y = SURX*HAZNOW  ; pdf of event variable"                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [30] "$THETA (0,1) ; Scale parameter (1/time unit)"                                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [31] "$THETA (0,1) ; Shape parameter"                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [32] "$OMEGA 0 FIX"                                                                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [33] "$ESTIMATION MAXEVAL=9999 METHOD=0 LIKE SIGL=9 NSIG=3 PRINT=1"                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [34] "    MSFO=msfb_"                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [35] "$COVARIANCE PRINT=E MATRIX=R UNCONDITIONAL"                                              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [36] "$TABLE ID TIME DV EVID AMT RTTE EVCOUNT INCLFIRST ENDTIME DOSE SEXN WT COSEAS"           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [37] "      NOPRINT ONEHEADER FILE=xptab_"                                                     </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The time column is named "TSFDW" in the data: replace it with "TIME" in</span></span></span>
+<span class="r-in"><span><span class="co"># $INPUT</span></span></span>
+<span class="r-in"><span><span class="va">nmdata</span> <span class="op">&lt;-</span> <span class="fu">PMXtte</span><span class="fu">::</span><span class="va"><a href="RTTEnonmemdata.html">RTTEnonmemdata</a></span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">nmdata</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">nmdata</span><span class="op">)</span> <span class="op">==</span> <span class="st">"TIME"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"TSFDW"</span></span></span>
+<span class="r-in"><span><span class="va">nmdataPath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">nmdata</span>, <span class="va">nmdataPath</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>, quote <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">createTTEStart</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  outFile <span class="op">=</span> <span class="st">"rtte_mod.mod"</span>,</span></span>
-<span class="r-in"><span>  dataFile <span class="op">=</span> <span class="va">mypath</span>,</span></span>
+<span class="r-in"><span>  outFile <span class="op">=</span> <span class="cn">NULL</span>,</span></span>
+<span class="r-in"><span>  dataFile <span class="op">=</span> <span class="va">nmdataPath</span>,</span></span>
 <span class="r-in"><span>  distribution <span class="op">=</span> <span class="st">"weibull"</span>,</span></span>
 <span class="r-in"><span>  rtte <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  replaceAsTime <span class="op">=</span> <span class="st">"TSFDY"</span></span></span>
+<span class="r-in"><span>  replaceAsTime <span class="op">=</span> <span class="st">"TSFDW"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] ";; 1. Based on:"                                                                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [2] ";; 2. Description: repeated time-to-event with weibull distribution"               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [3] ";; 3. Label:"                                                                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "$PROBLEM repeated time-to-event with weibull distribution"                         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [5] "$INPUT ID TIME DV EVID AMT RTTE EVCOUNT INCLFIRST ENDTIME DOSE SEXN WT COSEAS"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6] "; NOTE - DROP COLUMNS NEEDS TO BE ADDED MANUALLY"                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "$DATA /tmp/Rtmp2CFWgp/file16c03f30382b7c.csv"                                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [8] "          IGNORE=@"                                                                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] "; NOTE - ADDITIONAL IGNORE NEEDS TO BE ADDED MANUALLY"                             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "$SUBROUTINE ADVAN=13 TOL=9"                                                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11] "$MODEL    COMP=(HAZARD)"                                                           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [12] "$PK"                                                                               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] ""                                                                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [14] "IF (NEWIND.NE.2) TIMEP = 0  ; New subject, reset previous event time"              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [15] ""                                                                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "    LAM=THETA(1)*EXP(ETA(1)) ; Scale parameter"                                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [17] "    GAM=THETA(2) ; Shape parameter"                                                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [18] "$DES"                                                                              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [19] ""                                                                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [20] "    DEL=1E-12 ;Protect against events as T=0"                                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [21] "    DADT(1)=LAM*GAM*(LAM*(ABS(T-TIMEP))+DEL)**(GAM-1) ; Weibull distribution"      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [22] "$ERROR"                                                                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [23] "    DELX=1E-12 ;Protect against events as T=0"                                     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [24] ""                                                                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "  IF (NEWIND.NE.2) OCHZ=0    ; Reset old cumulative hazard for new subjects"       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [26] ""                                                                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [27] "  IF(EVID.EQ.0) THEN      ; if event observation"                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [28] "    CHZ = A(1)-OCHZ      ; cumulative hazard from previous event time in dataset"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [29] "    OCHZ = A(1)          ; store CHZ from previous event as OCHZ"                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [30] "    SUR = EXP(-CHZ)      ; survival prob"                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [31] "    HAZNOW = LAM*GAM*(LAM*(ABS(TIME-TIMEP))+DELX)**(GAM-1)  ; hazard at event time"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [32] "    TIMEP = TIME ; save event time"                                                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [33] "  ENDIF"                                                                           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [34] ""                                                                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [35] "  IF (EVID.EQ.0.AND.DV.EQ.0) Y=SUR         ; censoring (survival probability)"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [36] "  IF (EVID.EQ.0.AND.DV.NE.0) Y = SUR*HAZNOW  ; pdf of event variable"              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [37] "$THETA (0,1) ; Scale parameter (1/time unit)"                                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [38] "$THETA (0,1) ; Shape parameter"                                                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [39] "$OMEGA 0.1 ; IIV of scale parameter"                                               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [40] "$ESTIMATION MAXEVAL=9999 METHOD=1 LAPLACE LIKELIHOOD SIGL=9 NSIG=3 PRINT=1"        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [41] "    MSFO=msfb_"                                                                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [42] "$COVARIANCE PRINT=E MATRIX=R UNCONDITIONAL"                                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [43] "$TABLE ID TIME DV EVID AMT RTTE EVCOUNT INCLFIRST ENDTIME DOSE SEXN WT COSEAS"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [44] "      NOPRINT ONEHEADER FILE=xptab_"                                               </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>

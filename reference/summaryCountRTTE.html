@@ -297,88 +297,79 @@ depending on the data.</p></dd>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">rttedata</span> <span class="op">&lt;-</span> <span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="st">"extdata/DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv"</span>,</span></span>
-<span class="r-in"><span>    package <span class="op">=</span> <span class="st">"PMXtte"</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span>,</span></span>
-<span class="r-in"><span>  show_col_types <span class="op">=</span> <span class="cn">FALSE</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">rttedata</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">rttedata</span>, <span class="va">EVID</span> <span class="op">==</span> <span class="fl">0</span>, <span class="va">TYPE</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">rttedata</span><span class="op">$</span><span class="va">TRTF</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">rttedata</span><span class="op">$</span><span class="va">TRTN</span>, <span class="st">"mg"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">rttedata</span><span class="op">$</span><span class="va">TRTN</span><span class="op">)</span><span class="op">)</span>, <span class="st">"mg"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">rttedata</span> <span class="op">&lt;-</span> <span class="fu">PMXtte</span><span class="fu">::</span><span class="va"><a href="RTTEdata.html">RTTEdata</a></span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># create summary as a list</span></span></span>
 <span class="r-in"><span><span class="fu">summaryCountRTTE</span><span class="op">(</span><span class="va">rttedata</span>,</span></span>
-<span class="r-in"><span>  outerLevel <span class="op">=</span> <span class="st">"STUDYIDN"</span>,</span></span>
-<span class="r-in"><span>  outerLabel <span class="op">=</span> <span class="st">"Study"</span>,</span></span>
-<span class="r-in"><span>  innerLevel <span class="op">=</span> <span class="st">"TRTF"</span>,</span></span>
-<span class="r-in"><span>  innerLabel <span class="op">=</span> <span class="st">"Treatment"</span>,</span></span>
+<span class="r-in"><span>  outerLevel <span class="op">=</span> <span class="st">"TRTF"</span>,</span></span>
+<span class="r-in"><span>  outerLabel <span class="op">=</span> <span class="st">"Treatment"</span>,</span></span>
+<span class="r-in"><span>  innerLevel <span class="op">=</span> <span class="st">"SEXF"</span>,</span></span>
+<span class="r-in"><span>  innerLabel <span class="op">=</span> <span class="st">"Sex"</span>,</span></span>
 <span class="r-in"><span>  asList <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     0   1   2  3  4 5 6 subjects nEventTot stratlvl STUDYIDN TRTF</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 713 326 136 48 14 7 6     1250       869        0      All  All</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    0  1  2 3 4 5 6 7 8 subjects nEventTot stratlvl TRTF SEXF</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 54 31 19 7 4 2 2 0 1      120       136        0  All  All</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   STUDYIDN   0   1  2  3 4 5 6 subjects nEventTot stratlvl TRTF</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        1 457 209 89 29 7 6 3      800       550        1  All</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        2 256 117 47 19 7 1 3      450       319        1  All</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      TRTF  0  1 2 3 4 5 6 7 8 subjects nEventTot stratlvl SEXF</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Placebo  9 11 7 5 3 2 2 0 1       40        82        1  All</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   50 mg 17 14 7 1 1 0 0 0 0       40        35        1  All</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  100 mg 28  6 5 1 0 0 0 0 0       40        19        1  All</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   STUDYIDN   TRTF   0  1  2 3 4 5 6 subjects nEventTot stratlvl</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        1   0 mg  92 56 33 9 4 4 2      200       197        2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        1 100 mg 114 55 20 6 2 2 1      200       137        2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        1 200 mg 126 48 18 7 1 0 0      200       109        2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4        1 400 mg 125 50 18 7 0 0 0      200       107        2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5        2  50 mg  80 44 17 5 2 1 1      150       112        2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6        2 100 mg  82 43 15 6 3 0 1      150       109        2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7        2 200 mg  94 30 15 8 2 0 1      150        98        2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      TRTF   SEXF  0  1 2 3 4 5 6 7 8 subjects nEventTot stratlvl</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Placebo   Male  5  6 2 2 1 1 1 0 1       19        39        2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Placebo Female  4  5 5 3 2 1 1 0 0       21        43        2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   50 mg   Male 12 13 2 0 0 0 0 0 0       27        17        2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   50 mg Female  5  1 5 1 1 0 0 0 0       13        18        2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  100 mg   Male 16  2 3 0 0 0 0 0 0       21         8        2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  100 mg Female 12  4 2 1 0 0 0 0 0       19        11        2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># output as latex table</span></span></span>
 <span class="r-in"><span><span class="fu">summaryCountRTTE</span><span class="op">(</span><span class="va">rttedata</span>,</span></span>
-<span class="r-in"><span>  outerLevel <span class="op">=</span> <span class="st">"STUDYIDN"</span>,</span></span>
-<span class="r-in"><span>  outerLabel <span class="op">=</span> <span class="st">"Study"</span>,</span></span>
-<span class="r-in"><span>  innerLevel <span class="op">=</span> <span class="st">"TRTF"</span>,</span></span>
-<span class="r-in"><span>  innerLabel <span class="op">=</span> <span class="st">"Treatment"</span></span></span>
+<span class="r-in"><span>  outerLevel <span class="op">=</span> <span class="st">"TRTF"</span>,</span></span>
+<span class="r-in"><span>  outerLabel <span class="op">=</span> <span class="st">"Treatment"</span>,</span></span>
+<span class="r-in"><span>  innerLevel <span class="op">=</span> <span class="st">"SEXF"</span>,</span></span>
+<span class="r-in"><span>  innerLabel <span class="op">=</span> <span class="st">"Sex"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> %latex.default(Ntable, file = "", first.hline.double = FALSE,     rgroup = unique(as.character(res_tab[, outerLevel])), rowname = as.character(res_tab[,         innerLevel]), rowlabel = rowLabel, n.rgroup = tapply((res_tab[,         outerLevel]), (res_tab[, outerLevel]), length), colheads = c(nIdColNm,         nEventTotColNm, nEventColNm), col.just = coljust, size = textSize,     insert.bottom = footnote, caption = caption, label = label,     here = here, numeric.dollar = numeric.dollar, cgroup = cgroup,     n.cgroup = n.cgroup, ...)%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \begin{table}[H]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> {\small</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \begin{center}</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> \begin{tabular}{lSScSSSSSSS}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \begin{tabular}{lSScSSSSSSSSS}</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> \multicolumn{1}{l}{\bfseries \textbf{Study / Treatment}}&amp;\multicolumn{2}{c}{\bfseries \textbf{Total}}&amp;\multicolumn{1}{c}{\bfseries }&amp;\multicolumn{7}{c}{\bfseries \textbf{nID per nEvent\textsuperscript{c}}}\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> \cline{2-3} \cline{5-11}</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> \multicolumn{1}{l}{}&amp;\multicolumn{1}{c}{\textbf{nID\textsuperscript{a}}}&amp;\multicolumn{1}{c}{\textbf{nEventTot\textsuperscript{b}}}&amp;\multicolumn{1}{c}{}&amp;\multicolumn{1}{c}{\textbf{0}}&amp;\multicolumn{1}{c}{\textbf{1}}&amp;\multicolumn{1}{c}{\textbf{2}}&amp;\multicolumn{1}{c}{\textbf{3}}&amp;\multicolumn{1}{c}{\textbf{4}}&amp;\multicolumn{1}{c}{\textbf{5}}&amp;\multicolumn{1}{c}{\textbf{6}}\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \multicolumn{1}{l}{\bfseries \textbf{Treatment / Sex}}&amp;\multicolumn{2}{c}{\bfseries \textbf{Total}}&amp;\multicolumn{1}{c}{\bfseries }&amp;\multicolumn{9}{c}{\bfseries \textbf{nID per nEvent\textsuperscript{c}}}\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \cline{2-3} \cline{5-13}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \multicolumn{1}{l}{}&amp;\multicolumn{1}{c}{\textbf{nID\textsuperscript{a}}}&amp;\multicolumn{1}{c}{\textbf{nEventTot\textsuperscript{b}}}&amp;\multicolumn{1}{c}{}&amp;\multicolumn{1}{c}{\textbf{0}}&amp;\multicolumn{1}{c}{\textbf{1}}&amp;\multicolumn{1}{c}{\textbf{2}}&amp;\multicolumn{1}{c}{\textbf{3}}&amp;\multicolumn{1}{c}{\textbf{4}}&amp;\multicolumn{1}{c}{\textbf{5}}&amp;\multicolumn{1}{c}{\textbf{6}}&amp;\multicolumn{1}{c}{\textbf{7}}&amp;\multicolumn{1}{c}{\textbf{8}}\tabularnewline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries 1}&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~0 mg&amp; 200&amp;197&amp;&amp; 92&amp; 56&amp; 33&amp; 9&amp; 4&amp;4&amp;2\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~100 mg&amp; 200&amp;137&amp;&amp;114&amp; 55&amp; 20&amp; 6&amp; 2&amp;2&amp;1\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~200 mg&amp; 200&amp;109&amp;&amp;126&amp; 48&amp; 18&amp; 7&amp; 1&amp;0&amp;0\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~400 mg&amp; 200&amp;107&amp;&amp;125&amp; 50&amp; 18&amp; 7&amp; 0&amp;0&amp;0\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp; 800&amp;550&amp;&amp;457&amp;209&amp; 89&amp;29&amp; 7&amp;6&amp;3\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries Placebo}&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Male&amp; 19&amp; 39&amp;&amp; 5&amp; 6&amp; 2&amp;2&amp;1&amp;1&amp;1&amp;0&amp;1\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Female&amp; 21&amp; 43&amp;&amp; 4&amp; 5&amp; 5&amp;3&amp;2&amp;1&amp;1&amp;0&amp;0\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp; 40&amp; 82&amp;&amp; 9&amp;11&amp; 7&amp;5&amp;3&amp;2&amp;2&amp;0&amp;1\tabularnewline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries 2}&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~50 mg&amp; 150&amp;112&amp;&amp; 80&amp; 44&amp; 17&amp; 5&amp; 2&amp;1&amp;1\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~100 mg&amp; 150&amp;109&amp;&amp; 82&amp; 43&amp; 15&amp; 6&amp; 3&amp;0&amp;1\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~200 mg&amp; 150&amp; 98&amp;&amp; 94&amp; 30&amp; 15&amp; 8&amp; 2&amp;0&amp;1\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp; 450&amp;319&amp;&amp;256&amp;117&amp; 47&amp;19&amp; 7&amp;1&amp;3\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries 50 mg}&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Male&amp; 27&amp; 17&amp;&amp;12&amp;13&amp; 2&amp;0&amp;0&amp;0&amp;0&amp;0&amp;0\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Female&amp; 13&amp; 18&amp;&amp; 5&amp; 1&amp; 5&amp;1&amp;1&amp;0&amp;0&amp;0&amp;0\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp; 40&amp; 35&amp;&amp;17&amp;14&amp; 7&amp;1&amp;1&amp;0&amp;0&amp;0&amp;0\tabularnewline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries All}&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp;1250&amp;869&amp;&amp;713&amp;326&amp;136&amp;48&amp;14&amp;7&amp;6\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries 100 mg}&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Male&amp; 21&amp;  8&amp;&amp;16&amp; 2&amp; 3&amp;0&amp;0&amp;0&amp;0&amp;0&amp;0\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Female&amp; 19&amp; 11&amp;&amp;12&amp; 4&amp; 2&amp;1&amp;0&amp;0&amp;0&amp;0&amp;0\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp; 40&amp; 19&amp;&amp;28&amp; 6&amp; 5&amp;1&amp;0&amp;0&amp;0&amp;0&amp;0\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries All}&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp;120&amp;136&amp;&amp;54&amp;31&amp;19&amp;7&amp;4&amp;2&amp;2&amp;0&amp;1\tabularnewline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \end{tabular}\end{center}}</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \footnotesize \textsuperscript{a}Total number of subjects. \textsuperscript{b}Total number of events.\newline\textsuperscript{c}Number of subjects with the indicated cumulative number of events.\end{table}</span>
 <span class="r-in"><span><span class="fu">summaryCountRTTE</span><span class="op">(</span><span class="va">rttedata</span>,</span></span>
-<span class="r-in"><span>  outerLevel <span class="op">=</span> <span class="st">"STUDYIDN"</span>,</span></span>
-<span class="r-in"><span>  outerLabel <span class="op">=</span> <span class="st">"Study"</span>,</span></span>
-<span class="r-in"><span>  innerLevel <span class="op">=</span> <span class="st">"TRTF"</span>,</span></span>
-<span class="r-in"><span>  innerLabel <span class="op">=</span> <span class="st">"Treatment"</span>,</span></span>
+<span class="r-in"><span>  outerLevel <span class="op">=</span> <span class="st">"TRTF"</span>,</span></span>
+<span class="r-in"><span>  outerLabel <span class="op">=</span> <span class="st">"Treatment"</span>,</span></span>
+<span class="r-in"><span>  innerLevel <span class="op">=</span> <span class="st">"SEXF"</span>,</span></span>
+<span class="r-in"><span>  innerLabel <span class="op">=</span> <span class="st">"Sex"</span>,</span></span>
 <span class="r-in"><span>  lumpCount <span class="op">=</span> <span class="fl">3</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> %latex.default(Ntable, file = "", first.hline.double = FALSE,     rgroup = unique(as.character(res_tab[, outerLevel])), rowname = as.character(res_tab[,         innerLevel]), rowlabel = rowLabel, n.rgroup = tapply((res_tab[,         outerLevel]), (res_tab[, outerLevel]), length), colheads = c(nIdColNm,         nEventTotColNm, nEventColNm), col.just = coljust, size = textSize,     insert.bottom = footnote, caption = caption, label = label,     here = here, numeric.dollar = numeric.dollar, cgroup = cgroup,     n.cgroup = n.cgroup, ...)%</span>
@@ -387,25 +378,27 @@ depending on the data.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \begin{center}</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \begin{tabular}{lSScSSSS}</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> \multicolumn{1}{l}{\bfseries \textbf{Study / Treatment}}&amp;\multicolumn{2}{c}{\bfseries \textbf{Total}}&amp;\multicolumn{1}{c}{\bfseries }&amp;\multicolumn{4}{c}{\bfseries \textbf{nID per nEvent\textsuperscript{c}}}\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \multicolumn{1}{l}{\bfseries \textbf{Treatment / Sex}}&amp;\multicolumn{2}{c}{\bfseries \textbf{Total}}&amp;\multicolumn{1}{c}{\bfseries }&amp;\multicolumn{4}{c}{\bfseries \textbf{nID per nEvent\textsuperscript{c}}}\tabularnewline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \cline{2-3} \cline{5-8}</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \multicolumn{1}{l}{}&amp;\multicolumn{1}{c}{\textbf{nID\textsuperscript{a}}}&amp;\multicolumn{1}{c}{\textbf{nEventTot\textsuperscript{b}}}&amp;\multicolumn{1}{c}{}&amp;\multicolumn{1}{c}{\textbf{0}}&amp;\multicolumn{1}{c}{\textbf{1}}&amp;\multicolumn{1}{c}{\textbf{2}}&amp;\multicolumn{1}{c}{\textbf{3 or more}}\tabularnewline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries 1}&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~0 mg&amp; 200&amp;197&amp;&amp; 92&amp; 56&amp; 33&amp;19\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~100 mg&amp; 200&amp;137&amp;&amp;114&amp; 55&amp; 20&amp;11\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~200 mg&amp; 200&amp;109&amp;&amp;126&amp; 48&amp; 18&amp; 8\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~400 mg&amp; 200&amp;107&amp;&amp;125&amp; 50&amp; 18&amp; 7\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp; 800&amp;550&amp;&amp;457&amp;209&amp; 89&amp;45\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries Placebo}&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Male&amp; 19&amp; 39&amp;&amp; 5&amp; 6&amp; 2&amp; 6\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Female&amp; 21&amp; 43&amp;&amp; 4&amp; 5&amp; 5&amp; 7\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp; 40&amp; 82&amp;&amp; 9&amp;11&amp; 7&amp;13\tabularnewline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries 2}&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~50 mg&amp; 150&amp;112&amp;&amp; 80&amp; 44&amp; 17&amp; 9\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~100 mg&amp; 150&amp;109&amp;&amp; 82&amp; 43&amp; 15&amp;10\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~200 mg&amp; 150&amp; 98&amp;&amp; 94&amp; 30&amp; 15&amp;11\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp; 450&amp;319&amp;&amp;256&amp;117&amp; 47&amp;30\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries 50 mg}&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Male&amp; 27&amp; 17&amp;&amp;12&amp;13&amp; 2&amp; 0\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Female&amp; 13&amp; 18&amp;&amp; 5&amp; 1&amp; 5&amp; 2\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp; 40&amp; 35&amp;&amp;17&amp;14&amp; 7&amp; 2\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries 100 mg}&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Male&amp; 21&amp;  8&amp;&amp;16&amp; 2&amp; 3&amp; 0\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~Female&amp; 19&amp; 11&amp;&amp;12&amp; 4&amp; 2&amp; 1\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp; 40&amp; 19&amp;&amp;28&amp; 6&amp; 5&amp; 1\tabularnewline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> {\bfseries All}&amp;&amp;&amp;&amp;&amp;&amp;&amp;\tabularnewline</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp;1250&amp;869&amp;&amp;713&amp;326&amp;136&amp;75\tabularnewline</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ~~All&amp;120&amp;136&amp;&amp;54&amp;31&amp;19&amp;16\tabularnewline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \hline</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \end{tabular}\end{center}}</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \footnotesize \textsuperscript{a}Total number of subjects. \textsuperscript{b}Total number of events.\newline\textsuperscript{c}Number of subjects with the indicated cumulative number of events.\end{table}</span>

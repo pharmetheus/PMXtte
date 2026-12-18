@@ -79,10 +79,10 @@
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
     <dl><dt>mapping</dt>
-<dd><p>Set of aesthetic mappings created by <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code> or
-<code><a href="https://ggplot2.tidyverse.org/reference/aes_.html" class="external-link">aes_()</a></code>. If specified and <code>inherit.aes = TRUE</code> (the
-default), it is combined with the default mapping at the top level of the
-plot. You must supply <code>mapping</code> if there is no plot mapping.</p></dd>
+<dd><p>Set of aesthetic mappings created by <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code>. If specified and
+<code>inherit.aes = TRUE</code> (the default), it is combined with the default mapping
+at the top level of the plot. You must supply <code>mapping</code> if there is no plot
+mapping.</p></dd>
 
 
 <dt>data</dt>
@@ -123,7 +123,9 @@ a warning. If <code>TRUE</code>, missing values are silently removed.</p></dd>
 <code>NA</code>, the default, includes if any aesthetics are mapped.
 <code>FALSE</code> never includes, and <code>TRUE</code> always includes.
 It can also be a named logical vector to finely select the aesthetics to
-display.</p></dd>
+display. To include legend keys for all levels, even
+when no data exists, use <code>TRUE</code>.  If <code>NA</code>, all levels are shown in legend,
+but unobserved levels are omitted.</p></dd>
 
 
 <dt>inherit.aes</dt>
@@ -132,10 +134,31 @@ than combining with them.</p></dd>
 
 
 <dt>...</dt>
-<dd><p>Other arguments passed on to <code><a href="https://ggplot2.tidyverse.org/reference/layer.html" class="external-link">layer()</a></code>. These are
-often aesthetics, used to set an aesthetic to a fixed value, like
-<code>colour = "red"</code> or <code>size = 3</code>. They may also be parameters
-to the paired geom/stat.</p></dd>
+<dd><p>Other arguments passed on to <code><a href="https://ggplot2.tidyverse.org/reference/layer.html" class="external-link">layer()</a></code>'s <code>params</code> argument. These
+arguments broadly fall into one of 4 categories below. Notably, further
+arguments to the <code>position</code> argument, or aesthetics that are required
+can <em>not</em> be passed through <code>...</code>. Unknown arguments that are not part
+of the 4 categories below are ignored.</p><ul><li><p>Static aesthetics that are not mapped to a scale, but are at a fixed
+value and apply to the layer as a whole. For example, <code>colour = "red"</code>
+or <code>linewidth = 3</code>. The geom's documentation has an <strong>Aesthetics</strong>
+section that lists the available options. The 'required' aesthetics
+cannot be passed on to the <code>params</code>. Please note that while passing
+unmapped aesthetics as vectors is technically possible, the order and
+required length is not guaranteed to be parallel to the input data.</p></li>
+<li><p>When constructing a layer using
+a <code>stat_*()</code> function, the <code>...</code> argument can be used to pass on
+parameters to the <code>geom</code> part of the layer. An example of this is
+<code>stat_density(geom = "area", outline.type = "both")</code>. The geom's
+documentation lists which parameters it can accept.</p></li>
+<li><p>Inversely, when constructing a layer using a
+<code>geom_*()</code> function, the <code>...</code> argument can be used to pass on parameters
+to the <code>stat</code> part of the layer. An example of this is
+<code>geom_area(stat = "density", adjust = 0.5)</code>. The stat's documentation
+lists which parameters it can accept.</p></li>
+<li><p>The <code>key_glyph</code> argument of <code><a href="https://ggplot2.tidyverse.org/reference/layer.html" class="external-link">layer()</a></code> may also be passed on through
+<code>...</code>. This can be one of the functions described as
+<a href="https://ggplot2.tidyverse.org/reference/draw_key.html" class="external-link">key glyphs</a>, to change the display of the layer in the legend.</p></li>
+</ul></dd>
 
 
 <dt>cuminc</dt>
@@ -147,7 +170,7 @@ events. If <code>FALSE</code> (the default), the survival function.</p></dd>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">PMXtte</span><span class="fu">::</span><span class="va"><a href="simplettedata.html">simplettedata</a></span></span></span>
+<span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="filter_xth_event.html">filter_xth_event</a></span><span class="op">(</span><span class="fu">PMXtte</span><span class="fu">::</span><span class="va"><a href="RTTEdata.html">RTTEdata</a></span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">stat_kaplanmeier</span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">TIME</span>, y <span class="op">=</span> <span class="va">DV</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -155,7 +178,7 @@ events. If <code>FALSE</code> (the default), the survival function.</p></dd>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Supported variables defined in `aes()` and facetting</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">stat_kaplanmeier</span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">TIME</span>, y <span class="op">=</span> <span class="va">DV</span>, color <span class="op">=</span> <span class="va">AUCQF</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">stat_kaplanmeier</span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">TIME</span>, y <span class="op">=</span> <span class="va">DV</span>, color <span class="op">=</span> <span class="va">TRTF</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="op">~</span><span class="va">SEXF</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="stat_kaplanmeier-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>

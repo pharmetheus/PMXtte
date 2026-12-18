@@ -40,6 +40,9 @@
     <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/RTTEdata.html</loc>
   </url>
   <url>
+    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/RTTEnonmemdata.html</loc>
+  </url>
+  <url>
     <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/RTTEsimdata.html</loc>
   </url>
   <url>
@@ -80,12 +83,6 @@
   </url>
   <url>
     <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/makeSummaryTableTTE.html</loc>
-  </url>
-  <url>
-    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/simplettedata.html</loc>
-  </url>
-  <url>
-    <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/simplettesimdata.html</loc>
   </url>
   <url>
     <loc>https://rpkgs-docs.pmx.one/PMXtte/reference/stat_kaplanmeier.html</loc>

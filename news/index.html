@@ -59,6 +59,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="pmxtte-development-version">PMXtte (development version)<a class="anchor" aria-label="anchor" href="#pmxtte-development-version"></a></h2>
 <ul><li>
+<strong>Breaking change</strong>: the default time column of <code><a href="../reference/filter_xth_event.html">filter_xth_event()</a></code> is now <code>time_col = "TIME"</code> (was <code>"TSFDW"</code>).</li>
+<li>
 <code>plotKaplanMeier()</code> and <code>ggKMvpc()</code> are removed, superseded by <code><a href="../reference/ggKAP.html">ggKAP()</a></code>.</li>
 <li>survminer and ggpubr are no longer dependencies.</li>
 <li>
@@ -79,7 +81,9 @@
 <li>New <code>createTTESim(printPsn = TRUE)</code> prints the PsN command to run the simulation model, e.g. <code>execute run1vpc.mod -extra_output=vpctabrun1.csv</code>.</li>
 <li>
 <code>summaryCountRTTE(lumpCount, dropCount0)</code> now also apply with <code>asList = TRUE</code> (they were ignored).</li>
-<li>New <code>RTTEdata</code> and <code>RTTEsimdata</code>, light simulated (R)TTE data sets.</li>
+<li>New light simulated (R)TTE data sets: <code>RTTEnonmemdata</code>, a NONMEM data set (numeric columns, reset, dose, observation and other records, a time-varying covariate, <code>INCLFIRST</code> for time to first event data), also available as a CSV file (<code>system.file("extdata", "RTTEnonmemdata.csv", package = "PMXtte")</code>); <code>RTTEdata</code>, its observation records (<code>EVID == 0</code>) with factors; and <code>RTTEsimdata</code>, the matching simulations.</li>
+<li>
+<code>simplettedata</code> and <code>simplettesimdata</code> are removed: use <code>RTTEdata</code> and <code>RTTEsimdata</code> instead (<code>filter_xth_event(RTTEdata, 1)</code> for time to first event data). The example data files in <code>inst/extdata</code> (<code>DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv</code>, <code>DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv</code>, <code>vpcdat.rds</code> and <code>tte_data1.dat</code>) are removed too. All examples and tests now use <code>RTTEnonmemdata</code>, <code>RTTEdata</code> and <code>RTTEsimdata</code>.</li>
 <li>New vignettes: Quick-Start, Walkthrough, and deep dives on <code><a href="../reference/ggKAP.html">ggKAP()</a></code> and RTTE. The <code>ggKAP</code> vignette is merged into them.</li>
 </ul></div>
     <div class="section level2">

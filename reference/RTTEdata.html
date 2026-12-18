@@ -74,7 +74,8 @@ event, and one last record for censoring (end of study or drop-out).</p>
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>A data frame with 256 rows and 11 columns:</p><dl><dt>ID</dt>
+    <p>A data frame with 256 rows and 15 columns (see <a href="RTTEnonmemdata.html">RTTEnonmemdata</a> for
+details):</p><dl><dt>ID</dt>
 <dd><p>subject identifier (1 to 120)</p></dd>
 
 <dt>TIME</dt>
@@ -86,6 +87,9 @@ event, and one last record for censoring (end of study or drop-out).</p>
 <dt>EVID</dt>
 <dd><p>event identifier, always 0 (observation)</p></dd>
 
+<dt>AMT</dt>
+<dd><p>dose amount, always 0</p></dd>
+
 <dt>RTTE</dt>
 <dd><p>record number within a subject: 1 for the first event,
 2 for the second, etc.</p></dd>
@@ -93,8 +97,14 @@ event, and one last record for censoring (end of study or drop-out).</p>
 <dt>EVCOUNT</dt>
 <dd><p>cumulative number of events of the subject</p></dd>
 
+<dt>INCLFIRST</dt>
+<dd><p>1 for the first record of each subject (time to first
+event data), 0 otherwise</p></dd>
+
 <dt>ENDTIME</dt>
-<dd><p>end of follow-up of the subject (weeks)</p></dd>
+<dd><p>end of the records of the subject in <a href="RTTEnonmemdata.html">RTTEnonmemdata</a>
+(weeks): the time of censoring, except for 6 subjects with records
+after it</p></dd>
 
 <dt>DOSE</dt>
 <dd><p>dose (mg): 0, 50 or 100</p></dd>
@@ -102,25 +112,32 @@ event, and one last record for censoring (end of study or drop-out).</p>
 <dt>TRTF</dt>
 <dd><p>treatment, a factor: "Placebo", "50 mg", "100 mg"</p></dd>
 
+<dt>SEXN</dt>
+<dd><p>sex: 1 Male, 2 Female</p></dd>
+
 <dt>SEXF</dt>
 <dd><p>sex, a factor: "Male", "Female"</p></dd>
 
 <dt>WT</dt>
 <dd><p>body weight (kg)</p></dd>
 
+<dt>COSEAS</dt>
+<dd><p>time-varying covariate: cosine of the calendar week
+(season)</p></dd>
+
 
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The time to first event (TTE) data is the subset of the first records:
-<code>filter_xth_event(RTTEdata, 1, time_col = "TIME")</code>.</p>
-<p>Events were simulated from a Weibull hazard with inter-individual
-variability, an Emax dose effect, a sex effect and a body weight effect. See
-<code>data-raw/RTTEdata.R</code> in the source of the package.</p>
+    <p><code>RTTEdata</code> is the subset of the observation records of <a href="RTTEnonmemdata.html">RTTEnonmemdata</a>
+(<code>EVID == 0</code>), with the factors <code>TRTF</code> and <code>SEXF</code> added.</p>
+<p>The time to first event (TTE) data is the subset of the first records:
+<code>filter_xth_event(RTTEdata, 1)</code>, or <code>subset(RTTEdata, INCLFIRST == 1)</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><a href="RTTEsimdata.html">RTTEsimdata</a> for the matching simulations.</p></div>
+    <div class="dont-index"><p><a href="RTTEnonmemdata.html">RTTEnonmemdata</a> for the full NONMEM data set, <a href="RTTEsimdata.html">RTTEsimdata</a> for
+the matching simulations.</p></div>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>
