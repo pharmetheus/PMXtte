@@ -7,7 +7,8 @@
 #   make_tests("nmtest")   # data + estimation models
 #   # ... run the estimation models in NONMEM, copy back the .ext files ...
 #   make_sims("nmtest")    # simulation models (needs the .ext files)
-#   # ... run the simulation models in NONMEM, copy back the simtab_ files ...
+#   # ... run the simulation models in NONMEM (make_sims() prints the PsN
+#   # commands), copy back the simtab_<run>.csv files ...
 #   check_sims("nmtest")   # check the simulated data
 #
 # NONMEM runs on a server: README.md lists which files to copy, from and to
@@ -220,7 +221,7 @@ make_sims <- function(outDir = "nmtest", updateInits = TRUE, nSubs = 100) {
     createTTESim(
       modFile = mod,
       outFile = simmod,
-      simTabFile = paste0("simtab_", x$run),
+      simTabFile = paste0("simtab_", x$run, ".csv"),
       rtte = isTRUE(x$rtte),
       intervalCensoring = if (isTRUE(x$ic)) "VISIT" else NULL,
       updateInits = updateInits,
@@ -240,12 +241,12 @@ check_sims <- function(outDir = "nmtest") {
   on.exit(setwd(old))
   res <- list()
   for (x in runs) {
-    simtab <- paste0("simtab_", x$run)
+    simtab <- paste0("simtab_", x$run, ".csv")
     if (!file.exists(simtab)) {
       warning("No ", simtab, ": run ", x$run, "_sim.mod first. Skipped.", call. = FALSE)
       next
     }
-    sdata <- read.table(simtab, header = TRUE)
+    sdata <- read.csv(simtab)
     odata <- read.csv(paste0(x$run, ".csv")) %>% filter(EVID == 0)
     message("== ", x$run)
     checkTTESim(sdata = sdata, odata = odata, rtte = isTRUE(x$rtte)) # warns if a check fails

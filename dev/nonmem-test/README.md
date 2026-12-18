@@ -17,13 +17,15 @@ folder, here `<server>/nmtest/`. Keep all files of a run in that folder.
 |---|---|---|---|
 | 1 | local | `devtools::load_all()`<br>`source("dev/nonmem-test/make-nonmem-tests.R")`<br>`make_tests("nmtest")` | `<run>.mod`, `<run>.csv`, `<run>_sim.csv`<br>local `nmtest/` → `<server>/nmtest/` |
 | 2 | server | Run the estimations: `execute <run>.mod` | `<run>.ext` (and `<run>.lst`)<br>`<server>/nmtest/` → local `nmtest/` |
-| 3 | local | `make_sims("nmtest")` (reads the `.ext`) | `<run>_sim.mod`<br>local `nmtest/` → `<server>/nmtest/` |
-| 4 | server | Run the simulations: `execute <run>_sim.mod` | `simtab_<run>`<br>`<server>/nmtest/<run>_sim.dir1/NM_run1/` → local `nmtest/` |
+| 3 | local | `make_sims("nmtest")` (reads the `.ext`, prints the PsN commands of step 4) | `<run>_sim.mod`<br>local `nmtest/` → `<server>/nmtest/` |
+| 4 | server | Run the simulations: `execute <run>_sim.mod -extra_output=simtab_<run>.csv` | `simtab_<run>.csv`<br>`<server>/nmtest/` → local `nmtest/` |
 | 5 | local | `check_sims("nmtest")` | |
 
-* With PsN, `simtab_<run>` stays in the run subfolder (`NM_run1/`), not next to
-  the model.
-* `simtab_<run>` is appended to: delete it before running a simulation again.
+* `simtab_<run>.csv` is comma-separated, with a header. NONMEM writes it in the
+  PsN run subfolder (`<run>_sim.dir1/NM_run1/`): `-extra_output` copies it
+  next to the model. Without it, take it from `NM_run1/`.
+* `simtab_<run>.csv` is appended to: delete it before running a simulation
+  again in the same folder.
 
 ## Runs
 
