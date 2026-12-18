@@ -14,7 +14,7 @@
 * New `createTTESim(printPsn = TRUE)` prints the PsN command to run the simulation model, e.g. `execute run1vpc.mod -extra_output=vpctabrun1.csv`.
 * `summaryCountRTTE(lumpCount, dropCount0)` now also apply with `asList = TRUE` (they were ignored).
 * New light simulated (R)TTE data sets: `RTTEnonmemdata`, a NONMEM data set (numeric columns, reset, dose, observation and other records, a time-varying covariate, `INCLFIRST` for time to first event data), also available as a CSV file (`system.file("extdata", "RTTEnonmemdata.csv", package = "PMXtte")`); `RTTEdata`, its observation records (`EVID == 0`) with factors; and `RTTEsimdata`, the matching simulations.
-* `simplettedata` and `simplettesimdata` are removed: use `RTTEdata` and `RTTEsimdata` instead (`filter_xth_event(RTTEdata, 1)` for time to first event data). The example data files in `inst/extdata` (`DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv`, `DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv`, `vpcdat.rds` and `tte_data1.dat`) are removed too. All examples and tests now use `RTTEnonmemdata`, `RTTEdata` and `RTTEsimdata`; the example model `rtte_mod.mod` now reads `RTTEnonmemdata.csv`.
+* `simplettedata` and `simplettesimdata` are removed: use `RTTEdata` and `RTTEsimdata` instead (`filter_xth_event(RTTEdata, 1)` for time to first event data). The example data files in `inst/extdata` (`DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv`, `DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv`, `vpcdat.rds` and `tte_data1.dat`) are removed too. All examples and tests now use `RTTEnonmemdata`, `RTTEdata` and `RTTEsimdata`.
 * New vignettes: Quick-Start, Walkthrough, and deep dives on `ggKAP()` and RTTE. The `ggKAP` vignette is merged into them.
 
 # PMXtte 1.0.0
