@@ -14,4 +14,5 @@ draftstuff.R
 ^pkgdown$
 ^dev$
 ^CLAUDE\.md$
+^\.claude$
 ^\.rcheck$

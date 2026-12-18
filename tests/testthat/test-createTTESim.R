@@ -372,14 +372,14 @@ test_that("createTTESim fixes OMEGA BLOCK", {
 -1000000000    1.50E+00    2.00E+01    5.00E-01     4.00E-02     1.23E-01     0.00E+00     4.56E-01     0.00E+00     0.00E+00     4.56E-01     0.00E+00     0.00E+00     0.00E+00     2.50E-01     0.00E+00     0.00E+00     0.00E+00     1.50E-01     3.60E-01    123.456
 -1000000006    0.00E+00    0.00E+00    0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00     0.00E+00"
     # nolint end
-    readr::write_lines(dummyext, file.path(tmpdir, "test.ext"))
-    readr::write_lines(
+    writeLines(dummyext, file.path(tmpdir, "test.ext"))
+    writeLines(
       paste0(
         "$PROBLEM\nDUMMY\n$PK\nDUMMY\n$DES\nDUMMY\n$TAB\nDUMMY\n",
         "$THETA 1 2 3\n$OMEGA 1\n$OMEGA BLOCK(1)  2\n$OMEGA BLOCK(1) SAME\n",
         "$OMEGA BLOCK(2) 2 1 2\n$COV\nDUMMY\n$ERROR\nDUMMY\n"
       ),
-      file = file.path(tmpdir, "test.mod")
+      con = file.path(tmpdir, "test.mod")
     )
     ans <- createTTESim(file.path(tmpdir, "test.mod"), outFile = NULL)
     expect_equal(
