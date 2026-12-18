@@ -75,7 +75,7 @@ perform simulations, outputting simulated event times and covariates.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">createTTESim</span><span class="op">(</span></span>
 <span>  <span class="va">modFile</span>,</span>
 <span>  outFile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/fileutils.html" class="external-link">file_path_sans_ext</a></span><span class="op">(</span><span class="va">modFile</span><span class="op">)</span>, <span class="st">"vpc.mod"</span><span class="op">)</span>,</span>
-<span>  simTabFile <span class="op">=</span> <span class="fu">PMXtte</span><span class="fu">:::</span><span class="fu">make_simtab_name</span><span class="op">(</span><span class="va">modFile</span><span class="op">)</span>,</span>
+<span>  simTabFile <span class="op">=</span> <span class="fu">PMXtte</span><span class="fu">:::</span><span class="fu">make_simtab_name</span><span class="op">(</span><span class="va">modFile</span>, suffix <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span>,</span>
 <span>  rtte <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mTimeResolution <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  timeVar <span class="op">=</span> <span class="st">"TIME"</span>,</span>
@@ -106,7 +106,8 @@ perform simulations, outputting simulated event times and covariates.</p>
 <span>  includeThetaComments <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  includeTABLE <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  replaceSUB <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  commentERROR <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  commentERROR <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  printPsn <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -126,8 +127,8 @@ vector. Default is <code>&lt;modFile&gt;vpc.mod</code>.</p></dd>
 
 <dt>simTabFile</dt>
 <dd><p>Character string specifying the filename for the
-simulation output file (the simulated events). Default:
-<code>vpctab&lt;modFile_without_extension&gt;</code>.</p></dd>
+simulation output file (the simulated events), a comma-separated (CSV)
+file with a header. Default: <code>vpctab&lt;modFile_without_extension&gt;.csv</code>.</p></dd>
 
 
 <dt>rtte</dt>
@@ -271,9 +272,12 @@ use in the NONMEM code in <code>$ERROR</code>. Default <code>"SURX"</code>.</p><
 
 
 <dt>fortranOutputFormat</dt>
-<dd><p>Character string specifying the FORTRAN output
-format for the <code>simTabFile</code>. Default Scientific notation with 7 decimals
-<code>"E13.7"</code>.</p></dd>
+<dd><p>Character string specifying the FORTRAN edit
+descriptor of each value in the <code>simTabFile</code>; values are separated by
+commas. Default <code>"E13.7"</code>: scientific notation with 7 significant digits
+(e.g. <code>0.1234568E+03</code>, <code>-.1234568E+03</code>). For one digit before the
+decimal point, use e.g. <code>"1PE14.7"</code> (<code>1.2345679E+02</code>); with <code>"1PE13.7"</code>
+negative values do not fit and are written as <code>*************</code>.</p></dd>
 
 
 <dt>updateInits</dt>
@@ -302,6 +306,13 @@ make sure it is using <code>ADVAN6</code>. Default <code>TRUE</code>.</p></dd>
 <dt>commentERROR</dt>
 <dd><p>Logical, indicating whether to comment out the lines of
 original <code>$ERROR</code> block. Default <code>TRUE</code>.</p></dd>
+
+
+<dt>printPsn</dt>
+<dd><p>Logical, whether to print the PsN command to run the
+simulation, e.g. <code>execute run1vpc.mod -extra_output=vpctabrun1.csv</code>, so
+that the <code>simTabFile</code> is copied from the NONMEM run directory. Only when
+<code>outFile</code> is not <code>NULL</code>. Default <code>TRUE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -340,10 +351,12 @@ code.</p>
 <span class="r-in"><span>  modFile <span class="op">=</span> <span class="va">mypath</span>, rtte <span class="op">=</span> <span class="cn">TRUE</span>, timeVaryingCovs <span class="op">=</span> <span class="st">"DOSEN"</span>,</span></span>
 <span class="r-in"><span>  updateInits <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> execute rtte_modvpc.mod -extra_output=vpctabrtte_mod.csv</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Example usage: TTE with no covariates in output</span></span></span>
 <span class="r-in"><span><span class="va">mypath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"tte_weibull.mod"</span>, package <span class="op">=</span> <span class="st">"PMXtte"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">createTTESim</span><span class="op">(</span>modFile <span class="op">=</span> <span class="va">mypath</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> execute tte_weibullvpc.mod -extra_output=vpctabtte_weibull.csv</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>

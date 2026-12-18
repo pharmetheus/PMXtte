@@ -75,6 +75,9 @@
 <li>
 <code><a href="../reference/createTTESim.html">createTTESim()</a></code> now works with PMXFrem &gt;= 2.0.0.</li>
 <li>
+<code><a href="../reference/createTTESim.html">createTTESim()</a></code> now writes the simulated events to a comma-separated file with a header: <code>simTabFile</code> defaults to <code>vpctab&lt;run&gt;.csv</code> (was <code>vpctab&lt;run&gt;</code>, space-separated). <code>fortranOutputFormat</code> (default <code>"E13.7"</code>) still sets the format of each value.</li>
+<li>New <code>createTTESim(printPsn = TRUE)</code> prints the PsN command to run the simulation model, e.g. <code>execute run1vpc.mod -extra_output=vpctabrun1.csv</code>.</li>
+<li>
 <code>summaryCountRTTE(lumpCount, dropCount0)</code> now also apply with <code>asList = TRUE</code> (they were ignored).</li>
 <li>New <code>RTTEdata</code> and <code>RTTEsimdata</code>, light simulated (R)TTE data sets.</li>
 <li>New vignettes: Quick-Start, Walkthrough, and deep dives on <code><a href="../reference/ggKAP.html">ggKAP()</a></code> and RTTE. The <code>ggKAP</code> vignette is merged into them.</li>

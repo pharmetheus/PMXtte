@@ -365,9 +365,9 @@
 <span><span class="co">#&gt; IF (NEWIND.EQ.0) THEN      ; Only for the first record</span></span>
 <span><span class="co">#&gt;   COM(5) = (IREP-1)*NINDR+1 ; Reset simulation ID counter</span></span>
 <span><span class="co">#&gt; "  ! Initialize sim output file</span></span>
-<span><span class="co">#&gt; "  OPEN (99, FILE = 'vpctabrtte_mod', POSITION='APPEND')</span></span>
+<span><span class="co">#&gt; "  OPEN (99, FILE = 'vpctabrtte_mod.csv', POSITION='APPEND')</span></span>
 <span><span class="co">#&gt; "  IF (IREP.EQ.1) THEN !Write header for 1st subproblem</span></span>
-<span><span class="co">#&gt; "    WRITE (99,'(A,8(1XA))') 'ID','DV','TIME','RTTE','SUR','ICOUNT','ITER','RAND','DOSEN'</span></span>
+<span><span class="co">#&gt; "    WRITE (99,'(A,8(",",A))') 'ID','DV','TIME','RTTE','SUR','ICOUNT','ITER','RAND','DOSEN'</span></span>
 <span><span class="co">#&gt; "  ENDIF</span></span>
 <span><span class="co">#&gt; ENDIF</span></span>
 <span><span class="co">#&gt; IF (NEWIND.EQ.1) THEN      ; For every new ind except first in dataset</span></span>
@@ -414,7 +414,7 @@
 <span><span class="co">#&gt; COM(6)=COM(6)+1          ; Event counter</span></span>
 <span><span class="co">#&gt; TDV=1</span></span>
 <span><span class="co">#&gt; " !Write TTE specific output</span></span>
-<span><span class="co">#&gt; "    WRITE (99,'(E13.7,8(1XE13.7))') ID,TDV,COM(1),COM(6),COM(3),COM(5),ITER,COM(2),COM(8)</span></span>
+<span><span class="co">#&gt; "    WRITE (99,'(E13.7,8(",",E13.7))') ID,TDV,COM(1),COM(6),COM(3),COM(5),ITER,COM(2),COM(8)</span></span>
 <span><span class="co">#&gt; "    CALL RANDOM(2,R)</span></span>
 <span><span class="co">#&gt; COM(2)=R            ; Store new random number</span></span>
 <span><span class="co">#&gt; ENDIF</span></span>
@@ -442,7 +442,7 @@
 <span><span class="co">#&gt;  COM(6)=COM(6)+1 ; Event counter</span></span>
 <span><span class="co">#&gt;  </span></span>
 <span><span class="co">#&gt;  COM(8)=DOSEN</span></span>
-<span><span class="co">#&gt; " WRITE (99,'(E13.7,8(1XE13.7))') ID,TDVX,COM(4),COM(6),COM(3),COM(5),ITER,COM(2),COM(8)</span></span>
+<span><span class="co">#&gt; " WRITE (99,'(E13.7,8(",",E13.7))') ID,TDVX,COM(4),COM(6),COM(3),COM(5),ITER,COM(2),COM(8)</span></span>
 <span><span class="co">#&gt; ENDIF</span></span>
 <span><span class="co">#&gt; IF (NDREC.EQ.LIREC.AND.NIREC.EQ.NINDR) THEN ; Last record for last individual</span></span>
 <span><span class="co">#&gt;   CLOSE(99) ; Close File pointer</span></span>

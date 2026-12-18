@@ -212,9 +212,9 @@
 <span><span class="co">#&gt; IF (NEWIND.EQ.0) THEN      ; Only for the first record</span></span>
 <span><span class="co">#&gt;   COM(5) = (IREP-1)*NINDR+1 ; Reset simulation ID counter</span></span>
 <span><span class="co">#&gt; "  ! Initialize sim output file</span></span>
-<span><span class="co">#&gt; "  OPEN (99, FILE = 'vpctabtte_weibull', POSITION='APPEND')</span></span>
+<span><span class="co">#&gt; "  OPEN (99, FILE = 'vpctabtte_weibull.csv', POSITION='APPEND')</span></span>
 <span><span class="co">#&gt; "  IF (IREP.EQ.1) THEN !Write header for 1st subproblem</span></span>
-<span><span class="co">#&gt; "    WRITE (99,'(A,7(1XA))') 'ID','DV','TIME','RTTE','SUR','ICOUNT','ITER','RAND'</span></span>
+<span><span class="co">#&gt; "    WRITE (99,'(A,7(",",A))') 'ID','DV','TIME','RTTE','SUR','ICOUNT','ITER','RAND'</span></span>
 <span><span class="co">#&gt; "  ENDIF</span></span>
 <span><span class="co">#&gt; ENDIF</span></span>
 <span><span class="co">#&gt; IF (NEWIND.EQ.1) THEN      ; For every new ind except first in dataset</span></span>
@@ -299,14 +299,14 @@
 <span><span class="co">#&gt;   TDVX=1</span></span>
 <span><span class="co">#&gt;   RTTE=1 </span></span>
 <span><span class="co">#&gt;  ; Write event specific output</span></span>
-<span><span class="co">#&gt; "      WRITE (99,'(E13.7,7(1XE13.7))') ID,TDVX,COM(1),RTTE,COM(3),COM(5),ITER,COM(2)</span></span>
+<span><span class="co">#&gt; "      WRITE (99,'(E13.7,7(",",E13.7))') ID,TDVX,COM(1),RTTE,COM(3),COM(5),ITER,COM(2)</span></span>
 <span><span class="co">#&gt;   ELSE</span></span>
 <span><span class="co">#&gt;   IF (LIREC.EQ.NDREC) THEN ;Right Censoring</span></span>
 <span><span class="co">#&gt;    TDVX=0</span></span>
 <span><span class="co">#&gt;    COM(3)=SURX2; Survival at last record, not neccesarily censoring time</span></span>
 <span><span class="co">#&gt;    COM(6)=COM(6)+1 ; Event counter</span></span>
 <span><span class="co">#&gt;    </span></span>
-<span><span class="co">#&gt;   " WRITE (99,'(E13.7,7(1XE13.7))') ID,TDVX,COM(4),COM(6),COM(3),COM(5),ITER,COM(2)</span></span>
+<span><span class="co">#&gt;   " WRITE (99,'(E13.7,7(",",E13.7))') ID,TDVX,COM(4),COM(6),COM(3),COM(5),ITER,COM(2)</span></span>
 <span><span class="co">#&gt;   ENDIF</span></span>
 <span><span class="co">#&gt;   ENDIF</span></span>
 <span><span class="co">#&gt; ENDIF</span></span>
