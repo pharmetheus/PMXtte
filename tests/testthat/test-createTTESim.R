@@ -155,11 +155,11 @@ test_that("createTTESim writes a comma-separated simTabFile", {
     code,
     fixed = TRUE
   )))
-  # Data: default 1PE13.7, comma between values
-  writes <- grep("WRITE \\(99,'\\(1PE", code, value = TRUE)
+  # Data: default E13.7, comma between values
+  writes <- grep("WRITE \\(99,'\\(E", code, value = TRUE)
   expect_length(writes, 2) # event and right censoring
   expect_true(all(grepl(
-    "WRITE (99,'(1PE13.7,8(\",\",1PE13.7))') ID,", writes,
+    "WRITE (99,'(E13.7,8(\",\",E13.7))') ID,", writes,
     fixed = TRUE
   )))
 

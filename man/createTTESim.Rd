@@ -33,7 +33,7 @@ createTTESim(
   hzdCompartment = "A(1)",
   surVar = "SUR",
   surVarError = "SURX",
-  fortranOutputFormat = "1PE13.7",
+  fortranOutputFormat = "E13.7",
   updateInits = TRUE,
   includeThetaComments = TRUE,
   includeTABLE = FALSE,
@@ -147,11 +147,10 @@ use in the NONMEM code in \verb{$ERROR}. Default \code{"SURX"}.}
 
 \item{fortranOutputFormat}{Character string specifying the FORTRAN edit
 descriptor of each value in the \code{simTabFile}; values are separated by
-commas. Default \code{"1PE13.7"}: scientific notation with one digit before
-and 7 after the decimal point (e.g. \code{1.2345679E+02}), like
-\verb{$TABLE FORMAT=,1PE13.7}. With this width, negative values do not fit and
-are written as \verb{*************}: use e.g. \code{"1PE14.7"} if a covariate in the
-output can be negative.}
+commas. Default \code{"E13.7"}: scientific notation with 7 significant digits
+(e.g. \code{0.1234568E+03}, \code{-.1234568E+03}). For one digit before the
+decimal point, use e.g. \code{"1PE14.7"} (\code{1.2345679E+02}); with \code{"1PE13.7"}
+negative values do not fit and are written as \verb{*************}.}
 
 \item{updateInits}{Logical, indicating whether the simulation parameters
 should be updated to the final estimates of the estimation. Assumes that a

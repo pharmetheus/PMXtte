@@ -96,11 +96,10 @@
 #'   use in the NONMEM code in `$ERROR`. Default `"SURX"`.
 #' @param fortranOutputFormat Character string specifying the FORTRAN edit
 #'   descriptor of each value in the `simTabFile`; values are separated by
-#'   commas. Default `"1PE13.7"`: scientific notation with one digit before
-#'   and 7 after the decimal point (e.g. `1.2345679E+02`), like
-#'   `$TABLE FORMAT=,1PE13.7`. With this width, negative values do not fit and
-#'   are written as `*************`: use e.g. `"1PE14.7"` if a covariate in the
-#'   output can be negative.
+#'   commas. Default `"E13.7"`: scientific notation with 7 significant digits
+#'   (e.g. `0.1234568E+03`, `-.1234568E+03`). For one digit before the
+#'   decimal point, use e.g. `"1PE14.7"` (`1.2345679E+02`); with `"1PE13.7"`
+#'   negative values do not fit and are written as `*************`.
 #' @param updateInits Logical, indicating whether the simulation parameters
 #'   should be updated to the final estimates of the estimation. Assumes that a
 #'   `<modFile>.ext` exists in the `modFile` path. Default `TRUE`.
@@ -171,7 +170,7 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
                          hzdCompartment = "A(1)",
                          surVar = "SUR",
                          surVarError = "SURX",
-                         fortranOutputFormat = "1PE13.7",
+                         fortranOutputFormat = "E13.7",
                          updateInits = TRUE,
                          includeThetaComments = TRUE,
                          includeTABLE = FALSE,
