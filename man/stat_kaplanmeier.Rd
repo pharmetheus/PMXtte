@@ -97,7 +97,7 @@ Kaplan-Meier estimator of the survival function
 }
 \examples{
 library(ggplot2)
-dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 
 ggplot(dat) +
   stat_kaplanmeier(aes(x = TIME, y = DV))

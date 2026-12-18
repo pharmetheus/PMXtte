@@ -98,7 +98,7 @@ Number of subjects at risk
 }
 \examples{
 library(ggplot2)
-dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 
 ggplot(dat) +
   stat_kaplanmeier_risktable(aes(x = TIME, y = 1))

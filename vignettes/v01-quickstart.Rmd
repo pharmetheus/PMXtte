@@ -42,7 +42,7 @@ ggplot2::theme_set(ggplot2::theme_bw())
 `RTTEdata` holds repeated events from a 52-week study. Keep the first record of each subject to get time-to-first-event data.
 
 ```{r data}
-tte <- filter_xth_event(RTTEdata, event = 1, time_col = "TIME")
+tte <- filter_xth_event(RTTEdata, event = 1)
 head(tte)
 ```
 
@@ -67,7 +67,7 @@ ggKAP(
 Add simulated data (`sdata`), here 100 replicates of the study.
 
 ```{r vpc}
-ttesim <- filter_xth_event(RTTEsimdata, event = 1, time_col = "TIME")
+ttesim <- filter_xth_event(RTTEsimdata, event = 1)
 
 ggKAP(tte, ttesim, facet_var = "TRTF", label_x = "Time (weeks)")
 ```

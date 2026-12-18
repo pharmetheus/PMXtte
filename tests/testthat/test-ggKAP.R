@@ -6,7 +6,7 @@ da <- data.frame(
   dou = c(1.0, 2.0, 9)
 )
 
-dat <- filter_xth_event(RTTEdata, 1, time_col = "TIME")
+dat <- filter_xth_event(RTTEdata, 1)
 
 test_that("checks works", {
   expect_no_error(

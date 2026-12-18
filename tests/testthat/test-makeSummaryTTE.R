@@ -49,7 +49,7 @@ test_that("makeSummaryTableTTE works with RTTE", {
 })
 
 test_that("makeSummaryTableTTE works with TTE", {
-  tt1edata <- rttedata %>% filter_xth_event(1, time_col = "TIME")
+  tt1edata <- rttedata %>% filter_xth_event(1)
   ans <- makeSummaryTableTTE(tt1edata,
     outerLevel = "TRTF",
     outerLabel = "Treatment",

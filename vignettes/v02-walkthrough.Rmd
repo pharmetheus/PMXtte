@@ -37,10 +37,11 @@ Repeated events are covered in the **RTTE deep dive**.
 
 ## Data
 
-`RTTEdata` comes from a 52-week study: 120 subjects on placebo, 50 mg or 100 mg. This data set only contains event records. A NONMEM data set may also contain dosing records (`EVID = 1`), ODE solver re-initialisation records (`EVID = 3`), or dummy records for time-varying covariates or the end of integration (`EVID = 2`): filter them out before the exploratory analysis. `RTTEdata` also contains several event records per subject; keep the first record of each subject:
+`RTTEnonmemdata` is the NONMEM data set of a 52-week study: 120 subjects on placebo, 50 mg or 100 mg. Besides the event records (`EVID = 0`), it contains ODE solver re-initialisation records (`EVID = 3`), dosing records (`EVID = 1`), and dummy records for a time-varying covariate and the end of integration (`EVID = 2`): filter them out before the exploratory analysis. `RTTEdata` is this subset, with factors added. It also contains several event records per subject; keep the first record of each subject:
 
 ```{r data}
-tte <- filter_xth_event(RTTEdata, event = 1, time_col = "TIME")
+table(RTTEnonmemdata$EVID)
+tte <- filter_xth_event(RTTEdata, event = 1)
 head(tte)
 ```
 
@@ -134,7 +135,7 @@ cat(sim, sep = "\n")
 Run it in NONMEM. Here, `RTTEsimdata` plays the role of the simulation table:
 
 ```{r sim-data}
-ttesim <- filter_xth_event(RTTEsimdata, event = 1, time_col = "TIME")
+ttesim <- filter_xth_event(RTTEsimdata, event = 1)
 head(ttesim)
 ```
 

@@ -5,7 +5,7 @@
 \alias{RTTEsimdata}
 \title{Simulated Repeated Time-To-Event data}
 \format{
-A data frame with 23593 rows and 12 columns:
+A data frame with 23966 rows and 13 columns:
 \describe{
 \item{ITER}{replicate number (1 to 100)}
 \item{ID}{subject identifier (1 to 120)}
@@ -17,6 +17,7 @@ A data frame with 23593 rows and 12 columns:
 \item{RAND}{uniform random number used to simulate the event}
 \item{DOSE}{dose (mg): 0, 50 or 100}
 \item{TRTF}{treatment, a factor: "Placebo", "50 mg", "100 mg"}
+\item{SEXN}{sex: 1 Male, 2 Female}
 \item{SEXF}{sex, a factor: "Male", "Female"}
 \item{WT}{body weight (kg)}
 }
@@ -26,8 +27,10 @@ RTTEsimdata
 }
 \description{
 100 replicates of the study in \link{RTTEdata}, simulated from the same model,
-with the same subjects and the same follow-up. The structure mimics a
-simulation table from NONMEM, as expected by \code{\link[=checkTTESim]{checkTTESim()}}.
+with the same subjects. Each subject is followed until \code{ENDTIME} of
+\link{RTTEnonmemdata}, as in a NONMEM simulation from \code{\link[=createTTESim]{createTTESim()}}. The
+structure mimics a simulation table from NONMEM, as expected by
+\code{\link[=checkTTESim]{checkTTESim()}}.
 }
 \seealso{
 \link{RTTEdata} for the "observed" data.

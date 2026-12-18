@@ -204,12 +204,12 @@ eg, in the $DATA section with respect to IGNORE statements; scrutinize your
 code.
 }
 \examples{
-# Example usage: RTTE with time-varying DOSEN covariate in output, not
+# Example usage: RTTE with time-varying COSEAS covariate in output, not
 # updating initial estimates
 # File path to a ".mod" object (embedded in the package as an example)
 mypath <- system.file("extdata", "rtte_mod.mod", package = "PMXtte")
 createTTESim(
-  modFile = mypath, rtte = TRUE, timeVaryingCovs = "DOSEN",
+  modFile = mypath, rtte = TRUE, timeVaryingCovs = "COSEAS",
   updateInits = FALSE
 )
 

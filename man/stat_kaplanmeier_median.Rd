@@ -93,7 +93,7 @@ Median survival on the survival function
 }
 \examples{
 library(ggplot2)
-dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 
 # Is of little value on itself...
 ggplot(dat) +

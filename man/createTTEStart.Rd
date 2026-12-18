@@ -60,30 +60,38 @@ time-to-event (TTE) or repeated time-to-event (RTTE) models. It supports
 different survival distributions and allows for data input from a file.
 }
 \examples{
-# Example TTE model with Weibull distribution and output to file
-# Write the time to first event data to a CSV file (numeric columns only,
-# as NONMEM reads them)
-tte <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
-ttePath <- tempfile(fileext = ".csv")
-utils::write.csv(Filter(is.numeric, tte), ttePath, row.names = FALSE)
+# NONMEM data set, as a CSV file (see `?RTTEnonmemdata`)
+dataPath <- system.file("extdata", "RTTEnonmemdata.csv", package = "PMXtte")
+
+# Example RTTE model with Weibull distribution, output to file
 modPath <- tempfile(fileext = ".mod")
 createTTEStart(
   outFile = modPath,
-  dataFile = ttePath,
+  dataFile = dataPath,
   distribution = "weibull",
-  rtte = FALSE
+  rtte = TRUE
 )
 cat(readLines(modPath), sep = "\n")
 
-# Example RTTE model with Weibull distribution, data from CSV,
-# replacing "TSFDW" with "TIME" in $INPUT
-rtte <- Filter(is.numeric, PMXtte::RTTEdata)
-names(rtte)[names(rtte) == "TIME"] <- "TSFDW"
-rttePath <- tempfile(fileext = ".csv")
-utils::write.csv(rtte, rttePath, row.names = FALSE)
+# Example TTE model with Weibull distribution, returned as a character
+# vector. For time to first event data, add `IGNORE=(INCLFIRST.EQ.0)` to
+# $DATA.
 createTTEStart(
-  outFile = NULL, # return the code instead of writing a file
-  dataFile = rttePath,
+  outFile = NULL,
+  dataFile = dataPath,
+  distribution = "weibull",
+  rtte = FALSE
+)
+
+# The time column is named "TSFDW" in the data: replace it with "TIME" in
+# $INPUT
+nmdata <- PMXtte::RTTEnonmemdata
+names(nmdata)[names(nmdata) == "TIME"] <- "TSFDW"
+nmdataPath <- tempfile(fileext = ".csv")
+utils::write.csv(nmdata, nmdataPath, row.names = FALSE, quote = FALSE)
+createTTEStart(
+  outFile = NULL,
+  dataFile = nmdataPath,
   distribution = "weibull",
   rtte = TRUE,
   replaceAsTime = "TSFDW"

@@ -5,20 +5,29 @@
 \alias{RTTEdata}
 \title{Repeated Time-To-Event data}
 \format{
-A data frame with 256 rows and 11 columns:
+A data frame with 256 rows and 15 columns (see \link{RTTEnonmemdata} for
+details):
 \describe{
 \item{ID}{subject identifier (1 to 120)}
 \item{TIME}{time since first dose (weeks)}
 \item{DV}{1 for event, 0 for censoring}
 \item{EVID}{event identifier, always 0 (observation)}
+\item{AMT}{dose amount, always 0}
 \item{RTTE}{record number within a subject: 1 for the first event,
 2 for the second, etc.}
 \item{EVCOUNT}{cumulative number of events of the subject}
-\item{ENDTIME}{end of follow-up of the subject (weeks)}
+\item{INCLFIRST}{1 for the first record of each subject (time to first
+event data), 0 otherwise}
+\item{ENDTIME}{end of the records of the subject in \link{RTTEnonmemdata}
+(weeks): the time of censoring, except for 6 subjects with records
+after it}
 \item{DOSE}{dose (mg): 0, 50 or 100}
 \item{TRTF}{treatment, a factor: "Placebo", "50 mg", "100 mg"}
+\item{SEXN}{sex: 1 Male, 2 Female}
 \item{SEXF}{sex, a factor: "Male", "Female"}
 \item{WT}{body weight (kg)}
+\item{COSEAS}{time-varying covariate: cosine of the calendar week
+(season)}
 }
 }
 \usage{
@@ -30,14 +39,14 @@ randomized to placebo, 50 mg or 100 mg. Each subject has one record per
 event, and one last record for censoring (end of study or drop-out).
 }
 \details{
-The time to first event (TTE) data is the subset of the first records:
-\code{filter_xth_event(RTTEdata, 1, time_col = "TIME")}.
+\code{RTTEdata} is the subset of the observation records of \link{RTTEnonmemdata}
+(\code{EVID == 0}), with the factors \code{TRTF} and \code{SEXF} added.
 
-Events were simulated from a Weibull hazard with inter-individual
-variability, an Emax dose effect, a sex effect and a body weight effect. See
-\code{data-raw/RTTEdata.R} in the source of the package.
+The time to first event (TTE) data is the subset of the first records:
+\code{filter_xth_event(RTTEdata, 1)}, or \code{subset(RTTEdata, INCLFIRST == 1)}.
 }
 \seealso{
-\link{RTTEsimdata} for the matching simulations.
+\link{RTTEnonmemdata} for the full NONMEM data set, \link{RTTEsimdata} for
+the matching simulations.
 }
 \keyword{datasets}

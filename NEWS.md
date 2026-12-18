@@ -1,5 +1,6 @@
 # PMXtte (development version)
 
+* **Breaking change**: the default time column of `filter_xth_event()` is now `time_col = "TIME"` (was `"TSFDW"`).
 * `plotKaplanMeier()` and `ggKMvpc()` are removed, superseded by `ggKAP()`.
 * survminer and ggpubr are no longer dependencies.
 * `ggKAP(facet_var)` now works with ggplot2 >= 3.5.0.
@@ -12,8 +13,8 @@
 * `createTTESim()` now writes the simulated events to a comma-separated file with a header: `simTabFile` defaults to `vpctab<run>.csv` (was `vpctab<run>`, space-separated). `fortranOutputFormat` (default `"E13.7"`) still sets the format of each value.
 * New `createTTESim(printPsn = TRUE)` prints the PsN command to run the simulation model, e.g. `execute run1vpc.mod -extra_output=vpctabrun1.csv`.
 * `summaryCountRTTE(lumpCount, dropCount0)` now also apply with `asList = TRUE` (they were ignored).
-* New `RTTEdata` and `RTTEsimdata`, light simulated (R)TTE data sets.
-* `simplettedata` and `simplettesimdata` are removed: use `RTTEdata` and `RTTEsimdata` instead (`filter_xth_event(RTTEdata, 1, time_col = "TIME")` for time to first event data). The example data files in `inst/extdata` (`DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv`, `DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv`, `vpcdat.rds` and `tte_data1.dat`) are removed too. All examples and tests now use `RTTEdata` and `RTTEsimdata`.
+* New light simulated (R)TTE data sets: `RTTEnonmemdata`, a NONMEM data set (numeric columns, reset, dose, observation and other records, a time-varying covariate, `INCLFIRST` for time to first event data), also available as a CSV file (`system.file("extdata", "RTTEnonmemdata.csv", package = "PMXtte")`); `RTTEdata`, its observation records (`EVID == 0`) with factors; and `RTTEsimdata`, the matching simulations.
+* `simplettedata` and `simplettesimdata` are removed: use `RTTEdata` and `RTTEsimdata` instead (`filter_xth_event(RTTEdata, 1)` for time to first event data). The example data files in `inst/extdata` (`DAT-1a-PMX-RTTEWorkshop-PFPMX-1.csv`, `DAT-1c-RED-1a-PMX-WOWTTE-PFPMX-1.csv`, `vpcdat.rds` and `tte_data1.dat`) are removed too. All examples and tests now use `RTTEnonmemdata`, `RTTEdata` and `RTTEsimdata`; the example model `rtte_mod.mod` now reads `RTTEnonmemdata.csv`.
 * New vignettes: Quick-Start, Walkthrough, and deep dives on `ggKAP()` and RTTE. The `ggKAP` vignette is merged into them.
 
 # PMXtte 1.0.0

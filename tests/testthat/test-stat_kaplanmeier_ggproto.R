@@ -273,7 +273,7 @@ test_that("StatKaplanMeierRiskTable works", {
   # If earliest record is at a late time ("far" from 0)
   # Times from 0.06 to 52 weeks: default breaks are 0, 10, ..., 50
   ggda3 <- data.frame(
-    x = filter_xth_event(RTTEdata, 1, time_col = "TIME")$TIME,
+    x = filter_xth_event(RTTEdata, 1)$TIME,
     y = 1
   )
 

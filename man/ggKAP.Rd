@@ -259,8 +259,8 @@ table with the \code{rel_heights} argument.
 \examples{
 
 # Time to first event
-dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
-simdat <- filter_xth_event(PMXtte::RTTEsimdata, 1, time_col = "TIME")
+dat <- filter_xth_event(PMXtte::RTTEdata, 1)
+simdat <- filter_xth_event(PMXtte::RTTEsimdata, 1)
 
 ggKAP(dat) # Graphical exploration
 ggKAP(dat, simdat) # VPC

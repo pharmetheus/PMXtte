@@ -2,7 +2,7 @@ rttedata <- RTTEdata
 
 test_that("filter_xth_event() works", {
   expect_error(
-    filter_xth_event(rttedata, id_col = "IDDD", time_col = "TIME"),
+    filter_xth_event(rttedata, id_col = "IDDD"),
     "id_col.*IDDD not found"
   )
 
@@ -14,7 +14,7 @@ test_that("filter_xth_event() works", {
   expect_error(
     filter_xth_event(
       mutate(rttedata, TSLE = -99),
-      event = 2, time_col = "TIME"
+      event = 2
     ),
     "time_since_last_event.*TSLE already exists in the data"
   )
@@ -23,13 +23,13 @@ test_that("filter_xth_event() works", {
   first <- rttedata[!duplicated(rttedata$ID), ]
   rownames(first) <- NULL
   expect_equal(
-    filter_xth_event(rttedata, 1, time_col = "TIME") %>% select(-TSLE),
+    filter_xth_event(rttedata, 1) %>% select(-TSLE),
     first
   )
 
   # Event 2: the second record of the subjects with at least one event, and
   # the time since the first event
-  ans <- filter_xth_event(rttedata, 2, time_col = "TIME")
+  ans <- filter_xth_event(rttedata, 2)
   expect_equal(ans$ID, first$ID[first$DV == 1])
   expect_true(all(ans$RTTE == 2))
   expect_equal(ans$TSLE, ans$TIME - first$TIME[first$DV == 1])
@@ -37,22 +37,22 @@ test_that("filter_xth_event() works", {
 
 test_that("preserve tibble/data.frame class", {
   input <- as_tibble(rttedata)
-  ans <- filter_xth_event(input, time_col = "TIME")
+  ans <- filter_xth_event(input)
   expect_s3_class(ans, "tbl_df")
 
   input <- as.data.frame(rttedata)
-  ans <- filter_xth_event(input, time_col = "TIME")
+  ans <- filter_xth_event(input)
   expect_false(inherits(ans, "tbl_df"))
 })
 
 test_that("preserves groups", {
   input <- rttedata %>% group_by(DOSE, SEXF)
-  ans <- filter_xth_event(input, time_col = "TIME")
+  ans <- filter_xth_event(input)
   expect_equal(group_vars(input), group_vars(ans))
 })
 
 test_that("isRTTE is working", {
   expect_true(isRTTE(rttedata))
-  expect_false(isRTTE(rttedata %>% filter_xth_event(1, time_col = "TIME")))
-  expect_false(isRTTE(rttedata %>% filter_xth_event(2, time_col = "TIME")))
+  expect_false(isRTTE(rttedata %>% filter_xth_event(1)))
+  expect_false(isRTTE(rttedata %>% filter_xth_event(2)))
 })

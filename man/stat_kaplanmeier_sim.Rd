@@ -106,8 +106,8 @@ Simulation-based confidence interval on the survival function
 }
 \examples{
 library(ggplot2)
-dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
-simdat <- filter_xth_event(PMXtte::RTTEsimdata, 1, time_col = "TIME")
+dat <- filter_xth_event(PMXtte::RTTEdata, 1)
+simdat <- filter_xth_event(PMXtte::RTTEsimdata, 1)
 
 # Requires a `iter` aesthetic argument
 ggplot(simdat) +

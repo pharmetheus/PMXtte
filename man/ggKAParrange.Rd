@@ -31,7 +31,7 @@ and \code{risktab} (ggplot object for the risk table).
 }
 \examples{
 library(ggplot2)
-dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 
 plotlist <- ggKAP(dat, color_var = "SEXF", arrange = FALSE)
 

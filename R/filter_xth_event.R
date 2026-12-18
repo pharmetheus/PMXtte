@@ -30,26 +30,26 @@
 #'
 #' @examples
 #' library(magrittr)
-#' # Observation records only (here, `RTTEdata` has no other records)
-#' rttedata <- dplyr::filter(PMXtte::RTTEdata, EVID == 0)
+#' # Observation records only (no dose, reset or other records)
+#' rttedata <- dplyr::filter(PMXtte::RTTEnonmemdata, EVID == 0)
 #'
 #' # By default, filters event 1
-#' filter_xth_event(rttedata, time_col = "TIME")
-#' filter_xth_event(rttedata, event = 2, time_col = "TIME")
+#' filter_xth_event(rttedata)
+#' filter_xth_event(rttedata, event = 2)
 #' # etc... The number of ID decreases
-#' filter_xth_event(rttedata, 3, time_col = "TIME")
+#' filter_xth_event(rttedata, 3)
 #'
-#' filter_xth_event(rttedata, 1:3, time_col = "TIME") # Max 3 events per ID
+#' filter_xth_event(rttedata, 1:3) # Max 3 events per ID
 #'
 #' rttedata %>%
-#'   filter_xth_event(1:3, time_col = "TIME") %>%
+#'   filter_xth_event(1:3) %>%
 #'   dplyr::mutate(
 #'     RTTEF = factor_rtte(RTTE)
 #'   ) %>%
 #'   ggKAP( # KPM plot of time to second event data
 #'     facet_var = "RTTEF",
 #'     time_var = "TSLE", # x-axis: time since Last event (not first dose)
-#'     # in week because `time_col = "TIME"` is in weeks
+#'     # in weeks, as `TIME`
 #'     label_x = "Time since first (1) or last (2-3) event (weeks)",
 #'     show_pval = FALSE, show_median = FALSE, show_se = FALSE
 #'   )
@@ -57,7 +57,7 @@
 filter_xth_event <- function(x,
                              event = 1,
                              time_since_last_event = "TSLE",
-                             time_col = "TSFDW",
+                             time_col = "TIME",
                              id_col = "ID",
                              iter_col = "ITER",
                              rtte_col = "RTTE") {

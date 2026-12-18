@@ -60,25 +60,21 @@
 #'
 #' @examples
 #' # Time to first event
-#' odata <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
-#' sdata <- filter_xth_event(PMXtte::RTTEsimdata, 1, time_col = "TIME")
+#' odata <- filter_xth_event(PMXtte::RTTEdata, 1)
+#' sdata <- filter_xth_event(PMXtte::RTTEsimdata, 1)
 #'
 #' # Basic plot
 #' ggKMMC(odata = odata, sdata = sdata, cov_col = "DOSE")
 #'
-#' # Works with binary covariate
-#' odata$MALE <- as.numeric(odata$SEXF == "Male")
-#' sdata$MALE <- as.numeric(sdata$SEXF == "Male")
-#' ggKMMC(odata = odata, sdata = sdata, cov_col = "MALE")
+#' # Works with binary covariate (sex: 1 Male, 2 Female)
+#' ggKMMC(odata = odata, sdata = sdata, cov_col = "SEXN")
 #'
 #' # For time-varying covariate: use data with records of time-varying values,
-#' # e.g. the "derived data set" which still has records with `EVID==2`.
-#' # Here, a seasonal covariate on a weekly grid:
-#' cov_data <- expand.grid(ID = unique(odata$ID), TIME = 0:52)
-#' cov_data$COSEASON <- cos(2 * pi * (cov_data$TIME + cov_data$ID) / 52)
+#' # e.g. the "derived data set" which still has records with `EVID==2`
+#' derData <- PMXtte::RTTEnonmemdata
 #' ggKMMC(
 #'   odata = odata, sdata = sdata,
-#'   cov_col = "COSEASON", cov_data = cov_data,
+#'   cov_col = "COSEAS", cov_data = derData,
 #'   bins = seq(0, 52, 1)
 #' )
 #'

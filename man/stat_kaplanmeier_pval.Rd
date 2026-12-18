@@ -99,7 +99,7 @@ P-value of the likelihood ratio test between several Kaplan-Meier functions
 }
 \examples{
 library(ggplot2)
-dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 
 # Requires a `strata` aesthetic argument
 ggplot(dat) +

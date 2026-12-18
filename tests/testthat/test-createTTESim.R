@@ -29,16 +29,16 @@ test_that("createTTESim includes time-varying covariates in output for RTTE", {
   mod_file_path <- system.file("extdata", "rtte_mod.mod", package = "PMXtte")
   rtte_model_cov <- createTTESim(
     modFile = mod_file_path, outFile = NULL, rtte = TRUE,
-    timeVaryingCovs = "DOSEN", updateInits = FALSE
+    timeVaryingCovs = "COSEAS", updateInits = FALSE
   )
   des_section_index <- grep(
     ";---------- RTTE Simulation specific", rtte_model_cov
   )
-  # Not checked: whether DOSEN is in the WRITE statement of $DES.
+  # Not checked: whether COSEAS is in the WRITE statement of $DES.
 
   pk_section_com <- rtte_model_cov[grepl("COM\\(7\\+i\\)=", rtte_model_cov)]
-  # Check if COM(8) is assigned DOSEN
-  expect_true(any(grepl("COM\\(8\\)=DOSEN", rtte_model_cov)))
+  # Check if COM(8) is assigned COSEAS
+  expect_true(any(grepl("COM\\(8\\)=COSEAS", rtte_model_cov)))
 })
 
 test_that("createTTESim includes baseline covariates in output", {
@@ -342,12 +342,12 @@ test_that("createTTESim does not create empty if", {
   # if has time varying
   newcode <- createTTESim(
     modFile = mypath, rtte = TRUE, outFile = NULL, updateInits = FALSE,
-    timeVaryingCovs = "AGE"
+    timeVaryingCovs = "COSEAS"
   )
   index_to_check <- which(newcode == "$DES") - (3:1)
   expect_equal(
     newcode[index_to_check],
-    c("", "", "COM(8)=AGE")
+    c("", "", "COM(8)=COSEAS")
   )
   # if does not have time varying
   newcode <- createTTESim(

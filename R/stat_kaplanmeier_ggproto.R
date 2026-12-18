@@ -34,7 +34,7 @@ NULL
 #' @export
 #' @examples
 #' library(ggplot2)
-#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 #'
 #' ggplot(dat) +
 #'   stat_kaplanmeier(aes(x = TIME, y = DV))
@@ -104,7 +104,7 @@ StatKaplanMeier <- ggplot2::ggproto(
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 #'
 #' # Is of little value on itself...
 #' ggplot(dat) +
@@ -178,7 +178,7 @@ StatKaplanMeierCensor <- ggplot2::ggproto(
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 #'
 #' # Is of little value on itself...
 #' ggplot(dat) +
@@ -263,7 +263,7 @@ StatKaplanMeierMedian <- ggplot2::ggproto(
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 #'
 #' # Is of little value on itself...
 #' ggplot(dat) +
@@ -367,7 +367,7 @@ StatKaplanMeierSE <- ggplot2::ggproto(
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 #'
 #' # Requires a `strata` aesthetic argument
 #' ggplot(dat) +
@@ -495,8 +495,8 @@ StatKaplanMeierPval <- ggplot2::ggproto(
 #'
 #' @examples
 #' library(ggplot2)
-#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
-#' simdat <- filter_xth_event(PMXtte::RTTEsimdata, 1, time_col = "TIME")
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1)
+#' simdat <- filter_xth_event(PMXtte::RTTEsimdata, 1)
 #'
 #' # Requires a `iter` aesthetic argument
 #' ggplot(simdat) +
@@ -649,7 +649,7 @@ StatKaplanMeierSim <- ggplot2::ggproto(
 #' @export
 #' @examples
 #' library(ggplot2)
-#' dat <- filter_xth_event(PMXtte::RTTEdata, 1, time_col = "TIME")
+#' dat <- filter_xth_event(PMXtte::RTTEdata, 1)
 #'
 #' ggplot(dat) +
 #'   stat_kaplanmeier_risktable(aes(x = TIME, y = 1))

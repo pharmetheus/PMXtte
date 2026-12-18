@@ -66,7 +66,7 @@
 #' )
 #'
 #' # Time to first event only
-#' tte1data <- filter_xth_event(rttedata, event = 1, time_col = "TIME")
+#' tte1data <- filter_xth_event(rttedata, event = 1)
 #' makeSummaryTableTTE(tte1data,
 #'   outerLevel = "TRTF",
 #'   outerLabel = "Treatment",

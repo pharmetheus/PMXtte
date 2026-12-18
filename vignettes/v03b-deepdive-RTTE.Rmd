@@ -52,6 +52,9 @@ subset(RTTEdata, ID %in% c(6, 8))
 - `EVCOUNT`: cumulative number of events.
 - `TIME`: time since first dose, not since the last event.
 - `EVID = 0`: functions use it to detect RTTE data (several observations per `ID`).
+- `INCLFIRST = 1`: the first record of each subject, for time to first event data.
+
+`RTTEdata` holds the observation records (`EVID = 0`) of the NONMEM data set `RTTEnonmemdata`, which also has reset (`EVID = 3`), dose (`EVID = 1`) and other (`EVID = 2`) records.
 
 Subject 6 had no event: one censoring record. Subject 8 had 3 events: 4 records.
 
@@ -123,7 +126,7 @@ summaryFollowUpTime(
 `filter_xth_event()` keeps the records of the 1st, 2nd, ... events, and adds the time since the last event (`TSLE`).
 
 ```{r filter}
-rtte3 <- filter_xth_event(RTTEdata, event = 1:3, time_col = "TIME")
+rtte3 <- filter_xth_event(RTTEdata, event = 1:3)
 subset(rtte3, ID == 1)
 ```
 
@@ -190,7 +193,7 @@ modFile <- system.file("extdata", "rtte_mod.mod", package = "PMXtte")
 sim <- createTTESim(
   modFile,
   outFile = NULL, rtte = TRUE,
-  timeVaryingCovs = "DOSEN",
+  timeVaryingCovs = "COSEAS",
   updateInits = FALSE # no .ext file for this example
 )
 ```
@@ -222,7 +225,7 @@ Silent: all checks pass.
 Apply the same filter to the simulations. `filter_xth_event()` groups by `ITER` when the column exists, and also adds the time since the last event (`TSLE`).
 
 ```{r vpc}
-rttesim3 <- filter_xth_event(RTTEsimdata, event = 1:3, time_col = "TIME")
+rttesim3 <- filter_xth_event(RTTEsimdata, event = 1:3)
 rttesim3$RTTEF <- factor_rtte(rttesim3$RTTE)
 
 ggKAP(
