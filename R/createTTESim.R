@@ -27,8 +27,8 @@
 #'   written, and instead, the modified model code is returned as a character
 #'   vector. Default is `<modFile>vpc.mod`.
 #' @param simTabFile Character string specifying the filename for the
-#'   simulation output file (the simulated events). Default:
-#'   `vpctab<modFile_without_extension>`.
+#'   simulation output file (the simulated events), a comma-separated (CSV)
+#'   file with a header. Default: `vpctab<modFile_without_extension>.csv`.
 #' @param rtte Logical, indicating whether to perform repeated time-to-event
 #'   simulations (`TRUE`) or standard time-to-event simulations (`FALSE`,
 #'   default).
@@ -94,9 +94,13 @@
 #'   in the NONMEM code. Default `"SUR"`.
 #' @param surVarError Character string specifying the survival variable name to
 #'   use in the NONMEM code in `$ERROR`. Default `"SURX"`.
-#' @param fortranOutputFormat Character string specifying the FORTRAN output
-#'   format for the `simTabFile`. Default Scientific notation with 7 decimals
-#'   `"E13.7"`.
+#' @param fortranOutputFormat Character string specifying the FORTRAN edit
+#'   descriptor of each value in the `simTabFile`; values are separated by
+#'   commas. Default `"1PE13.7"`: scientific notation with one digit before
+#'   and 7 after the decimal point (e.g. `1.2345679E+02`), like
+#'   `$TABLE FORMAT=,1PE13.7`. With this width, negative values do not fit and
+#'   are written as `*************`: use e.g. `"1PE14.7"` if a covariate in the
+#'   output can be negative.
 #' @param updateInits Logical, indicating whether the simulation parameters
 #'   should be updated to the final estimates of the estimation. Assumes that a
 #'   `<modFile>.ext` exists in the `modFile` path. Default `TRUE`.
@@ -110,6 +114,10 @@
 #'   make sure it is using `ADVAN6`. Default `TRUE`.
 #' @param commentERROR Logical, indicating whether to comment out the lines of
 #'  original `$ERROR` block. Default `TRUE`.
+#' @param printPsn Logical, whether to print the PsN command to run the
+#'   simulation, e.g. `execute run1vpc.mod -extra_output=vpctabrun1.csv`, so
+#'   that the `simTabFile` is copied from the NONMEM run directory. Only when
+#'   `outFile` is not `NULL`. Default `TRUE`.
 #'
 #' @return If `outFile` is specified, the function writes the NONMEM control
 #'   stream to the specified file and returns `NULL` invisibly. If `outFile` is
@@ -134,7 +142,10 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
                          outFile = paste0(
                            tools::file_path_sans_ext(modFile), "vpc.mod"
                          ),
-                         simTabFile = PMXtte:::make_simtab_name(modFile),
+                         simTabFile = PMXtte:::make_simtab_name(
+                           modFile,
+                           suffix = ".csv"
+                         ),
                          rtte = FALSE,
                          mTimeResolution = 0.1,
                          timeVar = "TIME",
@@ -160,12 +171,13 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
                          hzdCompartment = "A(1)",
                          surVar = "SUR",
                          surVarError = "SURX",
-                         fortranOutputFormat = "E13.7",
+                         fortranOutputFormat = "1PE13.7",
                          updateInits = TRUE,
                          includeThetaComments = TRUE,
                          includeTABLE = FALSE,
                          replaceSUB = TRUE,
-                         commentERROR = TRUE) {
+                         commentERROR = TRUE,
+                         printPsn = TRUE) {
   if (!requireNamespace("PMXFrem", quietly = TRUE)) {
     stop(
       "Package \"PMXFrem\" must be installed to use ",
@@ -244,6 +256,15 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
     idVar, dvVar, timeVar, rtteVar, "SUR", iCountVar, iterVar, "RAND",
     baselineCovs, timeVaryingCovs
   )
+  # FORTRAN formats of the comma-separated simTabFile: first value, then
+  # (n - 1) times a comma (character string edit descriptor ",") followed by
+  # the next value. No trailing comma.
+  nRepeat <- length(headerCovs) - 1
+  writeFormatHeader <- paste0("'(A,", nRepeat, "(\",\",A))'")
+  writeFormatData <- paste0(
+    "'(", fortranOutputFormat, ",", nRepeat, "(\",\",",
+    fortranOutputFormat, "))'"
+  )
   # Build Open file code
   linesOpenFile <- c(
     "IF (NEWIND.EQ.0) THEN      ; Only for the first record",
@@ -255,8 +276,8 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
     ),
     "\"  IF (IREP.EQ.1) THEN !Write header for 1st subproblem",
     paste0(
-      "\"    WRITE (", filePointer, ",'(A,", length(headerCovs) - 1,
-      "(1XA))') ", paste0("'", paste0(headerCovs, collapse = "','"), "'")
+      "\"    WRITE (", filePointer, ",", writeFormatHeader, ") ",
+      paste0("'", paste0(headerCovs, collapse = "','"), "'")
     ),
     "\"  ENDIF",
     "ENDIF"
@@ -401,8 +422,7 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
       paste0(tmpDvVar, "=1"),
       "\" !Write TTE specific output",
       paste0(
-        "\"    ", "WRITE (", filePointer, ",'(", fortranOutputFormat, ",",
-        length(headerCovs) - 1, "(1X", fortranOutputFormat, "))') ", idVar,
+        "\"    ", "WRITE (", filePointer, ",", writeFormatData, ") ", idVar,
         ",", tmpDvVar, ",COM(1),COM(6),COM(3),COM(5),", iterVar, ",COM(2)",
         addOnCovs
       ),
@@ -458,8 +478,7 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
     " COM(6)=COM(6)+1 ; Event counter",
     paste0(" ", lineTVCovs),
     paste0(
-      "\"", " WRITE (", filePointer, ",'(", fortranOutputFormat, ",",
-      length(headerCovs) - 1, "(1X", fortranOutputFormat, "))') ", idVar,
+      "\"", " WRITE (", filePointer, ",", writeFormatData, ") ", idVar,
       ",", paste0(tmpDvVar, "X"), ",COM(4),COM(6),COM(3),COM(5),", iterVar,
       ",COM(2)", addOnCovs
     ),
@@ -499,8 +518,7 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
       paste0("  ", rtteVar, "=1 "),
       " ; Write event specific output",
       paste0(
-        "\"      ", "WRITE (", filePointer, ",'(", fortranOutputFormat, ",",
-        length(headerCovs) - 1, "(1X", fortranOutputFormat, "))') ", idVar,
+        "\"      ", "WRITE (", filePointer, ",", writeFormatData, ") ", idVar,
         ",", paste0(tmpDvVar, "X"), ",COM(1),", rtteVar, ",COM(3),COM(5),",
         iterVar, ",COM(2)", addOnCovs
       ),
@@ -595,6 +613,12 @@ createTTESim <- function(modFile, # nolint: cyclocomp_linter.
     con <- file(outFile, open = "w")
     writeLines(line, con)
     close(con)
+    if (printPsn) {
+      # simTabFile is written in the NONMEM run directory: copy it back
+      message(
+        "execute ", basename(outFile), " -extra_output=", simTabFile
+      )
+    }
     invisible(NULL) # Return NULL invisibly when file is written
   } else { # Or return model code as strings
     return(line)

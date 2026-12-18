@@ -128,13 +128,69 @@ test_that("createTTESim replaces SUBROUTINE to ADVAN6 when replaceSUB=TRUE", {
 test_that("createTTESim writes to outFile and returns NULL invisibly when outFile is specified", { # nolint: line_length_linter.
   mod_file_path <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
   temp_file <- tempfile("test_sim_model", fileext = ".mod")
-  result <- createTTESim(modFile = mod_file_path, outFile = temp_file)
+  result <- createTTESim(
+    modFile = mod_file_path, outFile = temp_file, printPsn = FALSE
+  )
   expect_null(result)
   expect_true(file.exists(temp_file))
   file_content <- readLines(temp_file)
   # Check if file contains model code
   expect_true(any(grepl("\\$PROBLEM", file_content)))
   file.remove(temp_file) # Clean up temp file
+})
+
+test_that("createTTESim writes a comma-separated simTabFile", {
+  mod_file_path <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
+  code <- createTTESim(
+    modFile = mod_file_path, outFile = NULL, baselineCovs = "AGE",
+    updateInits = FALSE
+  )
+  expect_true(any(grepl(
+    "OPEN (99, FILE = 'vpctabtte_weibull.csv', POSITION='APPEND')", code,
+    fixed = TRUE
+  )))
+  # Header: 9 columns, no spaces
+  expect_true(any(grepl(
+    "WRITE (99,'(A,8(\",\",A))') 'ID','DV','TIME','RTTE','SUR','ICOUNT',",
+    code,
+    fixed = TRUE
+  )))
+  # Data: default 1PE13.7, comma between values
+  writes <- grep("WRITE \\(99,'\\(1PE", code, value = TRUE)
+  expect_length(writes, 2) # event and right censoring
+  expect_true(all(grepl(
+    "WRITE (99,'(1PE13.7,8(\",\",1PE13.7))') ID,", writes,
+    fixed = TRUE
+  )))
+
+  code <- createTTESim(
+    modFile = mod_file_path, outFile = NULL, updateInits = FALSE,
+    simTabFile = "sim.csv", fortranOutputFormat = "1PE15.8"
+  )
+  expect_true(any(grepl("FILE = 'sim.csv'", code, fixed = TRUE)))
+  expect_true(any(grepl(
+    "'(1PE15.8,7(\",\",1PE15.8))'", code,
+    fixed = TRUE
+  )))
+})
+
+test_that("createTTESim prints the PsN command when printPsn = TRUE", {
+  mod_file_path <- system.file("extdata", "tte_weibull.mod", package = "PMXtte")
+  temp_file <- tempfile("run1", fileext = ".mod")
+  on.exit(unlink(temp_file))
+  expect_message(
+    createTTESim(
+      modFile = mod_file_path, outFile = temp_file, simTabFile = "xptab1.csv"
+    ),
+    paste0("^execute ", basename(temp_file), " -extra_output=xptab1.csv\n$")
+  )
+  expect_no_message(
+    createTTESim(
+      modFile = mod_file_path, outFile = temp_file, printPsn = FALSE
+    )
+  )
+  # Nothing to execute when outFile = NULL
+  expect_no_message(createTTESim(modFile = mod_file_path, outFile = NULL))
 })
 
 test_that("createTTESim returns character vector when outFile is NULL", {
@@ -166,6 +222,10 @@ test_that("createTTESim make correct simfile name", {
   expect_equal(
     make_simtab_name("run101.mod", prefix = "", suffix = "sim"),
     "run101sim"
+  )
+  expect_equal(
+    make_simtab_name("path/to/model/run101.mod", suffix = ".csv"),
+    "vpctabrun101.csv"
   )
 })
 

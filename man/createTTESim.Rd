@@ -7,7 +7,7 @@
 createTTESim(
   modFile,
   outFile = paste0(tools::file_path_sans_ext(modFile), "vpc.mod"),
-  simTabFile = PMXtte:::make_simtab_name(modFile),
+  simTabFile = PMXtte:::make_simtab_name(modFile, suffix = ".csv"),
   rtte = FALSE,
   mTimeResolution = 0.1,
   timeVar = "TIME",
@@ -33,12 +33,13 @@ createTTESim(
   hzdCompartment = "A(1)",
   surVar = "SUR",
   surVarError = "SURX",
-  fortranOutputFormat = "E13.7",
+  fortranOutputFormat = "1PE13.7",
   updateInits = TRUE,
   includeThetaComments = TRUE,
   includeTABLE = FALSE,
   replaceSUB = TRUE,
-  commentERROR = TRUE
+  commentERROR = TRUE,
+  printPsn = TRUE
 )
 }
 \arguments{
@@ -51,8 +52,8 @@ written, and instead, the modified model code is returned as a character
 vector. Default is \verb{<modFile>vpc.mod}.}
 
 \item{simTabFile}{Character string specifying the filename for the
-simulation output file (the simulated events). Default:
-\verb{vpctab<modFile_without_extension>}.}
+simulation output file (the simulated events), a comma-separated (CSV)
+file with a header. Default: \verb{vpctab<modFile_without_extension>.csv}.}
 
 \item{rtte}{Logical, indicating whether to perform repeated time-to-event
 simulations (\code{TRUE}) or standard time-to-event simulations (\code{FALSE},
@@ -144,9 +145,13 @@ in the NONMEM code. Default \code{"SUR"}.}
 \item{surVarError}{Character string specifying the survival variable name to
 use in the NONMEM code in \verb{$ERROR}. Default \code{"SURX"}.}
 
-\item{fortranOutputFormat}{Character string specifying the FORTRAN output
-format for the \code{simTabFile}. Default Scientific notation with 7 decimals
-\code{"E13.7"}.}
+\item{fortranOutputFormat}{Character string specifying the FORTRAN edit
+descriptor of each value in the \code{simTabFile}; values are separated by
+commas. Default \code{"1PE13.7"}: scientific notation with one digit before
+and 7 after the decimal point (e.g. \code{1.2345679E+02}), like
+\verb{$TABLE FORMAT=,1PE13.7}. With this width, negative values do not fit and
+are written as \verb{*************}: use e.g. \code{"1PE14.7"} if a covariate in the
+output can be negative.}
 
 \item{updateInits}{Logical, indicating whether the simulation parameters
 should be updated to the final estimates of the estimation. Assumes that a
@@ -165,6 +170,11 @@ make sure it is using \code{ADVAN6}. Default \code{TRUE}.}
 
 \item{commentERROR}{Logical, indicating whether to comment out the lines of
 original \verb{$ERROR} block. Default \code{TRUE}.}
+
+\item{printPsn}{Logical, whether to print the PsN command to run the
+simulation, e.g. \verb{execute run1vpc.mod -extra_output=vpctabrun1.csv}, so
+that the \code{simTabFile} is copied from the NONMEM run directory. Only when
+\code{outFile} is not \code{NULL}. Default \code{TRUE}.}
 }
 \value{
 If \code{outFile} is specified, the function writes the NONMEM control

@@ -9,6 +9,8 @@
 * `ggKMMC()` no longer warns about a many-to-many relationship in a join with dplyr >= 1.1.0, and now works when `id_col` is not `"ID"`.
 * The documentation of the `stat_kaplanmeier*()` functions no longer links to ggplot2 help pages missing from older ggplot2 versions (R CMD check warning on R 4.2).
 * `createTTESim()` now works with PMXFrem >= 2.0.0.
+* `createTTESim()` now writes the simulated events to a comma-separated file with a header: `simTabFile` defaults to `vpctab<run>.csv` (was `vpctab<run>`, space-separated), and `fortranOutputFormat` to `"1PE13.7"`, as in `$TABLE FORMAT=,1PE13.7` (was `"E13.7"`). Use a wider format, e.g. `"1PE14.7"`, if an output covariate can be negative.
+* New `createTTESim(printPsn = TRUE)` prints the PsN command to run the simulation model, e.g. `execute run1vpc.mod -extra_output=vpctabrun1.csv`.
 * `summaryCountRTTE(lumpCount, dropCount0)` now also apply with `asList = TRUE` (they were ignored).
 * New `RTTEdata` and `RTTEsimdata`, light simulated (R)TTE data sets.
 * New vignettes: Quick-Start, Walkthrough, and deep dives on `ggKAP()` and RTTE. The `ggKAP` vignette is merged into them.
